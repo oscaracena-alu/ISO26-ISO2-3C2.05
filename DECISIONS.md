@@ -27,7 +27,7 @@ Seguimos esta plantilla para cada decisión:
 
 ## D-001 · Inicio del proyecto: Redacción de requisitos y casos de uso
 
-**Fecha**: 9/10/26 · **It**. 0 · **Acta** [01 - 09/10/26](../../../wiki/Acta-01)
+**Fecha**: 9/10/26 · **It**. 0 · **Acta** [01 - 09/10/26](../../wiki/Acta-01)
 
 **Contexto**: Nos encontramos al inicio de la iteración 0 y buscamos plantear el enunciado de una forma que nos resulte útil para fases posteriores del proyecto como podrían ser estimar el esfuerzo necesario y su reparto así como determinar prioridades en las funcionalidades del sistema.
 
