@@ -6,14 +6,37 @@ El **objetivo** de cada entrada en este documento es **justificar** nuestras dec
 
 Seguimos esta plantilla para cada decisión:
 
+> **IMPORTANTE**: ¡Recuerda actualizar el enlace al Acta (cambiar Acta-NN por el número de acta)!
+
 ```md
 ## D-001 · Breve descripción de la decisión
-Fecha: DD/MM/AA · It. X · Acta DD/MM/AA
-Contexto:
-Decisión:
-Alternativas:
-Motivo:
-Consecuencias:
+
+**Fecha:** DD/MM/AA · **It.** X · **Acta** [NN - DD/MM/AA](../../wiki/Acta-NN)
+
+**Contexto**:
+
+**Decisión**:
+
+**Alternativas**:
+
+**Motivo**:
+
+**Consecuencias**:
+
 ```
 
 # Listado de decisiones
+
+## D-001 · Inicio del proyecto: Redacción de requisitos y casos de uso
+
+**Fecha**: 9/10/26 · **It**. 0 · **Acta** [01 - 09/10/26](../../wiki/Acta-01)
+
+**Contexto**: Nos encontramos al inicio de la iteración 0 y buscamos plantear el enunciado de una forma que nos resulte útil para fases posteriores del proyecto como podrían ser estimar el esfuerzo necesario y su reparto así como determinar prioridades en las funcionalidades del sistema.
+
+**Decisión**: Hemos repartido el enunciado original proveído por el cliente entre los miembros de nuestro grupo en partes equitativas para digerir y relatar en formato de requisitos que más tarde podamos pasar al formato de esquema de casos de uso.
+
+**Alternativas**: Podríamos dejar que un agente de IA asistiese en esta tarea en vez de realizarla completamente por nosotros mismos pero hemos visto cierto valor en leer y entender el enunciado por nosotros mismos.
+
+**Motivo**: Hemos decidido como grupo que este reparto de la tarea nos era beneficioso y eficiente.
+
+**Consecuencias**: Iniciaremos el desarrollo de la lista de requisitos y del esquema de casos de uso tan pronto nos sea posible.
