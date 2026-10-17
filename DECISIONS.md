@@ -6,10 +6,12 @@ El **objetivo** de cada entrada en este documento es **justificar** nuestras dec
 
 Seguimos esta plantilla para cada decisión:
 
+> **IMPORTANTE**: ¡Recuerda actualizar el enlace al Acta (cambiar Acta-NN por el número de acta)!
+
 ```md
 ## D-001 · Breve descripción de la decisión
 
-**Fecha:** DD/MM/AA · **It.** X · **Acta** DD/MM/AA
+**Fecha:** DD/MM/AA · **It.** X · **Acta** [NN - DD/MM/AA](../../wiki/Acta-NN)
 
 **Contexto**:
 
