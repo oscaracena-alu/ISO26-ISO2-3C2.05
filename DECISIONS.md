@@ -57,3 +57,21 @@ Seguimos esta plantilla para cada decisión:
 
 **Consecuencias**: cada módulo con su versión; al
  cambiar la del padre, actualizar <parent>
+
+## D-003 · Uso de Workflow para integración continua (CI)
+**Fecha**: 19/10 · It. 0 · Acta: 19/10 · Issue: #10
+
+**Contexto**: hace falta utilizar integración continua para 
+que cada pull request llegue a develop compilado y probado.
+
+**Decisión**: automatizar el repositorio mediante un workflow
+descrito en un fichero YAML.
+
+**Alternativas**: ejecutar scripts locales o hacer uso de Makefiles.
+
+**Motivo**: sin integración continua se integra todo el último día y
+aparecen todos los errores juntos.
+
+**Consecuencias**: cada miembro integra su trabajo en develop con frecuencia
+y cada integración se compila y se prueba automáticamente por lo que
+si algo falla se sabe muy rápido qué fue.
