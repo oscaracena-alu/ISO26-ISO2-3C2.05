@@ -40,3 +40,12 @@ Seguimos esta plantilla para cada decisión:
 **Motivo**: Hemos decidido como grupo que este reparto de la tarea nos era beneficioso y eficiente.
 
 **Consecuencias**: Iniciaremos el desarrollo de la lista de requisitos y del esquema de casos de uso tan pronto nos sea posible.
+
+## D-002 · Breve descripción de la decisión
+
+**Fecha**: 19/10/26 · **It**. 0 · **Acta** En clase
+
+**Decisión**: proyecto Maven con padre, servidor y cliente.
+
+**Motivo**: Instrucciones de clase.
+
