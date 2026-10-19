@@ -41,11 +41,19 @@ Seguimos esta plantilla para cada decisión:
 
 **Consecuencias**: Iniciaremos el desarrollo de la lista de requisitos y del esquema de casos de uso tan pronto nos sea posible.
 
-## D-002 · Breve descripción de la decisión
+## D-002 · Estructura Maven multimódulo
+**Fecha**: 19/10 · It. 0 · Acta: 19/10 · Issue: #8
 
-**Fecha**: 19/10/26 · **It**. 0 · **Acta** En clase
+**Contexto**: hay dos aplicaciones, servidor y
+ cliente, en un mismo repositorio.
 
-**Decisión**: proyecto Maven con padre, servidor y cliente.
+**Decisión**: pom padre radiodiagnostico con dos
+ módulos: servidor y cliente.
 
-**Motivo**: Instrucciones de clase.
+**Alternativas**: dos repositorios; un solo módulo.
 
+**Motivo**: un mvn verify construye todo y las
+ versiones se fijan una vez en el padre.
+
+**Consecuencias**: cada módulo con su versión; al
+ cambiar la del padre, actualizar <parent>
