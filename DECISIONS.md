@@ -111,3 +111,29 @@ Seguimos esta plantilla para cada decisión:
 **Motivo**: La implementación manual requiere de una cantidad de tiempo que excede el límite impuesto en las restricciones del desarrollo.
 
 **Consecuencias**: Usaremos una estrategia man-in-the-loop, tomando decisiones de diseño pero relegando cuestiones de implementación a los agentes.
+
+## D-007 · Características de calidad
+**Fecha:** 26/10/26 · **It.** 0 · **Acta** [03 - 26/10/26](../../wiki/Acta-03)
+
+**Contexto**: El sistema gestiona información de pacientes y debe poder utilizarse de forma fiable por sus distintos perfiles de usuario.
+
+**Decisión**: Se priorizarán la seguridad, la usabilidad y la eficiencia. La seguridad incluirá autenticación, control de acceso según el perfil y protección de la confidencialidad de los datos. La usabilidad buscará que las tareas principales sean claras y coherentes para cada perfil (buena estética de interfaces). La eficiencia exigirá que el sistema utilice la menor cantidad de recursos posible.
+
+**Alternativas**: Mantener objetivos generales de calidad sin pensar demasiado en ellos.
+
+**Motivo**: La protección de los datos y la ejecución correcta de las tareas son sapectos muy críticos del sistema, además, el sistema debe ser fácil de usar y eficiente.
+
+**Consecuencias**: Habrá que modificar los requisitos para que se adapten a estas nuevas decisiones y por lo tanto la planificación también tendrá que adaptarse a la inclusión de nuevos requisitos.
+
+## D-008 · Cliente móvil accesible desde la web
+**Fecha:** 26/10/26 · **It.** 0 · **Acta** [03 - 26/10/26](../../wiki/Acta-03)
+
+**Contexto**: El sistema debe poder utilizarse desde dispositivos móviles, pero desarrollar y mantener aplicaciones independientes para Android e iOS aumentaría el esfuerzo del proyecto.
+
+**Decisión**: Para el acceso móvil se ofrecerá un único cliente web, compatible con Android e iOS, en lugar de desarrollar aplicaciones nativas independientes para cada sistema operativo. Esta decisión no afecta al cliente de escritorio.
+
+**Alternativas**: Desarrollar y mantener una aplicación nativa para Android y otra para iOS; o no ofrecer acceso desde móviles.
+
+**Motivo**: El cliente web permite acceder desde ambos sistemas móviles con una única solución y evita duplicar el trabajo de desarrollo y recursos que necesitaremos.
+
+**Consecuencias**: La interfaz deberá adaptarse a cualquier formato de pantalla y se comprobará su funcionamiento en navegadores de Android e iOS. El acceso requerirá conexión a internet y dependerá de las capacidades del navegador.
