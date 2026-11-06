@@ -141,18 +141,20 @@ Seguimos esta plantilla para cada decisión:
 **Consecuencias**: Se definirán métricas concretas y pruebas automatizadas orientadas a validar la estética visual, el consumo de memoria/red y la confidencialidad en las transferencias.
 
 
-## D-009 · Cliente móvil accesible vía web *responsive*
+## D-009 · Arquitectura de clientes frontend (Desktop y Web responsive) y cobertura móvil
 **Fecha:** 26/10/26 · **It.** 0 · **Acta** [03 - 26/10/26](../../wiki/Acta-03)
 
-**Contexto**: El enunciado plantea el acceso al sistema desde terminales móviles para facultativos y pacientes.
+**Contexto**: El sistema requiere acceso tanto desde puestos clínicos hospitalarios fijos (médicos, radiólogos, personal administrativo) como desde terminales de pacientes y facultativos en movilidad (requisito no funcional de compatibilidad con Android e iOS). Desarrollar aplicaciones móviles nativas independientes junto a clientes de escritorio y web desbordaría los recursos y tiempos del equipo.
 
-**Decisión**: Desarrollar un único cliente accesible mediante tecnologías web *responsive* en lugar de aplicaciones móviles nativas independientes.
+**Decisión**: Desarrollar dos aplicaciones cliente frontend conectadas a la misma API REST del servidor (`servidor/`):
+1. **Cliente de Escritorio (`cliente-desktop/`):** Aplicación de escritorio orientada a estaciones de trabajo clínicas y de admisión hospitalaria.
+2. **Cliente Web (`cliente-web/`):** Aplicación web con diseño responsivo (*responsive*), que satisface íntegramente el acceso desde navegadores web y dispositivos móviles (smartphones y tablets con Android e iOS).
 
-**Alternativas**: Desarrollar clientes nativos específicos para Android (Kotlin/Java) e iOS (Swift), o emplear frameworks híbridos multiplataforma (Flutter/React Native).
+**Alternativas**: Desarrollar aplicaciones móviles nativas adicionales para Android (Kotlin) e iOS (Swift), o implementar un único cliente unificado sin cliente de escritorio.
 
-**Motivo**: El equipo carece de tiempo y recursos para mantener y sincronizar bases de código nativas heterogéneas dentro del calendario del cuatrimestre.
+**Motivo**: Ofrece una experiencia óptima y especializada en los puestos hospitalarios fijos mediante el cliente de escritorio, garantizando a la vez la compatibilidad completa con dispositivos móviles (Android e iOS) a través del cliente web responsivo, optimizando los recursos del equipo.
 
-**Consecuencias**: Se reduce la complejidad arquitectural y el esfuerzo de mantenimiento, centralizando el frontend móvil en una interfaz web adaptable a cualquier navegador.
+**Consecuencias**: El repositorio multimódulo Maven se estructura en tres componentes clave (`servidor/`, `cliente-desktop/` y `cliente-web/`). El flujo de ramas de características y sub-issues por caso de uso sigue este mismo esquema jerárquico (`feature/CUxx-servidor`, `feature/CUxx-cliente-desktop`, `feature/CUxx-cliente-web`).
 
 
 ## D-010 · Regla de correspondencia unívoca 1:1:1 (1 RF : 1 CU : 1 Iteración)
