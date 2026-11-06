@@ -141,12 +141,12 @@ Seguimos esta plantilla para cada decisión:
 **Consecuencias**: Se definirán métricas concretas y pruebas automatizadas orientadas a validar la estética visual, el consumo de memoria/red y la confidencialidad en las transferencias.
 
 
-## D-009 · Cliente móvil accesible vía web responsiva
+## D-009 · Cliente móvil accesible vía web *responsive*
 **Fecha:** 26/10/26 · **It.** 0 · **Acta** [03 - 26/10/26](../../wiki/Acta-03)
 
 **Contexto**: El enunciado plantea el acceso al sistema desde terminales móviles para facultativos y pacientes.
 
-**Decisión**: Desarrollar un único cliente accesible mediante tecnologías web responsivas en lugar de aplicaciones móviles nativas independientes.
+**Decisión**: Desarrollar un único cliente accesible mediante tecnologías web *responsive* en lugar de aplicaciones móviles nativas independientes.
 
 **Alternativas**: Desarrollar clientes nativos específicos para Android (Kotlin/Java) e iOS (Swift), o emplear frameworks híbridos multiplataforma (Flutter/React Native).
 
