@@ -137,3 +137,51 @@ Seguimos esta plantilla para cada decisión:
 **Motivo**: El cliente web permite acceder desde ambos sistemas móviles con una única solución y evita duplicar el trabajo de desarrollo y recursos que necesitaremos.
 
 **Consecuencias**: La interfaz deberá adaptarse a cualquier formato de pantalla y se comprobará su funcionamiento en navegadores de Android e iOS. El acceso requerirá conexión a internet y dependerá de las capacidades del navegador.
+
+
+## D-020 · Uso de tokens JWT sin estado (stateless) para autenticación cliente-servidor
+**Fecha:** 06/11/26 · **It.** 1 · **Issue: #13** · **Fuera de Acta**
+
+**Contexto**: Al implementar `CU-COM-01` (Autenticación e inicio de sesión) sobre la arquitectura cliente-servidor desacoplada (RES-01, D-005, D-009), es necesario establecer el mecanismo mediante el cual los clientes (`cliente-web` y `cliente-desktop`) acreditan la identidad del usuario y sus privilegios de acceso (RBAC) en las subsiguientes llamadas a los endpoints de la API REST del backend (`servidor/`).
+
+**Decisión**: Adoptar tokens firmados bajo el estándar **JSON Web Token (JWT)** de forma completamente sin estado (*stateless*). Tras validar las credenciales del usuario en `POST /api/v1/auth/login`, el servidor emite un JWT firmado criptográficamente que contiene los *claims* estándar y de autorización (`sub`, `role`, `name`, `exp`). El cliente almacena el token y lo incluye en la cabecera `Authorization: Bearer <token>` de cada petición HTTP. El servidor verifica la firma y autoriza la petición de manera autónoma sin necesidad de consultar la base de datos ni mantener sesiones en memoria.
+
+**Alternativas**:
+1. Sesiones de servidor con estado mediante cookies HTTP estándar (`JSESSIONID`).
+2. Almacén centralizado de sesiones en memoria compartida (ej. Redis).
+3. Tokens de referencia opacos que requieran consultar la base de datos en cada llamada de la API.
+
+**Motivo**:
+* Mantiene la API REST puramente sin estado (*stateless*), garantizando alta escalabilidad y eliminando la necesidad de replicación de memoria de sesión en el backend.
+* Facilita una interoperabilidad multiplataforma homogénea, permitiendo que tanto el cliente web responsive como el cliente de escritorio en Java Swing consuman la misma API sin depender de gestión de cookies complejas.
+* Permite verificar de forma inmediata el control de acceso basado en roles (RBAC) en los controladores mediante la lectura del claim `role` validado criptográficamente.
+
+**Consecuencias**:
+* El módulo `servidor` debe integrar dependencias para el firmado y validación de tokens (ej. `jjwt` o Spring Security JWT) y configurar un filtro de autenticación que intercepte y valide la cabecera `Authorization`.
+* Las aplicaciones cliente (`cliente-web` y `cliente-desktop`) deben almacenar el token de forma segura (ej. `sessionStorage` o almacenamiento en memoria de la aplicación) y enviarlo como Bearer token en sus clientes HTTP.
+* Al ser tokens sin estado, la revocación inmediata previa a su tiempo de expiración exige mecanismos complementarios si fuera necesaria, mitigándose mediante tiempos de expiración (`exp`) controlados.
+
+
+## D-021 · Elección de Spring Boot 3 como framework backend y base de datos relacional H2
+**Fecha:** 06/11/26 · **It.** 1 · **Issue: #14** · **Fuera de Acta**
+
+**Contexto**: Al iniciar la fase de implementación del módulo `servidor/` para el caso de uso `CU-COM-01` (Sub-issue #14) y planificar el soporte para los 45 casos de uso de la plataforma, es necesario determinar el framework de desarrollo web en Java 21 y la tecnología de base de datos relacional para persistencia y testing automatizado.
+
+**Decisión**: Adoptar **Spring Boot 3.x** como framework principal para el módulo backend (`servidor/`), empleando `spring-boot-starter-web` para la exposición de endpoints REST, `spring-boot-starter-data-jpa` (Hibernate) para la gestión del modelo de persistencia ORM, y una base de datos relacional embebida **H2** para desarrollo y ejecución de pruebas.
+
+**Alternativas**:
+1. Microframeworks ligeros (como Javalin o SparkJava) acompañados de mapeo y consultas JDBC manuales.
+2. Uso de APIs estándar nativas de la JDK (`com.sun.net.httpserver.HttpServer`) con persistencia JDBC directa.
+3. Servidor de base de datos externo obligatorio (PostgreSQL o MySQL) administrado localmente o mediante Docker.
+
+**Motivo**:
+* **Alineación con el diseño:** Mapea directamente los estereotipos arquitecturales de diseño (`@RestController`, `@Service`, `@Repository`, `@Entity`) sin fricción ni adaptadores manuales.
+* **Productividad y mantenibilidad:** Spring Data JPA automatiza las operaciones de acceso a datos y repositorios, eliminando la necesidad de escribir y mantener cientos de consultas SQL manuales (*boilerplate*) durante las 15 rondas de desarrollo.
+* **Autonomía y reproducibilidad en CI/Testing:** La base de datos H2 embebida permite que cualquier integrante del equipo y los flujos de GitHub Actions ejecuten la suite completa de pruebas (`mvn clean test`) sin requerir instalar ni configurar previamente servidores de bases de datos externos.
+
+**Consecuencias**:
+* Se incorporan en `servidor/pom.xml` las dependencias de Spring Boot 3 (`web`, `data-jpa`, `h2`, `test`).
+* Se garantiza una arquitectura limpia orientada a interfaces mediante la inyección de dependencias de Spring (`@Autowired` / inyección por constructor).
+* Facilita la implementación de los contratos REST acordados en los issues mediante validación automática de DTOs con `@Valid` y respuestas JSON gestionadas por Jackson.
+
+

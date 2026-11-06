@@ -24,3 +24,5 @@ hs_err_pid*
 replay_pid*
 servidor/target
 cliente/target
+data/
+*.mv.db
