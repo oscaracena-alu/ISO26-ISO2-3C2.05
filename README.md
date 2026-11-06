@@ -110,7 +110,7 @@ El repositorio está estructurado siguiendo un desacoplamiento claro entre servi
 ISO26-ISO2-3C2.05/
 ├── servidor/           # Backend del sistema (módulos Maven en Java)
 ├── cliente-web/        # Interfaz de usuario para entorno web y visor DICOM
-├── cliente-movil/      # Aplicación móvil para pacientes y seguimiento
+├── cliente-desktop/    # Aplicación móvil para pacientes y seguimiento
 ├── .github/            # Plantillas de issues, workflows y configuración CI/CD
 ├── DECISIONS.md        # Registro formal de decisiones de diseño y arquitectura
 └── README.md           # Descripción general y guía del proyecto
