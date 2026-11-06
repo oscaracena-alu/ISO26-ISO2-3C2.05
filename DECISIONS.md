@@ -30,7 +30,7 @@ Seguimos esta plantilla para cada decisión:
 
 ## D-001 · Inicio del proyecto: Redacción de requisitos y casos de uso
 
-**Fecha**: 9/10/26 · **It**. 0 · **Acta** [01 - 09/10/26](../../wiki/Acta-01)
+**Fecha:** 09/10/26 · **It.** 0 · **Acta** [01 - 09/10/26](../../wiki/Acta-01)
 
 **Contexto**: Nos encontramos al inicio de la iteración 0 y buscamos plantear el enunciado de una forma que nos resulte útil para fases posteriores del proyecto como podrían ser estimar el esfuerzo necesario y su reparto así como determinar prioridades en las funcionalidades del sistema.
 
@@ -43,8 +43,22 @@ Seguimos esta plantilla para cada decisión:
 **Consecuencias**: Iniciaremos el desarrollo de la lista de requisitos y del esquema de casos de uso tan pronto nos sea posible.
 
 
-## D-002 · Estructura Maven multimódulo
-**Fecha**: 19/10 · It. 0 · Acta: 19/10 · Issue: #8 (en clase)
+## D-002 · Elección de Java como lenguaje de programación principal
+**Fecha:** 09/10/26 · **It.** 0 · **Acta** [01 - 09/10/26](../../wiki/Acta-01)
+
+**Contexto**: Es necesario fijar el lenguaje base sobre el que se construirán los módulos del servidor y el cliente de escritorio.
+
+**Decisión**: Utilizar Java como lenguaje de programación principal para el desarrollo del backend y el cliente de escritorio.
+
+**Alternativas**: Python, C#/.NET, o JavaScript/TypeScript (Node.js).
+
+**Motivo**: Java es el lenguaje en el que los 7 integrantes del equipo comparten mayor dominio y experiencia previa, minimizando la curva de aprendizaje y el riesgo técnico.
+
+**Consecuencias**: Toda la infraestructura se apoya en el ecosistema Java (Maven, JUnit, Swing, APIs REST y librerías especializadas para protocolos médicos como DICOM).
+
+
+## D-003 · Estructura Maven multimódulo
+**Fecha:** 19/10/26 · **It.** 0 · **Fuera de acta** (reunión en clase) · **Issue:** #8
 
 **Contexto**: hay dos aplicaciones, servidor y cliente, en un mismo repositorio.
 
@@ -57,8 +71,8 @@ Seguimos esta plantilla para cada decisión:
 **Consecuencias**: cada módulo con su versión; al cambiar la del padre, actualizar <parent>
 
 
-## D-003 · Uso de Workflow para integración continua (CI)
-**Fecha**: 19/10 · It. 0 · Acta: 19/10 · Issue: #10 (en clase)
+## D-004 · Uso de Workflow para integración continua (CI)
+**Fecha:** 19/10/26 · **It.** 0 · **Fuera de acta** (reunión en clase) · **Issue:** #10
 
 **Contexto**: hace falta utilizar integración continua para que cada pull request llegue a develop compilado y probado.
 
@@ -71,7 +85,7 @@ Seguimos esta plantilla para cada decisión:
 **Consecuencias**: cada miembro integra su trabajo en develop con frecuencia y cada integración se compila y se prueba automáticamente por lo que si algo falla se sabe muy rápido qué fue.
 
 
-## D-004 · Definición de arquitectura base
+## D-005 · Definición de arquitectura base
 **Fecha:** 23/10/26 · **It.** 0 · **Acta** [02 - 23/10/26](../../wiki/Acta-02)
 
 **Contexto**: Necesitamos acotar la arquitectura para empezar con el primer caso de uso.
@@ -85,7 +99,7 @@ Seguimos esta plantilla para cada decisión:
 **Consecuencias**: El soporte para las plataformas móviles vendrá dado via web.
 
 
-## D-005 · Mantenimiento de autenticación local
+## D-006 · Mantenimiento de autenticación local
 **Fecha:** 23/10/26 · **It.** 0 · **Acta** [02 - 23/10/26](../../wiki/Acta-02)
 
 **Contexto**: Es necesario determinar cómo se van a autenticar los usuarios en el sistema.
@@ -99,7 +113,7 @@ Seguimos esta plantilla para cada decisión:
 **Consecuencias**: Usuarios locales en la DB del sistema. Aún no hay soporte para SSO.
 
 
-## D-006 · Uso de IA
+## D-007 · Uso de IA
 **Fecha:** 23/10/26 · **It.** 0 · **Acta** [02 - 23/10/26](../../wiki/Acta-02)
 
 **Contexto**: Tenemos poco tiempo para hacer el desarrollo, y necesitamos usar todas las herramientas que nos faciliten la tarea.
@@ -112,28 +126,170 @@ Seguimos esta plantilla para cada decisión:
 
 **Consecuencias**: Usaremos una estrategia man-in-the-loop, tomando decisiones de diseño pero relegando cuestiones de implementación a los agentes.
 
-## D-007 · Características de calidad
+
+## D-008 · Selección de subcaracterísticas de calidad (ISO/IEC 25010)
 **Fecha:** 26/10/26 · **It.** 0 · **Acta** [03 - 26/10/26](../../wiki/Acta-03)
 
-**Contexto**: El sistema gestiona información de pacientes y debe poder utilizarse de forma fiable por sus distintos perfiles de usuario.
+**Contexto**: Es necesario incorporar la gestión y aseguramiento de la calidad en el proyecto, acotando el estándar ISO/IEC 25010 a los aspectos más relevantes del sistema radiológico sin sobrecargar al equipo.
 
-**Decisión**: Se priorizarán la seguridad, la usabilidad y la eficiencia. La seguridad incluirá autenticación, control de acceso según el perfil y protección de la confidencialidad de los datos. La usabilidad buscará que las tareas principales sean claras y coherentes para cada perfil (buena estética de interfaces). La eficiencia exigirá que el sistema utilice la menor cantidad de recursos posible.
+**Decisión**: Seleccionar tres características principales y sus subcaracterísticas críticas: Usabilidad (estética de interfaces), Rendimiento y Eficiencia (utilización de recursos) y Seguridad (autenticidad y confidencialidad).
 
-**Alternativas**: Mantener objetivos generales de calidad sin pensar demasiado en ellos.
+**Alternativas**: Intentar evaluar la totalidad de características del modelo ISO 25010 sin priorización, o no formalizar requisitos no funcionales de calidad.
 
-**Motivo**: La protección de los datos y la ejecución correcta de las tareas son sapectos muy críticos del sistema, además, el sistema debe ser fácil de usar y eficiente.
+**Motivo**: Permite enfocar los esfuerzos de verificación y testing en las dimensiones con mayor impacto directo para el personal clínico y la protección de datos médicos sensibles.
 
-**Consecuencias**: Habrá que modificar los requisitos para que se adapten a estas nuevas decisiones y por lo tanto la planificación también tendrá que adaptarse a la inclusión de nuevos requisitos.
+**Consecuencias**: Se definirán métricas concretas y pruebas automatizadas orientadas a validar la estética visual, el consumo de memoria/red y la confidencialidad en las transferencias.
 
-## D-008 · Cliente móvil accesible desde la web
+
+## D-009 · Cliente móvil accesible vía web responsiva
 **Fecha:** 26/10/26 · **It.** 0 · **Acta** [03 - 26/10/26](../../wiki/Acta-03)
 
-**Contexto**: El sistema debe poder utilizarse desde dispositivos móviles, pero desarrollar y mantener aplicaciones independientes para Android e iOS aumentaría el esfuerzo del proyecto.
+**Contexto**: El enunciado plantea el acceso al sistema desde terminales móviles para facultativos y pacientes.
 
-**Decisión**: Para el acceso móvil se ofrecerá un único cliente web, compatible con Android e iOS, en lugar de desarrollar aplicaciones nativas independientes para cada sistema operativo. Esta decisión no afecta al cliente de escritorio.
+**Decisión**: Desarrollar un único cliente accesible mediante tecnologías web responsivas en lugar de aplicaciones móviles nativas independientes.
 
-**Alternativas**: Desarrollar y mantener una aplicación nativa para Android y otra para iOS; o no ofrecer acceso desde móviles.
+**Alternativas**: Desarrollar clientes nativos específicos para Android (Kotlin/Java) e iOS (Swift), o emplear frameworks híbridos multiplataforma (Flutter/React Native).
 
-**Motivo**: El cliente web permite acceder desde ambos sistemas móviles con una única solución y evita duplicar el trabajo de desarrollo y recursos que necesitaremos.
+**Motivo**: El equipo carece de tiempo y recursos para mantener y sincronizar bases de código nativas heterogéneas dentro del calendario del cuatrimestre.
 
-**Consecuencias**: La interfaz deberá adaptarse a cualquier formato de pantalla y se comprobará su funcionamiento en navegadores de Android e iOS. El acceso requerirá conexión a internet y dependerá de las capacidades del navegador.
+**Consecuencias**: Se reduce la complejidad arquitectural y el esfuerzo de mantenimiento, centralizando el frontend móvil en una interfaz web adaptable a cualquier navegador.
+
+
+## D-010 · Regla de correspondencia unívoca 1:1:1 (1 RF : 1 CU : 1 Iteración)
+**Fecha:** 06/11/26 · **It.** 0 · **Acta** [04 - 06/11/26](../../wiki/Acta-04)
+
+**Contexto**: Se requiere estructurar el ciclo de vida del Proceso Unificado de Desarrollo (PUD) y vincular las necesidades del cliente con el trabajo de desarrollo de forma rigurosa.
+
+**Decisión**: Aplicar una regla estricta de mapeo 1:1:1, donde cada Requisito Funcional (RF) da lugar a un único Caso de Uso (CU) formal, y cada Caso de Uso se desarrolla íntegramente dentro de su propia iteración independiente cubriendo las cinco disciplinas RADIT.
+
+**Alternativas**: Agrupar varios casos de uso en iteraciones o sprints temporales fijos (*timeboxing* tipo Scrum), o desglosar un requisito funcional en múltiples casos de uso dispersos.
+
+**Motivo**: Proporciona una trazabilidad bidireccional absoluta entre las especificaciones del cliente y los incrementos de software, facilitando la gestión de ramas, issues y pruebas.
+
+**Consecuencias**: El catálogo funcional queda exactamente delimitado en 45 casos de uso distribuidos en 45 iteraciones numeradas.
+
+
+## D-011 · Estructura del equipo en 3 subequipos y ejecución en 15 rondas en paralelo
+**Fecha:** 06/11/26 · **It.** 0 · **Acta** [04 - 06/11/26](../../wiki/Acta-04)
+
+**Contexto**: El equipo está formado por 7 ingenieros. Trabajar todos en el mismo caso de uso genera cuellos de botella e ineficiencias, mientras que trabajar individualmente en 7 ramas separadas dispersa la coordinación.
+
+**Decisión**: Organizar a los miembros en 3 subequipos simultáneos (Subequipo 1: 2 personas, Subequipo 2: 2 personas, Subequipo 3: 3 personas) y agrupar las 45 iteraciones en 15 rondas de desarrollo paralelo, donde cada subequipo ejecuta un caso de uso independiente por ronda.
+
+**Alternativas**: Desarrollo completamente secuencial de las 45 iteraciones por el equipo en pleno, o asignación individual de 7 tareas simultáneas.
+
+**Motivo**: Promueve el trabajo colaborativo en parejas/tríos, permite la revisión cruzada de código mediante *Pull Requests* entre subequipos y optimiza el rendimiento global sin colisiones.
+
+**Consecuencias**: El cronograma de calendario se compacta a 15 rondas efectivas, requiriendo una estricta coordinación basada en el grafo de dependencias de dominio.
+
+
+## D-012 · Definición de la Línea Base de la Arquitectura (Fase de Elaboración)
+**Fecha:** 06/11/26 · **It.** 0 · **Acta** [04 - 06/11/26](../../wiki/Acta-04)
+
+**Contexto**: Antes de abordar la masa de funcionalidades del sistema, el PUD exige estabilizar la arquitectura ejecutable y mitigar los riesgos técnicos de mayor severidad.
+
+**Decisión**: Seleccionar los 9 Casos de Uso más críticos (`CU-COM-01`, `CU-ADM-01`, `CU-SYS-02`, `CU-SYS-03`, `CU-ADM-10`, `CU-MED-01`, `CU-ADM-04`, `CU-MED-05`, `CU-MED-07`) para constituir la Línea Base de la Arquitectura durante la Fase de Elaboración (Rondas 1 a 3 / Iteraciones 01 a 09).
+
+**Alternativas**: Seleccionar solo la autenticación y la base de datos básica sin tocar casos clínicos complejos; o construir la arquitectura horizontalmente por capas completas.
+
+**Motivo**: Realizar una «rebanada vertical» (*vertical slice*) de extremo a extremo que valide desde la sesión y persistencia hasta la gestión de citas concurrentes y la integración con el protocolo médico PACS/DICOM.
+
+**Consecuencias**: Al finalizar la Ronda 3 se dispone de un núcleo de software ejecutable y probado que elimina la incertidumbre arquitectural antes de iniciar la Fase de Construcción.
+
+
+## D-013 · Desacoplamiento de dependencias en Ronda 1 mediante contratos e interfaces simuladas (*mocks*)
+**Fecha:** 06/11/26 · **It.** 0 · **Acta** [04 - 06/11/26](../../wiki/Acta-04)
+
+**Contexto**: `CU-COM-01` (Autenticación e inicio de sesión) es asignado al Subequipo 3 en la Ronda 1. Si los subequipos 1 (`CU-ADM-01`) y 2 (`CU-SYS-02`) esperan a que el middleware de autenticación esté finalizado, sufrirían bloqueos improductivos (*waste*).
+
+**Decisión**: Permitir el desarrollo concurrente en la Ronda 1 mediante contratos de interfaz acordados previamente y el empleo de objetos simulados (*mocks*) y tokens prefijados.
+
+**Alternativas**: Frenar a los subequipos 1 y 2 hasta que el Subequipo 3 entregue la autenticación; o concentrar a los 7 desarrolladores en la autenticación.
+
+**Motivo**: Eliminar dependencias temporales artificiales en el arranque del proyecto y garantizar el avance paralelo inmediato de todos los integrantes.
+
+**Consecuencias**: La integración y sustitución de los *mocks* por el middleware de autenticación real se lleva a cabo de forma controlada al cierre de la iteración en la rama principal.
+
+
+## D-014 · Criterio de prioridad numérica (1 a 10) y regla determinista de desempate
+**Fecha:** 06/11/26 · **It.** 0 · **Acta** [04 - 06/11/26](../../wiki/Acta-04)
+
+**Contexto**: A medida que avanzan las rondas, múltiples casos de uso quedan desbloqueados de forma concurrente en el grafo de dependencias de dominio.
+
+**Decisión**: Asignar a cada caso de uso un valor de prioridad numérica del 1 al 10 (1-3: crítico/arquitectura, 4-5: flujo asistencial central, 6-7: agendas/mantenimiento, 8-9: auditoría/notificaciones, 10: extensiones/analítica). Se establece como regla determinista que el subequipo libre elija siempre el caso disponible con menor número de prioridad.
+
+**Alternativas**: Asignación arbitraria por preferencia de cada subequipo o por orden de aparición en el documento de requisitos.
+
+**Motivo**: Maximizar la entrega temprana de valor clínico y resolver cualquier conflicto de selección de tareas sin reuniones adicionales de desbloqueo.
+
+**Consecuencias**: Secuenciación objetiva, reproducible y sin ambigüedades a lo largo de las 15 rondas de desarrollo.
+
+
+## D-015 · Estrategia de ramificación Git Flow y Versionado Semántico (SemVer 2.0)
+**Fecha:** 06/11/26 · **It.** 0 · **Acta** [04 - 06/11/26](../../wiki/Acta-04)
+
+**Contexto**: La colaboración concurrente de 7 ingenieros en un repositorio multimódulo exige un flujo de trabajo disciplinado que prevenga conflictos y código inestable en las ramas de integración.
+
+**Decisión**: Adoptar la metodología Git Flow con ramas principales estables (`master` para versiones de producción y `develop` para integración continua), ramas efímeras de características (`feature/CUxx-modulo`) por cada caso de uso y aplicación, ramas `release/` para estabilización de entregables y ramas `hotfix/` para parches urgentes. Las versiones se etiquetan siguiendo Semantic Versioning 2.0 (`v0.1.0-alpha` a `v1.0.0`).
+
+**Alternativas**: Trunk-Based Development directo sobre la rama principal, o ramificación libre por desarrollador sin convenciones de nomenclatura.
+
+**Motivo**: Garantizar el aislamiento de cada caso de uso durante las disciplinas RADIT, permitir la revisión obligatoria por pares vía *Pull Request* y vincular los incrementos con los *issues* de GitHub.
+
+**Consecuencias**: Integración limpia y predecible, con trazabilidad completa de cada cambio y control de versiones automatizado en el POM padre.
+
+
+## D-016 · Adopción del enfoque Spec-Driven Development con IA (*Man-in-the-Loop*)
+**Fecha:** 06/11/26 · **It.** 0 · **Acta** [04 - 06/11/26](../../wiki/Acta-04)
+
+**Contexto**: El uso no supervisado de asistentes de IA (*vibe coding*) introduce riesgos de alucinación, inconsistencias de dominio y código huérfano en un sistema de misión crítica sanitaria.
+
+**Decisión**: Regir la asistencia de IA bajo el paradigma *Spec-Driven Development*: los ingenieros humanos formulan y aprueban rigurosamente las especificaciones, modelos conceptuales BCE y contratos de interfaz en Requisitos, Análisis y Diseño. La IA actúa exclusivamente como asistente acelerador para generar esqueletos de código y suites de pruebas unitarias verificadas contra dichas especificaciones.
+
+**Alternativas**: Delegar el diseño conceptual en la IA, o prescindir totalmente de herramientas generativas.
+
+**Motivo**: Mantener la gobernanza humana y la integridad de la arquitectura, reduciendo drásticamente el tiempo de codificación y pruebas sin comprometer la seguridad clínica.
+
+**Consecuencias**: El código generado se somete siempre a revisión humana y pruebas automatizadas antes de cualquier fusión en la rama `develop`.
+
+
+## D-017 · Presupuesto formal incluyendo costes de inferencia de tokens de IA
+**Fecha:** 06/11/26 · **It.** 0 · **Acta** [04 - 06/11/26](../../wiki/Acta-04)
+
+**Contexto**: Calcular el coste financiero del software asistido por IA considerando únicamente la tarifa horaria humana ignora el gasto computacional real derivado del consumo de modelos de lenguaje.
+
+**Decisión**: Integrar en el presupuesto una partida explícita de costes de inferencia, cuantificada a razón de 5.000 tokens por hora asistida con una tarifa de 2,00 € por millón de tokens (totalizando 6.144.500 tokens y 12,29 €).
+
+**Alternativas**: Omitir los tokens del presupuesto o tratarlos como costes indirectos no computables.
+
+**Motivo**: Ofrecer un presupuesto de ingeniería de software exhaustivo y realista según los estándares profesionales actuales.
+
+**Consecuencias**: Transparencia total en el desglose de costes: 11.788 € de desarrollo humano en CUs, 12 € de consumo de IA y 3.000 € de fases de inicio y transición, sumando un total optimizado de 14.372 €.
+
+
+## D-018 · Evaluación de dos escenarios temporales de cronograma (40 h/sem vs. 10 h/sem)
+**Fecha:** 06/11/26 · **It.** 0 · **Acta** [04 - 06/11/26](../../wiki/Acta-04)
+
+**Contexto**: El proyecto debe dimensionarse tanto desde una óptica de mercado profesional como desde la realidad organizativa del curso universitario.
+
+**Decisión**: Formular y documentar dos escenarios de cronograma y diagramas de Gantt: el Escenario A a jornada completa (40 h/semana por persona, 12 días laborables) y el Escenario B de dedicación académica reducida (10 h/semana por persona, 37 días laborables / ~7,4 semanas).
+
+**Alternativas**: Planificar únicamente bajo la dedicación académica o únicamente bajo dedicación laboral estándar.
+
+**Motivo**: El Escenario A determina la duración mínima de calendario (*time-to-market*) industrial, mientras que el Escenario B valida la viabilidad de entregar el sistema dentro del calendario lectivo antes de la fecha límite oficial.
+
+**Consecuencias**: Disponibilidad de dos planes temporales completos con sus correspondientes diagramas de Gantt en los anexos técnicos.
+
+
+## D-019 · Inicio oficial del desarrollo del sistema
+**Fecha:** 06/11/26 · **It.** 0 · **Acta** [04 - 06/11/26](../../wiki/Acta-04)
+
+**Contexto**: Tras culminar los trabajos preliminares de especificación de requisitos, arquitectura inicial, estructura del repositorio y planificación formal en la Iteración 0, es necesario fijar el hito de arranque del desarrollo activo del software.
+
+**Decisión**: Se acuerda fijar formalmente el día de hoy, 06/11/2026, como fecha oficial de inicio del desarrollo del sistema, sirviendo como hito temporal de partida para el calendario de ejecución propuesto y las rondas de trabajo.
+
+**Alternativas**: Dejar la fecha de inicio sin concretar o demorar el arranque formal a semanas posteriores.
+
+**Motivo**: Establecer una fecha de inicio oficial permite alinear de forma determinista el avance concurrente de los 3 subequipos con las semanas lectivas disponibles hasta la fecha de entrega final.
+
+**Consecuencias**: El inicio de la Ronda 1 (Fase de Elaboración) queda formalmente fijado a fecha 06/11/2026 en el calendario del proyecto.
