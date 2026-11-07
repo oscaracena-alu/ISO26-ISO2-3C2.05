@@ -343,3 +343,45 @@ Seguimos esta plantilla para cada decisión:
 * Se garantiza una arquitectura limpia orientada a interfaces mediante la inyección de dependencias de Spring (`@Autowired` / inyección por constructor).
 * Facilita la implementación de los contratos REST acordados en los issues mediante validación automática de DTOs con `@Valid` y respuestas JSON gestionadas por Jackson.
 
+
+## D-022 · Servicio de recursos estáticos de cliente-web mediante Spring Boot
+**Fecha:** 07/11/26 · **It.** 1 · **Issue: #15** · **Fuera de Acta**
+
+**Contexto**: Para la entrega y ejecución del cliente web (`cliente-web`) dentro del alcance de la asignatura y la arquitectura del sistema (D-005, D-009), es necesario determinar el mecanismo de entrega de los archivos estáticos (HTML, CSS, JS) al navegador.
+
+**Decisión**: Servir los recursos estáticos del módulo `cliente-web` directamente a través del servidor Spring Boot (`servidor`). En desarrollo y empaquetado, los artefactos estáticos de la interfaz web se integran para ser expuestos bajo la raíz del servidor (`/` o classpath `/static`), conviviendo con la API REST (`/api/v1/...`).
+
+**Alternativas**:
+1. Desplegar un servidor web dedicado e independiente (como Nginx o Apache HTTPD) como proxy inverso y servidor de estáticos.
+2. Despliegue en servidores de desarrollo Node.js/Vite separados durante todo el ciclo de vida.
+
+**Motivo**:
+* **Simplicidad operativa y académica:** Evita imponer dependencias de infraestructura adicional (servidores web externos o contenedores adicionales) para evaluar o ejecutar el proyecto.
+* **Eliminación de fricción de red y CORS:** Al convivir en el mismo origen HTTP (`http://localhost:8080`), se eliminan las complejidades y riesgos de seguridad asociados a la configuración de Cross-Origin Resource Sharing (CORS) en despliegue estándar.
+
+**Consecuencias**:
+* El módulo `servidor` incluye o mapea los recursos estáticos generados por `cliente-web`.
+* Un único comando de arranque (`mvn spring-boot:run` en `servidor`) levanta simultáneamente tanto la API REST como la aplicación web accesible por navegador y dispositivos móviles.
+
+
+## D-023 · Stack tecnológico frontend ligero (HTML5, CSS3, JS Vanilla) con recursos estáticos locales
+**Fecha:** 07/11/26 · **It.** 1 · **Issue: #15** · **Fuera de Acta**
+
+**Contexto**: Es necesario fijar la tecnología de desarrollo para el cliente web responsivo (`cliente-web`), garantizando accesibilidad, compatibilidad móvil (Android e iOS según D-009), conformidad con el modelo arquitectural MVC/BCE de diseño y la subcaracterística de estética y usabilidad (ISO/IEC 25010, D-008).
+
+**Decisión**: Construir la interfaz de usuario con **HTML5 semántico, CSS3 moderno (con variables CSS y diseño responsive mobile-first con Flexbox/Grid)** y **JavaScript Vanilla estructurado mediante ES6 Modules**, sin introducir frameworks pesados tipo SPA (React/Angular/Vue) para este hito, y alojando todos los recursos de diseño (iconografía, estilos) de forma **100% local** sin recurrir a Content Delivery Networks (CDNs) externas. No se descarta la adopción puntual de librerías de soporte de terceros si futuros casos de uso lo demandan.
+
+**Alternativas**:
+1. Usar frameworks SPA pesados (React, Angular o Vue con bundlers Vite/Webpack) que exigen un toolchain de Node.js/npm obligatorio.
+2. Cargar dependencias de estilo (Google Fonts, FontAwesome, Animate.css) a través de CDNs externas vía internet.
+
+**Motivo**:
+* **Alineación con el diseño:** Permite implementar directamente las clases `LoginView` y `LoginController` definidas en el modelo de diseño sin la sobrecarga ni el acoplamiento de frameworks reactivos.
+* **Autonomía, robustez y reproducibilidad:** El alojamiento local de todos los recursos asegura el funcionamiento autónomo del sistema en entornos aislados o sin conexión externa a internet, evitando roturas por fallos en CDNs externas o restricciones de seguridad CSP (Content Security Policy).
+* **Rendimiento y eficiencia (ISO 25010):** Tiempos de carga mínimos y consumo de recursos muy reducido en navegadores móviles.
+
+**Consecuencias**:
+* Cualquier recurso adicional de diseño (tipografías, iconos SVG o estilos de animación) debe descargarse y comitearse localmente en la carpeta de recursos estáticos de `cliente-web`.
+* El código JS se estructura limpiamente en módulos nativos (`import`/`export`), mapeando las clases y responsabilidades de diseño.
+
+
