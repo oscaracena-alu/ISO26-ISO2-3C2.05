@@ -30,11 +30,14 @@ mvn clean test -pl servidor
 El modo desarrollo activa las **fixtures de prueba** y habilita la **consola web H2** para depurar:
 
 ```bash
-# Desde la carpeta servidor/:
-mvn spring-boot:run -Dspring-boot.run.profiles=dev
+# Opción A: Ejecutar SOLO el servidor (backend puro API REST):
+mvn spring-boot:run -pl servidor -Dspring-boot.run.profiles=dev
+
+# Opción B: Ejecutar el servidor sirviendo TAMBIÉN el cliente-web (perfil -Pweb):
+mvn spring-boot:run -pl servidor -am -Pweb -Dspring-boot.run.profiles=dev
 ```
 
-* **Puerto del servidor:** `http://localhost:8080`
+* **Puerto del servidor:** [http://localhost:8080](http://localhost:8080)
 * **Persistencia:** Los datos se guardan de forma permanente en `./data/radiodiagnostico.mv.db`.
 
 ### 👥 Usuarios de Prueba Precargados (Fixtures)
@@ -50,8 +53,8 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 
 ## 🔍 3. Acceso a la Consola de Base de Datos H2 (Solo en modo `dev`)
 
-Abre en tu navegador web:  
-👉 **`http://localhost:8080/h2-console`**
+Abre en tu navegador web:
+👉 [http://localhost:8080/h2-console](http://localhost:8080/h2-console)
 
 Configura los parámetros de conexión:
 * **Saved Settings:** `Generic H2 (Embedded)`

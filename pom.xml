@@ -6,11 +6,13 @@
    <packaging>pom</packaging>
    <modules>
       <module>servidor</module>
-      <module>cliente</module>
+      <module>cliente-desktop</module>
+      <module>cliente-web</module>
    </modules>
    <properties>
       <maven.compiler.release>21</maven.compiler.release>
       <project.build.sourceEncoding>UTF8</project.build.sourceEncoding>
+      <spring.boot.version>3.3.5</spring.boot.version>
    </properties>
    <dependencyManagement>
       <dependencies>
@@ -21,4 +23,18 @@
          </dependency>
       </dependencies>
    </dependencyManagement>
+   <build>
+      <pluginManagement>
+         <plugins>
+            <plugin>
+               <groupId>org.springframework.boot</groupId>
+               <artifactId>spring-boot-maven-plugin</artifactId>
+               <version>${spring.boot.version}</version>
+               <configuration>
+                  <skip>true</skip>
+               </configuration>
+            </plugin>
+         </plugins>
+      </pluginManagement>
+   </build>
 </project>
