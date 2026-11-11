@@ -23,7 +23,7 @@ Desde la **raíz del repositorio**:
 mvn -pl cliente-desktop test
 ```
 
-La batería cubre 53 pruebas unitarias y de integración, sin dependencias de red externas:
+La batería cubre 55 pruebas unitarias y de integración, sin dependencias de red externas:
 
 | Área | Clase de prueba | Qué verifica |
 | :--- | :--- | :--- |
@@ -32,6 +32,7 @@ La batería cubre 53 pruebas unitarias y de integración, sin dependencias de re
 | Seguridad | `EncryptedFileTokenStoreTest` | Cifrado AES-256-GCM, ausencia del token en claro, persistencia entre instancias, manipulación, corrupción, caducidad y errores de escritura. |
 | Modelo | `SessionTokenTest` | Extracción de `iat`/`exp` del JWT, caducidad, mapeo de roles y módulos por rol. |
 | Configuración | `AppConfigTest` | URL base por propiedad de sistema, normalización, endpoint de login y validación de parámetros. |
+| Interfaz | `HospitalIconTest` | Carga del PNG desde el classpath, escalado al tamaño solicitado y validación del tamaño. |
 
 Para empaquetar el JAR ejecutable con todas las dependencias:
 
@@ -148,6 +149,8 @@ cliente-desktop/
     │   ├── security/                      # TokenStore, EncryptedFileTokenStore
     │   ├── controller/LoginController.java # Flujo de CU-COM-01 y mapeo de errores
     │   └── ui/                            # LoginView, SwingLoginView, MainFrame, AppNavigator, tema
+    ├── main/resources/images/
+    │   └── hospital-icon.png              # Icono de la aplicación (PNG escalable)
     └── test/java/es/uclm/esi/iso2/c5/cliente/  # Pruebas JUnit 6
 ```
 
@@ -194,6 +197,7 @@ cliente-desktop/
 * **Abstracciones en las fronteras:** el controlador depende de `LoginView`, `AuthApiClient`, `TokenStore` y `Navigator`, no de implementaciones concretas.
 * **Inmutabilidad:** los modelos de sesión y configuración son `record` validados en su constructor.
 * **Encapsulación:** cada rol (`UserRole`) encapsula sus propios módulos y el almacén de tokens oculta los detalles de cifrado.
+* **Recursos gráficos:** los iconos se cargan desde `src/main/resources/images` y se escalan en tiempo de ejecución.
 
 ---
 
