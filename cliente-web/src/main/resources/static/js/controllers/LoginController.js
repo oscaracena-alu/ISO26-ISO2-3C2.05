@@ -12,11 +12,12 @@ export class LoginController {
     this.view = view;
     this.apiEndpoint = options.apiEndpoint || '/api/v1/auth/login';
     this.roleRoutes = options.roleRoutes || {
-      PATIENT: '#/patient/dashboard',
-      DOCTOR: '#/doctor/dashboard',
-      ADMISSION: '#/admission/dashboard',
-      ADMIN: '#/admin/dashboard'
+      PATIENT: 'dashboard.html',
+      DOCTOR: 'dashboard.html',
+      ADMISSION: 'dashboard.html',
+      ADMIN: 'dashboard.html'
     };
+    this.onSuccess = options.onSuccess || null;
   }
 
   /**
@@ -59,6 +60,9 @@ export class LoginController {
 
         const targetRoute = this.roleRoutes[data.role] || '#/dashboard';
         this.view.navigateTo(targetRoute);
+        if (this.onSuccess) {
+          this.onSuccess(data);
+        }
         return;
       }
 
