@@ -385,3 +385,27 @@ Seguimos esta plantilla para cada decisión:
 * El código JS se estructura limpiamente en módulos nativos (`import`/`export`), mapeando las clases y responsabilidades de diseño.
 
 
+## D-024 · Arquitectura Multi-Página (MPA) desacoplada para vistas en cliente-web
+**Fecha:** 14/11/26 · **It.** 1 · **Issue:** #15 · **Fuera de Acta**
+
+**Contexto**: Al implementar el dashboard en `cliente-web` (CU-COM-01) y proyectar la evolución hacia los siguientes 44 casos de uso (con visores DICOM, agendas complejas, prescripciones, etc.), agrupar todas las vistas y componentes en un único documento `index.html` (SPA monolítica) incrementa exponencialmente el acoplamiento en el DOM, colisiones entre hojas de estilo CSS y la complejidad del ciclo de vida de componentes sin un framework reactivo.
+
+**Decisión**: Adoptar una arquitectura frontend **Multi-Página (MPA)** basada en páginas HTML independientes (`index.html` para acceso/login, `dashboard.html` para la vista principal tras autenticación, y páginas dedicadas futuras), compartiendo sesión mediante `sessionStorage` (D-020) y estructurando cada vista con su correspondiente par Vista/Controlador ES6 y hoja de estilos `.css` aislada.
+
+**Alternativas**:
+1. Single Page Application (SPA) monolítica concentrando todas las vistas en `index.html` con gestión de visibilidad (`hidden` / rutas hash `#`).
+2. Introducir un router/framework SPA externo (como React Router o Vue).
+
+**Motivo**:
+* **Bajo acoplamiento y modularidad (RNF-08):** Aísla por completo los contextos de presentación (HTML y CSS), eliminando interferencias de layout y especificidad entre pantallas.
+* **Escalabilidad y mantenibilidad:** Facilita que cada subequipo trabaje en casos de uso futuros sin riesgo de modificar o colisionar con las vistas de otros módulos.
+* **Carga bajo demanda y rendimiento (ISO 25010):** El navegador descarga y procesa únicamente los recursos necesarios para la pantalla en la que se encuentra el usuario.
+* **Simplicidad con Spring Boot (D-022):** Cada archivo HTML reside directamente en `static/` y es servido de forma nativa e inmediata por el servidor web.
+
+**Consecuencias**:
+* `index.html` aloja exclusivamente la interfaz de login conectada con `LoginController.js` y `login.css`.
+* `dashboard.html` aloja la interfaz del panel de navegación conectada con `DashboardController.js` y `dashboard.css`.
+* Al autenticarse con éxito, `LoginController` redirige a `dashboard.html`. Si un usuario intenta acceder a `dashboard.html` sin token válido en `sessionStorage`, el controlador redirige automáticamente a `index.html`.
+
+
+
