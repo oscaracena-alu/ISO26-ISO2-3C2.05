@@ -1,0 +1,111 @@
+package es.uclm.esi.iso2.c5.cliente.config;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+import java.time.Duration;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+class AppConfigTest {
+
+    @AfterEach
+    void clearProperty() {
+        System.clearProperty(AppConfig.BASE_URL_PROPERTY);
+    }
+
+    @Test
+    void buildsLoginEndpointFromBaseUrl() {
+        AppConfig config = new AppConfig(
+                URI.create("http://localhost:8080"),
+                Duration.ofSeconds(5),
+                Duration.ofSeconds(15));
+
+        assertEquals(URI.create("http://localhost:8080/api/v1/auth/login"),
+                config.loginEndpoint());
+    }
+
+    @Test
+    void resolvesLoginEndpointIgnoringBasePath() {
+        AppConfig config = new AppConfig(
+                URI.create("https://hospital.example.org/radiodiagnostico"),
+                Duration.ofSeconds(5),
+                Duration.ofSeconds(15));
+
+        assertEquals(URI.create("https://hospital.example.org/api/v1/auth/login"),
+                config.loginEndpoint());
+    }
+
+    @Test
+    void systemPropertyOverridesDefaultBaseUrlAndTrailingSlashesAreTrimmed() {
+        System.setProperty(AppConfig.BASE_URL_PROPERTY, "  https://ris.hospital.local:9443///  ");
+
+        AppConfig config = AppConfig.fromEnvironment();
+
+        assertEquals(URI.create("https://ris.hospital.local:9443"), config.baseUri());
+        assertEquals(URI.create("https://ris.hospital.local:9443/api/v1/auth/login"),
+                config.loginEndpoint());
+        assertEquals(AppConfig.DEFAULT_CONNECT_TIMEOUT, config.connectTimeout());
+        assertEquals(AppConfig.DEFAULT_REQUEST_TIMEOUT, config.requestTimeout());
+    }
+
+    @Test
+    void fallsBackToDefaultWhenNothingIsConfigured() {
+        assumeTrue(System.getenv(AppConfig.BASE_URL_ENV) == null);
+
+        AppConfig config = AppConfig.fromEnvironment();
+
+        assertEquals(URI.create(AppConfig.DEFAULT_BASE_URL), config.baseUri());
+    }
+
+    @Test
+    void rejectsNonHttpSchemes() {
+        assertThrows(IllegalArgumentException.class, () -> new AppConfig(
+                URI.create("ftp://localhost:8080"),
+                Duration.ofSeconds(5),
+                Duration.ofSeconds(15)));
+    }
+
+    @Test
+    void rejectsUrlsWithoutHost() {
+        assertThrows(IllegalArgumentException.class, () -> new AppConfig(
+                URI.create("http:///api"),
+                Duration.ofSeconds(5),
+                Duration.ofSeconds(15)));
+    }
+
+    @Test
+    void rejectsNonPositiveTimeouts() {
+        assertThrows(IllegalArgumentException.class, () -> new AppConfig(
+                URI.create("http://localhost:8080"),
+                Duration.ZERO,
+                Duration.ofSeconds(15)));
+        assertThrows(IllegalArgumentException.class, () -> new AppConfig(
+                URI.create("http://localhost:8080"),
+                Duration.ofSeconds(5),
+                Duration.ofSeconds(-1)));
+    }
+
+    @Test
+    void rejectsNullComponents() {
+        assertThrows(NullPointerException.class, () -> new AppConfig(
+                null, Duration.ofSeconds(5), Duration.ofSeconds(15)));
+        assertThrows(NullPointerException.class, () -> new AppConfig(
+                URI.create("http://localhost:8080"), null, Duration.ofSeconds(15)));
+        assertThrows(NullPointerException.class, () -> new AppConfig(
+                URI.create("http://localhost:8080"), Duration.ofSeconds(5), null));
+    }
+
+    @Test
+    void exposesAgreedDefaultValues() {
+        assertEquals("http://localhost:8080", AppConfig.DEFAULT_BASE_URL);
+        assertEquals("radiodiagnostico.api.baseUrl", AppConfig.BASE_URL_PROPERTY);
+        assertEquals("RADIODIAGNOSTICO_API_BASE_URL", AppConfig.BASE_URL_ENV);
+        assertTrue(AppConfig.DEFAULT_REQUEST_TIMEOUT.compareTo(
+                AppConfig.DEFAULT_CONNECT_TIMEOUT) > 0);
+    }
+}
