@@ -5,7 +5,7 @@ import es.uclm.esi.iso2.c5.dto.AuthResponse;
 import es.uclm.esi.iso2.c5.dto.LoginRequest;
 import es.uclm.esi.iso2.c5.exception.AccountLockedException;
 import es.uclm.esi.iso2.c5.exception.BadCredentialsException;
-import es.uclm.esi.iso2.c5.service.AuthServiceContract;
+import es.uclm.esi.iso2.c5.service.IAuthService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,7 +29,7 @@ class AuthRestControllerTest {
     private ObjectMapper objectMapper;
 
     @MockBean
-    private AuthServiceContract authService;
+    private IAuthService authService;
 
     @Test
     @DisplayName("POST /api/v1/auth/login con credenciales válidas retorna 200 OK con AuthResponse")

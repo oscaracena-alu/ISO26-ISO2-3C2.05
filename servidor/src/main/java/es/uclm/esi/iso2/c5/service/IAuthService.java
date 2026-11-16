@@ -6,7 +6,7 @@ import es.uclm.esi.iso2.c5.dto.LoginRequest;
 /**
  * Contrato de interfaz del servicio de autenticación para desacoplamiento e inversión de dependencias.
  */
-public interface AuthServiceContract {
+public interface IAuthService {
 
     /**
      * Autentica a un usuario contrastando sus credenciales y emite un token de sesión.
