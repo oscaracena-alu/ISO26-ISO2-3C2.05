@@ -2,7 +2,7 @@ package es.uclm.esi.iso2.c5.controller;
 
 import es.uclm.esi.iso2.c5.dto.AuthResponse;
 import es.uclm.esi.iso2.c5.dto.LoginRequest;
-import es.uclm.esi.iso2.c5.service.AuthServiceContract;
+import es.uclm.esi.iso2.c5.service.IAuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.*;
 @CrossOrigin(origins = "*")
 public class AuthRestController {
 
-    private final AuthServiceContract authService;
+    private final IAuthService authService;
 
-    public AuthRestController(AuthServiceContract authService) {
+    public AuthRestController(IAuthService authService) {
         this.authService = authService;
     }
 
