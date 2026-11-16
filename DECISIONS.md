@@ -406,3 +406,69 @@ Seguimos esta plantilla para cada decisión:
 * `index.html` aloja exclusivamente la interfaz de login conectada con `LoginController.js` y `login.css`.
 * `dashboard.html` aloja la interfaz del panel de navegación conectada con `DashboardController.js` y `dashboard.css`.
 * Al autenticarse con éxito, `LoginController` redirige a `dashboard.html`. Si un usuario intenta acceder a `dashboard.html` sin token válido en `sessionStorage`, el controlador redirige automáticamente a `index.html`.
+
+
+## D-025 · Estandarización del prefijo 'I' para interfaces de servicio (IRoleService, IAuthService)
+**Fecha:** 16/11/26 · **It.** 4 · **Issue:** CU-SYS-03 · **Fuera de Acta**
+
+**Contexto**: La restricción metodológica RES-03 exige programación orientada a interfaces. En casos de uso previos se utilizó el sufijo `Contract` (como `AuthServiceContract`), mientras que en el diseño de `CU-SYS-03` se propuso la convención estándar `IRoleService`. Era necesario unificar la nomenclatura en todo el backend para evitar disparidad de convenciones.
+
+**Decisión**: Adoptar formalmente el prefijo `I` para todas las interfaces de servicio del backend (`IRoleService`, `IAuthService`), refactorizando las interfaces preexistentes para garantizar coherencia arquitectural.
+
+**Alternativas**:
+1. Mantener el sufijo `Contract` (`RoleServiceContract`, `AuthServiceContract`).
+2. No definir interfaces para servicios con una única implementación.
+
+**Motivo**: El prefijo `I` es una convención altamente reconocible en ingeniería de software que identifica de forma inmediata el contrato frente a la clase concreta de implementación, satisfaciendo estrictamente RES-03.
+
+**Consecuencias**: Se refactorizó `AuthServiceContract` a `IAuthService` y la nueva interfaz de roles se definió como `IRoleService` con implementación `RoleServiceImpl`.
+
+
+## D-026 · Adopción del modelo base User para especializaciones de dominio (Patient, Doctor, etc.)
+**Fecha:** 16/11/26 · **It.** 4 · **Issue:** CU-SYS-03 · **Fuera de Acta**
+
+**Contexto**: Al implementar la verificación de roles en uso previo al borrado y la asignación de roles (`PUT /api/v1/users/{id}/role`), era necesario determinar cómo interactúa el módulo de seguridad con las cuentas de usuario, considerando que en otras ramas se desarrollaba `Patient` de forma aislada.
+
+**Decisión**: Establecer que la entidad `User` (y su DTO `UserResponseDTO`) constituye la clase base del modelo de dominio hospitalario, de la cual deben heredar o especializarse los perfiles asistenciales (`Patient`, `Doctor`, etc.), centralizando la persistencia y consulta de roles en `UserRepository`.
+
+**Alternativas**:
+1. Crear un puerto/adaptador intermedio desacoplado (`IUserRolePort`) para aislar la rama.
+2. Mantener entidades de usuario independientes y no polimórficas por cada rol.
+
+**Motivo**: Cohesiona el dominio conforme a la especificación de actores de la Wiki (donde todos heredan de Usuario del Sistema) y simplifica la gestión relacional de RBAC sin adaptadores artificiales.
+
+**Consecuencias**: `RoleServiceImpl` inyecta directamente `UserRepository` y comprueba dependencias mediante `userRepository.existsByRole(roleName)`. En las ramas asistenciales correspondientes se ajustará la herencia de `Patient` sobre `User`.
+
+
+## D-027 · Nomenclatura de columnas para palabras reservadas de SQL (permission_key)
+**Fecha:** 16/11/26 · **It.** 4 · **Issue:** CU-SYS-03 · **Fuera de Acta**
+
+**Contexto**: La palabra `KEY` es una palabra reservada en SQL estándar y en la base de datos H2. Mapear un atributo con `@Column(name = "key")` provocaba fallos de sintaxis en el motor de base de datos durante la inicialización DDL de las pruebas.
+
+**Decisión**: Nombrar la columna física en base de datos como `permission_key` en la tabla `permissions`, manteniendo el nombre del atributo Java, sus getters/setters (`getKey()`) y la propiedad JSON en la API REST como `key`.
+
+**Alternativas**:
+1. Usar comillas de escape en JPA (`@Column(name = "\"key\"")`).
+2. Renombrar la propiedad en toda la API REST y en los contratos DTO a `permissionKey`.
+
+**Motivo**: Garantiza compatibilidad universal con cualquier motor de base de datos relacional (H2, PostgreSQL, MySQL) sin depender de sintaxis de escape propietarias y preservando los contratos REST acordados en los issues.
+
+**Consecuencias**: El esquema relacional en H2 genera la columna `permission_key VARCHAR(50)`, mientras que la capa REST y los DTOs siguen exponiendo el campo `key`.
+
+
+## D-028 · Segregación estricta de DTOs de Entrada y Salida (Request vs Response) para RBAC
+**Fecha:** 16/11/26 · **It.** 4 · **Issue:** CU-SYS-03 · **Fuera de Acta**
+
+**Contexto**: Se evaluó si unificar las estructuras de datos de transferencia en un único `RoleDTO` mutable o mantener DTOs segregados para cada verbo y operación de la API REST.
+
+**Decisión**: Mantener DTOs específicos de petición (`RoleCreateRequestDTO`, `RoleUpdateRequestDTO`, `AssignRoleRequestDTO`) y de respuesta (`RoleResponseDTO`, `PermissionResponseDTO`), aplicando validaciones estrictas Jakarta Bean Validation (`@NotBlank`, `@Size`, `@Pattern`, `@NotEmpty`).
+
+**Alternativas**:
+1. Emplear un único `RoleDTO` con todos los campos opcionales para request y response.
+
+**Motivo**:
+* Previene ataques de sobreescritura masiva (*Mass Assignment / Over-Posting*) que permitirían a un atacante inyectar banderas protegidas (`isProtected`, `active`) o IDs no autorizados en peticiones de creación.
+* Aísla las reglas de validación de entrada (obligatoriedad del nombre y formato al crear frente a inmutabilidad al actualizar).
+
+**Consecuencias**: Se definen y mantienen clases DTO específicas desacopladas que garantizan la integridad de los contratos REST y validación robusta con oráculos MINIMAX.
+

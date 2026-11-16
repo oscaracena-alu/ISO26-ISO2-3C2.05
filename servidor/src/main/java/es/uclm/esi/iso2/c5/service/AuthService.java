@@ -19,7 +19,7 @@ import java.util.Optional;
  * Servicio de negocio encargado de la autenticación de usuarios, auditoría y emisión de tokens.
  */
 @Service
-public class AuthService implements AuthServiceContract {
+public class AuthService implements IAuthService {
 
     // Hash BCrypt precomputado de coste equivalente para mitigar ataques de temporización (Timing Attacks / User Enumeration)
     private static final String DUMMY_BCRYPT_HASH = "$2a$10$7EqJtq98hPqEX7fNZaOdWOi.V1eT6a7gK6kP9z8hPqEX7fNZaOdWO";
