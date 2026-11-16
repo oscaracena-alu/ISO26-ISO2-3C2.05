@@ -386,7 +386,7 @@ Seguimos esta plantilla para cada decisión:
 
 
 ## D-024 · Arquitectura Multi-Página (MPA) desacoplada para vistas en cliente-web
-**Fecha:** 14/11/26 · **It.** 1 · **Issue:** #15 · **Fuera de Acta**
+**Fecha:** 14/11/26 · **It.** 1 · **Issue:** #36 · **Fuera de Acta**
 
 **Contexto**: Al implementar el dashboard en `cliente-web` (CU-COM-01) y proyectar la evolución hacia los siguientes 44 casos de uso (con visores DICOM, agendas complejas, prescripciones, etc.), agrupar todas las vistas y componentes en un único documento `index.html` (SPA monolítica) incrementa exponencialmente el acoplamiento en el DOM, colisiones entre hojas de estilo CSS y la complejidad del ciclo de vida de componentes sin un framework reactivo.
 
@@ -406,6 +406,3 @@ Seguimos esta plantilla para cada decisión:
 * `index.html` aloja exclusivamente la interfaz de login conectada con `LoginController.js` y `login.css`.
 * `dashboard.html` aloja la interfaz del panel de navegación conectada con `DashboardController.js` y `dashboard.css`.
 * Al autenticarse con éxito, `LoginController` redirige a `dashboard.html`. Si un usuario intenta acceder a `dashboard.html` sin token válido en `sessionStorage`, el controlador redirige automáticamente a `index.html`.
-
-
-
