@@ -135,3 +135,134 @@ ISO26-ISO2-3C2.05/
 ## 8. Calidad del Software (ISO 25010)
 
 El proyecto adopta un enfoque de **calidad por diseño** (*Quality by Design*), evaluando tanto requisitos funcionales como no funcionales basados en la norma **ISO 25010** (seguridad y privacidad de datos de salud, fiabilidad, mantenibilidad, rendimiento y compatibilidad con estándares clínicos).
+
+---
+
+## 9. Guía de Ejecución y Pruebas
+
+### 9.1. Requisitos Previos
+
+- **Java Development Kit (JDK):** Versión 21 o superior.
+- **Apache Maven:** Versión 3.9+ instalada y configurada en el `PATH`.
+- **Node.js:** Versión 18+ (requerido para ejecutar los tests de JavaScript con `node --test` en `cliente-web`).
+
+---
+
+### 9.2. Compilación y Construcción del Proyecto
+
+Para compilar todos los módulos del proyecto desde la raíz:
+
+```bash
+mvn clean compile
+```
+
+Para empaquetar y generar los artefactos (`.jar`) de todos los módulos:
+
+```bash
+mvn clean package
+```
+
+---
+
+### 9.3. Ejecución del Servidor Backend
+
+El backend Spring Boot gestiona la lógica de negocio, la base de datos H2 embebida y expone la API REST bajo `/api/v1/...`.
+
+- **Modo desarrollo estándar:**
+  ```bash
+  mvn -pl servidor spring-boot:run
+  ```
+
+- **Modo integrado con el cliente web (Perfil `web` - D-022):**
+  Sirve conjuntamente la API REST y la aplicación web responsive bajo `http://localhost:8080/`:
+  ```bash
+  mvn -pl servidor spring-boot:run -Pweb
+  ```
+
+---
+
+### 9.4. Ejecución del Cliente Web
+
+- **Opción A (Recomendada - Servido desde Spring Boot, D-022):**
+  1. Iniciar el servidor con el perfil web:
+     ```bash
+     mvn -pl servidor spring-boot:run -Pweb
+     ```
+  2. Acceder desde cualquier navegador web a:
+     ```text
+     http://localhost:8080/
+     ```
+
+- **Opción B (Servidor estático local para desarrollo frontend):**
+  Al estar implementado con HTML5, CSS3 y JavaScript ES6 nativo:
+  - Servidor HTTP ligero con Python:
+    ```bash
+    python3 -m http.server 3000 --directory cliente-web/src/main/resources/static
+    ```
+    Y acceder a `http://localhost:3000/`.
+
+---
+
+### 9.5. Ejecución del Cliente Desktop (Java Swing)
+
+- **Ejecución directa en desarrollo con Maven:**
+  ```bash
+  mvn -pl cliente-desktop exec:java
+  ```
+
+- **Ejecución mediante JAR ejecutable (Shade Fat-JAR):**
+  ```bash
+  # 1. Empaquetar el cliente desktop
+  mvn -pl cliente-desktop package
+
+  # 2. Ejecutar el archivo JAR generado
+  java -jar cliente-desktop/target/cliente-desktop-0.1.0-SNAPSHOT.jar
+  ```
+
+---
+
+### 9.6. Ejecución de Pruebas Automatizadas
+
+- **Ejecutar todas las pruebas de todos los módulos (Servidor, Desktop y Web):**
+  ```bash
+  mvn clean test
+  ```
+  *(o `mvn verify` para ejecutar el ciclo de pruebas y validaciones completo)*
+
+- **Ejecución modular de pruebas:**
+  - **Solo Servidor (Spring Boot Test, JUnit 5, MockMvc):**
+    ```bash
+    mvn -pl servidor test
+    ```
+  - **Solo Cliente Desktop (JUnit 5):**
+    ```bash
+    mvn -pl cliente-desktop test
+    ```
+  - **Solo Cliente Web (Node.js Test Runner):**
+    ```bash
+    mvn -pl cliente-web test
+    ```
+    *(o directamente desde terminal: `node --test cliente-web/src/test/js/*.test.js`)*
+
+---
+
+### 9.7. Informes de Cobertura y Métricas (JaCoCo)
+
+El proyecto cuenta con **JaCoCo** configurado en el ciclo de construcción Maven para medir la cobertura de código.
+
+- **Generar los informes de cobertura tras los tests:**
+  ```bash
+  mvn clean test
+  ```
+  *(o específicamente `mvn jacoco:report`)*
+
+- **Generar el sitio completo de informes Maven (Surefire + JaCoCo):**
+  ```bash
+  mvn clean install site site:stage
+  ```
+
+- **Ubicación de los informes generados (abrir en navegador web):**
+  - **Servidor:** `servidor/target/site/jacoco/index.html`
+  - **Cliente Desktop:** `cliente-desktop/target/site/jacoco/index.html`
+  - **Sitio global / Agregado:** `target/site/index.html`
+  - **Reportes XML/TXT de Surefire:** `servidor/target/surefire-reports/` y `cliente-desktop/target/surefire-reports/`
