@@ -41,8 +41,20 @@ public class AppNavigator implements Navigator {
             loginView = null;
         }
 
-        MainFrame mainFrame = new MainFrame(session, this::logout);
+        MainFrame mainFrame = new MainFrame(session, this::logout, this::openRoleManagement);
         mainFrame.setVisible(true);
+    }
+
+    public void openRoleManagement(SessionToken session) {
+        es.uclm.esi.iso2.c5.cliente.config.AppConfig config =
+                es.uclm.esi.iso2.c5.cliente.config.AppConfig.fromEnvironment();
+        es.uclm.esi.iso2.c5.cliente.net.RoleApiClient roleApiClient =
+                new es.uclm.esi.iso2.c5.cliente.net.HttpRoleApiClient(config);
+
+        SwingRoleManagementView roleView = new SwingRoleManagementView(session, () -> navigateTo(session));
+        es.uclm.esi.iso2.c5.cliente.controller.RoleManagementController controller =
+                new es.uclm.esi.iso2.c5.cliente.controller.RoleManagementController(roleView, roleApiClient, tokenStore);
+        controller.init();
     }
 
     private void logout() {

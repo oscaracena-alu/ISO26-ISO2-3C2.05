@@ -64,6 +64,16 @@ public final class RoundedButton extends JButton {
                 10);
     }
 
+    public static RoundedButton danger(String text) {
+        return new RoundedButton(text,
+                new Color(0xDC2626),
+                new Color(0xB91C1C),
+                new Color(0x991B1B),
+                new Color(0xFCA5A5),
+                Color.WHITE,
+                10);
+    }
+
     @Override
     protected void paintComponent(Graphics graphics) {
         Graphics2D g2 = (Graphics2D) graphics.create();

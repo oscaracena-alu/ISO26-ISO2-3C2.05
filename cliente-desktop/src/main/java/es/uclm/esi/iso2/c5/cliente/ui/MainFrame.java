@@ -51,11 +51,17 @@ public class MainFrame extends JFrame {
 
     private final SessionToken session;
     private final Runnable onLogout;
+    private final java.util.function.Consumer<SessionToken> onOpenRoles;
 
     public MainFrame(SessionToken session, Runnable onLogout) {
+        this(session, onLogout, null);
+    }
+
+    public MainFrame(SessionToken session, Runnable onLogout, java.util.function.Consumer<SessionToken> onOpenRoles) {
         super("Servicio de Radiodiagnóstico - " + session.userRole().displayName());
         this.session = Objects.requireNonNull(session, "session");
         this.onLogout = Objects.requireNonNull(onLogout, "onLogout");
+        this.onOpenRoles = onOpenRoles;
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(920, 620));
@@ -247,13 +253,23 @@ public class MainFrame extends JFrame {
                 module.description(), UiTheme.FONT_SMALL, UiTheme.TEXT_MUTED);
         description.setRows(2);
 
-        JLabel soon = new JLabel("Próximamente");
-        soon.setFont(UiTheme.FONT_SMALL);
-        soon.setForeground(UiTheme.TEXT_MUTED);
-
         card.add(title, BorderLayout.NORTH);
         card.add(description, BorderLayout.CENTER);
-        card.add(soon, BorderLayout.SOUTH);
+
+        if ("Roles y permisos".equalsIgnoreCase(module.title()) && onOpenRoles != null) {
+            JButton openBtn = RoundedButton.primary("Abrir gestión");
+            openBtn.setPreferredSize(new Dimension(140, 32));
+            openBtn.addActionListener(e -> {
+                dispose();
+                onOpenRoles.accept(session);
+            });
+            card.add(openBtn, BorderLayout.SOUTH);
+        } else {
+            JLabel soon = new JLabel("Próximamente");
+            soon.setFont(UiTheme.FONT_SMALL);
+            soon.setForeground(UiTheme.TEXT_MUTED);
+            card.add(soon, BorderLayout.SOUTH);
+        }
         return card;
     }
 

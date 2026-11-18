@@ -258,7 +258,7 @@ El proyecto cuenta con **JaCoCo** configurado en el ciclo de construcción Maven
 
 - **Generar el sitio completo de informes Maven (Surefire + JaCoCo):**
   ```bash
-  mvn clean install site site:stage
+  mvn clean site site:stage
   ```
 
 - **Ubicación de los informes generados (abrir en navegador web):**
