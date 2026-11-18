@@ -472,3 +472,65 @@ Seguimos esta plantilla para cada decisión:
 
 **Consecuencias**: Se definen y mantienen clases DTO específicas desacopladas que garantizan la integridad de los contratos REST y validación robusta con oráculos MINIMAX.
 
+
+## D-029 — Baja lógica del tipo de prueba mediante DELETE (204)
+**Fecha:** 18/11/26 · **It.** 4 · **Acta:** fuera de acta · **Issue:** #33
+
+**Contexto**: Un tipo de prueba puede estar referenciado por citas y solicitudes ya registradas. Un borrado físico rompería esas referencias y perdería trazabilidad clínica.
+
+**Decisión**: `DELETE /api/v1/test-types/{id}` aplica baja lógica (`active = false`) y responde `204 No Content` sin cuerpo. El cliente, tras el 204, recarga el listado con los filtros vigentes.
+
+**Alternativas**:
+1. Borrado físico con `200 OK` y cuerpo de confirmación.
+2. Endpoint `PATCH /api/v1/test-types/{id}/active` para alternar el estado.
+
+**Motivo**: Conserva el histórico asistencial, respeta la semántica estándar de `DELETE` y evita transferir un cuerpo que el cliente no necesita.
+
+**Consecuencias**: El listado admite el filtro `active`; la fila pasa a «Inactivo» y su acción de baja queda deshabilitada. La reactivación queda fuera del alcance de este caso de uso.
+
+
+## D-030 — Unicidad de la denominación del tipo de prueba (409)
+**Fecha:** 18/11/26 · **It.** 4 · **Acta:** fuera de acta · **Issue:** #33
+
+**Contexto**: Dos tipos de prueba con la misma denominación hacen ambiguo el catálogo y las prescripciones.
+
+**Decisión**: La unicidad de `name` se valida en el servidor, que responde `409 Conflict` ante un duplicado. El cliente muestra el mensaje recibido en la banda `role="status"` y mantiene el diálogo abierto con los datos ya introducidos.
+
+**Alternativas**:
+1. Validar la unicidad solo en el cliente.
+2. Devolver `400 Bad Request` con un código de error propio.
+
+**Motivo**: La unicidad es una regla de negocio y no una validación de formulario; `409` la expresa sin ambigüedad y evita condiciones de carrera entre pestañas.
+
+**Consecuencias**: El controlador cubre el 409 con una prueba explícita y el formulario no descarta lo escrito cuando el alta falla.
+
+
+## D-031 — Filtrado del catálogo en el servidor
+**Fecha:** 18/11/26 · **It.** 4 · **Acta:** fuera de acta · **Issue:** #33
+
+**Contexto**: El catálogo de tipos de prueba crecerá con el uso del sistema; filtrar en memoria obliga a transferir la colección completa y no permite paginar.
+
+**Decisión**: Los criterios de la barra de herramientas (`q`, `modalityId`, `active`) viajan como parámetros de consulta y el servidor devuelve la colección ya filtrada. El cliente solo representa la respuesta.
+
+**Alternativas**:
+1. Descargar la colección completa y filtrar en el cliente.
+
+**Motivo**: Una única fuente de verdad para el criterio de búsqueda y menor volumen de datos transferidos.
+
+**Consecuencias**: `loadTestTypes(filters)` reconstruye la URL de consulta; el cliente no filtra `this.testTypes` localmente, de modo que el 200 recibido siempre es la vista vigente.
+
+
+## D-032 — Catálogo de modalidades en solo lectura
+**Fecha:** 18/11/26 · **It.** 4 · **Acta:** fuera de acta · **Issue:** #33
+
+**Contexto**: Las modalidades radiológicas son un catálogo de referencia estable que el tipo de prueba necesita para clasificarse.
+
+**Decisión**: El cliente consume `GET /api/v1/test-modalities` únicamente para poblar el selector del formulario y la columna de la tabla; no ofrece alta, edición ni baja de modalidades.
+
+**Alternativas**:
+1. Incluir el CRUD completo de modalidades en la misma pantalla.
+
+**Motivo**: Mantiene el alcance del caso de uso (gestión de tipos de prueba) y evita duplicar la gestión que corresponde a otro caso de uso.
+
+**Consecuencias**: Si el endpoint falla, el selector queda deshabilitado y el aviso se publica en la banda de estado; crear un tipo exige una modalidad existente.
+

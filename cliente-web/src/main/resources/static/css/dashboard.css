@@ -316,8 +316,17 @@ body {
               font-size: 0.75rem;
               color: var(--color-text-muted);
               font-weight: 500;
+
+              &.available {
+                color: var(--color-primary);
+              }
             }
           }
+        }
+
+        & a.module-card {
+          text-decoration: none;
+          color: inherit;
         }
       }
     }

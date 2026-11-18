@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Servicio de Radiodiagnóstico - Catálogo de tipos de prueba">
+  <title>Tipos de Prueba - Servicio de Radiodiagnóstico</title>
+  <link rel="stylesheet" href="assets/fonts/material-symbols.css">
+  <link rel="stylesheet" href="css/test-types.css">
+</head>
+<body>
+
+  <div class="catalog-layout" id="test-types-app" role="region" aria-label="Catálogo de tipos de prueba">
+    <header class="catalog-header">
+      <div class="header-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="material-symbols-outlined badge-icon">local_hospital</span>
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">Hospital General</span>
+          <span class="brand-subtitle">Servicio de Radiodiagnóstico</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="user-profile">
+          <span class="user-name" id="catalog-user-name"></span>
+          <span class="user-role-label" id="catalog-role-label"></span>
+        </div>
+        <button type="button" class="btn-secondary" id="catalog-back-btn" aria-label="Volver al panel principal">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          <span>Volver al panel</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="catalog-main">
+      <section class="page-heading" aria-labelledby="catalog-title">
+        <h1 class="page-title" id="catalog-title">Catálogo de tipos de prueba</h1>
+        <p class="page-subtitle">
+          Consulte, cree y modifique los tipos de prueba disponibles en el servicio.
+          La desactivación conserva el registro como inactivo.
+        </p>
+      </section>
+
+      <div class="feedback-banner" id="feedback-banner" role="status" aria-live="polite">
+        <span class="material-symbols-outlined banner-icon" id="banner-icon" aria-hidden="true">info</span>
+        <span class="banner-text" id="feedback-message"></span>
+      </div>
+
+      <section class="toolbar" aria-labelledby="filters-title">
+        <h2 class="visually-hidden" id="filters-title">Filtros del catálogo</h2>
+
+        <form class="search-form" id="search-form" novalidate>
+          <div class="form-group search-group">
+            <label class="form-label" for="search-input">Buscar por denominación</label>
+            <div class="input-wrapper">
+              <span class="material-symbols-outlined input-icon" aria-hidden="true">search</span>
+              <input
+                type="search"
+                id="search-input"
+                name="q"
+                class="form-input"
+                placeholder="Ej. TAC de tórax"
+                autocomplete="off"
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modality-filter">Modalidad</label>
+            <select id="modality-filter" name="modalityId" class="form-select">
+              <option value="">Todas</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="state-filter">Estado</label>
+            <select id="state-filter" name="active" class="form-select">
+              <option value="">Todos</option>
+              <option value="true">Activos</option>
+              <option value="false">Inactivos</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary search-btn" id="search-btn">
+            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            <span>Buscar</span>
+          </button>
+        </form>
+
+        <button type="button" class="btn-primary create-btn" id="create-test-type-btn">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          <span>Nuevo tipo de prueba</span>
+        </button>
+      </section>
+
+      <section class="results-section" aria-labelledby="results-title">
+        <div class="results-header">
+          <h2 class="results-title" id="results-title">Tipos de prueba registrados</h2>
+          <span class="results-count" id="results-count"></span>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="test-types-table" id="test-types-table">
+            <caption class="visually-hidden">
+              Listado de tipos de prueba del servicio de radiodiagnóstico
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Modalidad</th>
+                <th scope="col">Duración</th>
+                <th scope="col">Contraste</th>
+                <th scope="col">Consentimiento</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="col-actions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="test-types-tbody"></tbody>
+          </table>
+        </div>
+
+        <p class="empty-state" id="test-types-empty" hidden>
+          No se han encontrado tipos de prueba con los filtros seleccionados.
+        </p>
+      </section>
+    </main>
+
+    <footer class="catalog-footer">
+      Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica · SESCAM
+    </footer>
+  </div>
+
+  <dialog class="form-dialog" id="test-type-dialog" aria-labelledby="form-title">
+    <form class="test-type-form" id="test-type-form" novalidate>
+      <header class="dialog-header">
+        <h2 class="dialog-title" id="form-title">Nuevo tipo de prueba</h2>
+        <button type="button" class="icon-btn" id="form-close-btn" aria-label="Cerrar formulario">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <input type="hidden" id="test-type-id" name="id">
+
+      <div class="dialog-body">
+        <div class="form-group">
+          <label class="form-label" for="test-type-name">Denominación *</label>
+          <input
+            type="text"
+            id="test-type-name"
+            name="name"
+            class="form-input"
+            placeholder="Ej. TAC de tórax"
+            maxlength="100"
+            required
+            aria-required="true"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="test-type-modality">Modalidad *</label>
+          <select
+            id="test-type-modality"
+            name="modalityId"
+            class="form-select"
+            required
+            aria-required="true"
+          >
+            <option value="">Seleccione una modalidad</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="test-type-duration">Duración estimada (minutos) *</label>
+          <input
+            type="number"
+            id="test-type-duration"
+            name="estimatedDuration"
+            class="form-input"
+            min="1"
+            max="240"
+            step="1"
+            required
+            aria-required="true"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="test-type-preparation">
+            Requisitos de preparación
+          </label>
+          <textarea
+            id="test-type-preparation"
+            name="preparationRequirements"
+            class="form-input form-textarea"
+            rows="3"
+            maxlength="500"
+            placeholder="Indique ayuno, retirada de objetos metálicos, etc."
+          ></textarea>
+        </div>
+
+        <div class="checkbox-group">
+          <input
+            type="checkbox"
+            id="test-type-contrast"
+            name="requiresContrast"
+            class="form-checkbox"
+          >
+          <label class="form-label" for="test-type-contrast">Requiere contraste</label>
+        </div>
+
+        <div class="checkbox-group">
+          <input
+            type="checkbox"
+            id="test-type-consent"
+            name="requiresInformedConsent"
+            class="form-checkbox"
+          >
+          <label class="form-label" for="test-type-consent">
+            Requiere consentimiento informado
+          </label>
+        </div>
+
+        <p class="form-error" id="form-error" aria-live="polite"></p>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="form-cancel-btn">Cancelar</button>
+        <button type="submit" class="btn-primary" id="form-submit-btn">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span id="form-submit-text">Guardar</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/test-types.js"></script>
+</body>
+</html>
