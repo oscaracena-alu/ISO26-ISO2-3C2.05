@@ -409,7 +409,7 @@ Seguimos esta plantilla para cada decisión:
 
 
 ## D-025 · Estandarización del prefijo 'I' para interfaces de servicio (IRoleService, IAuthService)
-**Fecha:** 16/11/26 · **It.** 4 · **Issue:** CU-SYS-03 · **Fuera de Acta**
+**Fecha:** 16/11/26 · **It.** 4 · **Issue:** #21 · **Fuera de Acta**
 
 **Contexto**: La restricción metodológica RES-03 exige programación orientada a interfaces. En casos de uso previos se utilizó el sufijo `Contract` (como `AuthServiceContract`), mientras que en el diseño de `CU-SYS-03` se propuso la convención estándar `IRoleService`. Era necesario unificar la nomenclatura en todo el backend para evitar disparidad de convenciones.
 
@@ -425,7 +425,7 @@ Seguimos esta plantilla para cada decisión:
 
 
 ## D-026 · Adopción del modelo base User para especializaciones de dominio (Patient, Doctor, etc.)
-**Fecha:** 16/11/26 · **It.** 4 · **Issue:** CU-SYS-03 · **Fuera de Acta**
+**Fecha:** 16/11/26 · **It.** 4 · **Issue:** #21 · **Fuera de Acta**
 
 **Contexto**: Al implementar la verificación de roles en uso previo al borrado y la asignación de roles (`PUT /api/v1/users/{id}/role`), era necesario determinar cómo interactúa el módulo de seguridad con las cuentas de usuario, considerando que en otras ramas se desarrollaba `Patient` de forma aislada.
 
@@ -441,7 +441,7 @@ Seguimos esta plantilla para cada decisión:
 
 
 ## D-027 · Nomenclatura de columnas para palabras reservadas de SQL (permission_key)
-**Fecha:** 16/11/26 · **It.** 4 · **Issue:** CU-SYS-03 · **Fuera de Acta**
+**Fecha:** 16/11/26 · **It.** 4 · **Issue:** #21 · **Fuera de Acta**
 
 **Contexto**: La palabra `KEY` es una palabra reservada en SQL estándar y en la base de datos H2. Mapear un atributo con `@Column(name = "key")` provocaba fallos de sintaxis en el motor de base de datos durante la inicialización DDL de las pruebas.
 
@@ -457,7 +457,7 @@ Seguimos esta plantilla para cada decisión:
 
 
 ## D-028 · Segregación estricta de DTOs de Entrada y Salida (Request vs Response) para RBAC
-**Fecha:** 16/11/26 · **It.** 4 · **Issue:** CU-SYS-03 · **Fuera de Acta**
+**Fecha:** 16/11/26 · **It.** 4 · **Issue:** #21 · **Fuera de Acta**
 
 **Contexto**: Se evaluó si unificar las estructuras de datos de transferencia en un único `RoleDTO` mutable o mantener DTOs segregados para cada verbo y operación de la API REST.
 
@@ -471,4 +471,20 @@ Seguimos esta plantilla para cada decisión:
 * Aísla las reglas de validación de entrada (obligatoriedad del nombre y formato al crear frente a inmutabilidad al actualizar).
 
 **Consecuencias**: Se definen y mantienen clases DTO específicas desacopladas que garantizan la integridad de los contratos REST y validación robusta con oráculos MINIMAX.
+
+
+## D-029 · Unificación de estilos (theme.css) y principio DRY en vistas web
+**Fecha:** 17/11/26 · **It.** 4 · **Issue:** #23 · **Fuera de Acta**
+
+**Contexto**: Al coexistir múltiples pantallas web en la aplicación, cada una contaba con su propio archivo de estilos independiente. Esto provocaba duplicación de código, discrepancias visuales en cabeceras y elementos compartidos, y comportamientos incoherentes entre vistas.
+
+**Decisión**: Centralizar los estilos compartidos en una hoja base común (`theme.css`) que defina la paleta visual, tipografías y componentes globales (cabecera, pie, navegación y botones principales). Las pantallas individuales reutilizan esta base y solo definen los elementos exclusivos de su funcionalidad.
+
+**Alternativas**:
+1. Mantener hojas de estilo independientes por pantalla (descartado por redundancia y riesgo de incoherencias visuales).
+2. Utilizar librerías o frameworks externos (descartado por la restricción de evitar dependencias externas en el cliente).
+
+**Motivo**: Aplicar el principio DRY (*Don't Repeat Yourself*), asegurar homogeneidad estética en toda la aplicación y simplificar futuros cambios de diseño o temas desde un único punto.
+
+**Consecuencias**: Todas las vistas web cargan la hoja base compartida, garantizando una experiencia visual uniforme y facilitando el mantenimiento del diseño global.
 

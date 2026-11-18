@@ -166,17 +166,17 @@ mvn clean package
 
 ### 9.3. Ejecución del Servidor Backend
 
-El backend Spring Boot gestiona la lógica de negocio, la base de datos H2 embebida y expone la API REST bajo `/api/v1/...`.
+El backend Spring Boot gestiona la lógica de negocio, la base de datos H2 embebida y expone la API REST bajo `/api/v1/...`. También se incluye una fixture con datos de prueba para el desarrollo.
 
 - **Modo desarrollo estándar:**
   ```bash
-  mvn -pl servidor spring-boot:run
+  mvn -pl servidor spring-boot:run -Dspring-boot.run.profiles=dev
   ```
 
 - **Modo integrado con el cliente web (Perfil `web` - D-022):**
   Sirve conjuntamente la API REST y la aplicación web responsive bajo `http://localhost:8080/`:
   ```bash
-  mvn -pl servidor spring-boot:run -Pweb
+  mvn -pl servidor -am spring-boot:run -Pweb -Dspring-boot.run.profiles=dev
   ```
 
 ---
