@@ -213,7 +213,7 @@ export class TestTypeCatalogView {
   }
 
   /**
-   * Fills the modality selects with the read-only catalog (D-032).
+   * Fills the modality selects with the read-only catalog (D-033).
    * @param {Array<Object>} modalities - Collection of modality responses
    */
   showModalities(modalities) {

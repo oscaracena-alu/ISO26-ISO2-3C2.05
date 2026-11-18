@@ -118,7 +118,8 @@ export const UserRole = {
         id: 'roles-permisos',
         icon: 'admin_panel_settings',
         title: 'Roles y permisos',
-        description: 'Administre identidades y control de acceso.'
+        description: 'Administre identidades y control de acceso.',
+        route: 'roles.html'
       },
       {
         id: 'auditoria',

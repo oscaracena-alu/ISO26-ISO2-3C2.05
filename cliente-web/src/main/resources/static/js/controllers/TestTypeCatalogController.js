@@ -63,7 +63,7 @@ export class TestTypeCatalogController {
   }
 
   /**
-   * Retrieves the catalog from the server applying the active filters (D-031).
+   * Retrieves the catalog from the server applying the active filters (D-032).
    * @param {Object|null} [filters] - Search criteria used to refine the request
    * @returns {Promise<Array<Object>|null>} Retrieved test types or null on failure
    */
@@ -99,7 +99,7 @@ export class TestTypeCatalogController {
   }
 
   /**
-   * Retrieves the read-only catalog of modalities (D-032).
+   * Retrieves the read-only catalog of modalities (D-033).
    * @returns {Promise<Array<Object>|null>} Retrieved modalities or null on failure
    */
   async loadModalities() {
@@ -227,7 +227,7 @@ export class TestTypeCatalogController {
   }
 
   /**
-   * Confirms and applies the logical deactivation of a test type (D-029).
+   * Confirms and applies the logical deactivation of a test type (D-030).
    * @param {Object} testType - Row selected by the user
    * @returns {Promise<boolean>|undefined} True when deactivated, undefined if cancelled
    */

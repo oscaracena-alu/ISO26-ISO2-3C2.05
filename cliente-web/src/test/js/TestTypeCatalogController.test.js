@@ -184,7 +184,7 @@ describe('TestTypeCatalogController Unit Tests', () => {
     assert.equal(captured.options.headers.Accept, 'application/json');
   });
 
-  it('should delegate filtering to the server through the query string (D-031)', async () => {
+  it('should delegate filtering to the server through the query string (D-032)', async () => {
     loginAs('ADMIN');
     let requestedUrl = null;
 
@@ -368,7 +368,7 @@ describe('TestTypeCatalogController Unit Tests', () => {
     assert.equal(mockView.formClosed, true);
   });
 
-  it('Main flow: should deactivate the test type and keep the row visible as inactive (D-029)', async () => {
+  it('Main flow: should deactivate the test type and keep the row visible as inactive (D-030)', async () => {
     loginAs('ADMIN');
     controller.testTypes = [testType];
     let captured = null;
