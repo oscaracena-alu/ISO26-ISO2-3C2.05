@@ -26,8 +26,19 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleAccountLocked(AccountLockedException ex) {
         return buildResponse(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage());
     }
+    @ExceptionHandler(ProcedureNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleProcedureNotFound(
+            ProcedureNotFoundException ex) {
+        return buildResponse(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage());
+    }
 
-    @ExceptionHandler(ResourceNotFoundException.class)
+    @ExceptionHandler(DuplicateProcedureException.class)
+    public ResponseEntity<Map<String, Object>> handleDuplicateProcedure(
+            DuplicateProcedureException ex) {
+        return buildResponse(HttpStatus.CONFLICT, "Conflict", ex.getMessage());
+    }
+
+        @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleResourceNotFound(ResourceNotFoundException ex) {
         return buildResponse(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage());
     }
