@@ -6,12 +6,13 @@
   <meta name="description" content="Servicio de Radiodiagnóstico - Catálogo de tipos de prueba">
   <title>Tipos de Prueba - Servicio de Radiodiagnóstico</title>
   <link rel="stylesheet" href="assets/fonts/material-symbols.css">
+  <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/test-types.css">
 </head>
 <body>
 
-  <div class="catalog-layout" id="test-types-app" role="region" aria-label="Catálogo de tipos de prueba">
-    <header class="catalog-header">
+  <div class="dashboard-layout" id="test-types-app" role="region" aria-label="Catálogo de tipos de prueba">
+    <header class="dashboard-header">
       <div class="header-brand">
         <div class="brand-badge" aria-hidden="true">
           <span class="material-symbols-outlined badge-icon">local_hospital</span>
@@ -27,14 +28,27 @@
           <span class="user-name" id="catalog-user-name"></span>
           <span class="user-role-label" id="catalog-role-label"></span>
         </div>
-        <button type="button" class="btn-secondary" id="catalog-back-btn" aria-label="Volver al panel principal">
-          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-          <span>Volver al panel</span>
-        </button>
       </div>
     </header>
 
-    <main class="catalog-main">
+    <main class="dashboard-main catalog-main">
+      <nav class="breadcrumbs-nav" aria-label="Ruta de navegación">
+        <ol class="breadcrumbs-list">
+          <li class="breadcrumbs-item">
+            <a href="dashboard.html" class="breadcrumbs-link" id="catalog-back-btn">
+              <span class="material-symbols-outlined breadcrumbs-icon" aria-hidden="true">home</span>
+              <span>Panel Principal</span>
+            </a>
+          </li>
+          <li class="breadcrumbs-separator" aria-hidden="true">
+            <span class="material-symbols-outlined">chevron_right</span>
+          </li>
+          <li class="breadcrumbs-item current" aria-current="page">
+            <span>Tipos de prueba</span>
+          </li>
+        </ol>
+      </nav>
+
       <section class="page-heading" aria-labelledby="catalog-title">
         <h1 class="page-title" id="catalog-title">Catálogo de tipos de prueba</h1>
         <p class="page-subtitle">
@@ -127,7 +141,7 @@
       </section>
     </main>
 
-    <footer class="catalog-footer">
+    <footer class="dashboard-footer">
       Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica · SESCAM
     </footer>
   </div>

@@ -1,63 +1,10 @@
 /* ==========================================================================
    Test Type Catalog Stylesheet (cliente-web) - CU-SYS-02
+   Builds on theme.css (D-029): tokens, reset, header and footer come from it.
+   Only the catalog-specific rules live here.
    Responsive, Mobile-First, Accessible (WCAG AA), Rem-based.
    Zero external resources: icons come from local Material Symbols (D-023).
    ========================================================================== */
-
-:root {
-  --color-primary: #0284c7;
-  --color-primary-hover: #0369a1;
-  --color-primary-focus: rgba(2, 132, 199, 0.25);
-  --color-bg-page: #f1f5f9;
-  --color-card-bg: #ffffff;
-  --color-text-main: #0f172a;
-  --color-text-muted: #64748b;
-  --color-border: #cbd5e1;
-  --color-border-focus: #0284c7;
-  --color-badge-bg: #e0f2fe;
-  --color-badge-hover: #bae6fd;
-
-  --color-success-bg: #ecfdf5;
-  --color-success-text: #047857;
-  --color-success-border: #a7f3d0;
-
-  --color-error-bg: #fef2f2;
-  --color-error-text: #b91c1c;
-  --color-error-border: #fecaca;
-
-  --color-warning-bg: #fffbeb;
-  --color-warning-text: #b45309;
-  --color-warning-border: #fde68a;
-
-  --font-family-base: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --shadow-card: 0 0.625rem 1.5625rem -0.3125rem rgba(15, 23, 42, 0.08),
-                 0 0.5rem 0.625rem -0.375rem rgba(15, 23, 42, 0.04);
-  --radius-sm: 0.375rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 1rem;
-  --transition-fast: 0.2s ease;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-body {
-  font-family: var(--font-family-base);
-  background-color: var(--color-bg-page);
-  color: var(--color-text-main);
-  min-height: 100vh;
-  margin: 0;
-  padding: 0;
-}
 
 .visually-hidden {
   position: absolute;
@@ -71,241 +18,152 @@ body {
   border: 0;
 }
 
-.catalog-layout {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  width: 100%;
+/* ================================ Layout ================================= */
 
-  & .catalog-header {
-    background-color: var(--color-card-bg);
-    border-bottom: 1px solid var(--color-border);
-    padding: 0.875rem 1.5rem;
+#test-types-app.is-loading {
+  cursor: progress;
+}
+
+.catalog-main {
+  max-width: 72rem;
+  gap: 1.25rem;
+
+  & .page-heading {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    position: sticky;
-    top: 0;
-    z-index: 20;
+    flex-direction: column;
+    gap: 0.375rem;
 
-    & .header-brand {
+    & .page-title {
+      font-size: 1.375rem;
+      font-weight: 700;
+      color: var(--color-text-main);
+      letter-spacing: -0.01em;
+    }
+
+    & .page-subtitle {
+      /* #475569 keeps the 4.5:1 ratio required by WCAG AA on this background */
+      font-size: 0.875rem;
+      color: #475569;
+      line-height: 1.5;
+    }
+  }
+
+  & .feedback-banner {
+    display: none;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    line-height: 1.4;
+
+    &.visible {
       display: flex;
-      align-items: center;
-      gap: 0.75rem;
+    }
 
-      & .brand-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 2.375rem;
-        height: 2.375rem;
-        border-radius: var(--radius-md);
-        background-color: var(--color-badge-bg);
-        color: var(--color-primary);
+    &.success {
+      background-color: var(--color-success-bg);
+      color: var(--color-success-text);
+      border: 1px solid var(--color-success-border);
+    }
 
-        & .badge-icon {
-          font-size: 1.5rem;
-          line-height: 1;
-        }
-      }
+    &.error {
+      background-color: var(--color-danger-bg);
+      color: var(--color-danger-text);
+      border: 1px solid var(--color-danger-border);
+    }
 
-      & .brand-info {
-        display: flex;
-        flex-direction: column;
+    & .banner-icon {
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      user-select: none;
+    }
 
-        & .brand-title {
-          font-size: 1.0625rem;
-          font-weight: 700;
-          color: var(--color-text-main);
-          letter-spacing: -0.01em;
-          line-height: 1.2;
-        }
+    & .banner-text {
+      flex: 1;
+    }
+  }
 
-        & .brand-subtitle {
-          font-size: 0.75rem;
-          color: var(--color-text-muted);
-          line-height: 1.3;
-        }
+  & .toolbar {
+    background-color: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    & .search-form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.875rem;
+      align-items: end;
+
+      @media (min-width: 44rem) {
+        grid-template-columns: minmax(12rem, 2fr) repeat(2, minmax(8rem, 1fr)) auto;
       }
     }
 
-    & .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
+    & .create-btn {
+      align-self: stretch;
 
-      & .user-profile {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        text-align: right;
-
-        & .user-name {
-          font-size: 0.875rem;
-          font-weight: 700;
-          color: var(--color-text-main);
-          line-height: 1.2;
-        }
-
-        & .user-role-label {
-          font-size: 0.75rem;
-          color: var(--color-text-muted);
-          line-height: 1.3;
-        }
+      @media (min-width: 44rem) {
+        align-self: flex-end;
+        width: auto;
       }
     }
   }
 
-  & .catalog-main {
-    flex: 1;
-    width: 100%;
-    max-width: 72rem;
-    margin: 0 auto;
-    padding: 1.5rem 1.5rem 2rem 1.5rem;
+  & .results-section {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 0.75rem;
 
-    & .page-heading {
+    & .results-header {
       display: flex;
-      flex-direction: column;
-      gap: 0.375rem;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
 
-      & .page-title {
-        font-size: 1.375rem;
+      & .results-title {
+        font-size: 1rem;
         font-weight: 700;
         color: var(--color-text-main);
-        letter-spacing: -0.01em;
       }
 
-      & .page-subtitle {
-        font-size: 0.875rem;
+      & .results-count {
+        font-size: 0.75rem;
         color: var(--color-text-muted);
-        line-height: 1.5;
       }
     }
 
-    & .feedback-banner {
-      display: none;
-      align-items: flex-start;
-      gap: 0.6rem;
-      padding: 0.75rem 0.9rem;
-      border-radius: var(--radius-sm);
-      font-size: 0.85rem;
-      line-height: 1.4;
-
-      &.visible {
-        display: flex;
-      }
-
-      &.success {
-        background-color: var(--color-success-bg);
-        color: var(--color-success-text);
-        border: 1px solid var(--color-success-border);
-      }
-
-      &.error {
-        background-color: var(--color-error-bg);
-        color: var(--color-error-text);
-        border: 1px solid var(--color-error-border);
-      }
-
-      & .banner-icon {
-        font-size: 1.25rem;
-        flex-shrink: 0;
-        user-select: none;
-      }
-
-      & .banner-text {
-        flex: 1;
-      }
-    }
-
-    & .toolbar {
+    & .table-wrapper {
       background-color: var(--color-card-bg);
       border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-
-      & .search-form {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 0.875rem;
-        align-items: end;
-
-        @media (min-width: 44rem) {
-          grid-template-columns: minmax(12rem, 2fr) repeat(2, minmax(8rem, 1fr)) auto;
-        }
-      }
-
-      & .create-btn {
-        align-self: stretch;
-
-        @media (min-width: 44rem) {
-          align-self: flex-end;
-          width: auto;
-        }
-      }
+      overflow-x: auto;
     }
 
-    & .results-section {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-
-      & .results-header {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 1rem;
-
-        & .results-title {
-          font-size: 1rem;
-          font-weight: 700;
-          color: var(--color-text-main);
-        }
-
-        & .results-count {
-          font-size: 0.75rem;
-          color: var(--color-text-muted);
-        }
-      }
-
-      & .table-wrapper {
-        background-color: var(--color-card-bg);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-md);
-        overflow-x: auto;
-      }
-
-      & .empty-state {
-        background-color: var(--color-card-bg);
-        border: 1px dashed var(--color-border);
-        border-radius: var(--radius-md);
-        padding: 1.5rem 1rem;
-        text-align: center;
-        font-size: 0.875rem;
-        color: var(--color-text-muted);
-      }
+    & .empty-state {
+      background-color: var(--color-card-bg);
+      border: 1px dashed var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem 1rem;
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
     }
   }
+}
 
-  & .catalog-footer {
-    background-color: var(--color-bg-page);
-    border-top: 1px solid var(--color-border);
-    padding: 0.625rem 1rem 0.875rem 1rem;
-    text-align: center;
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-  }
+/* --- Contrast corrections over theme.css (WCAG AA, pending on D-029) ------ */
 
-  &.is-loading {
-    cursor: progress;
-  }
+#test-types-app .breadcrumbs-link {
+  color: var(--color-primary-hover);
+}
+
+#test-types-app .dashboard-footer {
+  color: #475569;
 }
 
 /* ============================ Form controls ============================== */
@@ -357,7 +215,7 @@ body {
 
   &:focus {
     outline: none;
-    border-color: var(--color-border-focus);
+    border-color: var(--color-primary);
     box-shadow: 0 0 0 0.1875rem var(--color-primary-focus);
   }
 
@@ -402,14 +260,14 @@ body {
 .form-error {
   display: none;
   font-size: 0.8125rem;
-  color: var(--color-error-text);
+  color: var(--color-danger-text);
 
   &.visible {
     display: block;
   }
 }
 
-/* ============================== Buttons ================================== */
+/* ================================ Buttons ================================ */
 
 .btn-primary,
 .btn-secondary {
@@ -443,13 +301,14 @@ body {
 }
 
 .btn-primary {
-  background-color: var(--color-primary);
+  /* --color-primary (4.1:1 over white) does not reach WCAG AA; the hover tone does (5.9:1) */
+  background-color: var(--color-primary-hover);
   color: #ffffff;
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--color-primary-hover);
 
   &:hover:not(:disabled) {
-    background-color: var(--color-primary-hover);
-    border-color: var(--color-primary-hover);
+    background-color: #075985;
+    border-color: #075985;
   }
 
   & .btn-spinner {
@@ -506,10 +365,10 @@ body {
   }
 
   &.danger {
-    color: var(--color-error-text);
+    color: var(--color-danger-text);
 
     &:hover:not(:disabled) {
-      background-color: var(--color-error-bg);
+      background-color: var(--color-danger-bg);
     }
   }
 
@@ -519,7 +378,7 @@ body {
   }
 }
 
-/* =============================== Table =================================== */
+/* ================================= Table ================================= */
 
 .test-types-table {
   width: 100%;
@@ -583,14 +442,14 @@ body {
     }
 
     &.inactive {
-      background-color: #f1f5f9;
+      background-color: var(--color-bg-page);
       color: var(--color-text-muted);
       border: 1px solid var(--color-border);
     }
   }
 }
 
-/* =============================== Dialog ================================== */
+/* ================================ Dialog ================================= */
 
 .form-dialog {
   width: min(calc(100% - 2rem), 34rem);
@@ -702,26 +561,7 @@ body {
 }
 
 @media (max-width: 36rem) {
-  .catalog-layout {
-    & .catalog-header {
-      padding: 0.75rem 1rem;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.75rem;
-
-      & .header-actions {
-        width: 100%;
-        justify-content: space-between;
-
-        & .user-profile {
-          align-items: flex-start;
-          text-align: left;
-        }
-      }
-    }
-
-    & .catalog-main {
-      padding: 1rem;
-    }
+  .catalog-main {
+    padding: 1rem;
   }
 }
