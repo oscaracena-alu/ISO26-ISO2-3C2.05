@@ -83,7 +83,7 @@
 
           <div class="form-group">
             <label class="form-label" for="modality-filter">Modalidad</label>
-            <select id="modality-filter" name="modalityId" class="form-select">
+            <select id="modality-filter" name="type" class="form-select">
               <option value="">Todas</option>
             </select>
           </div>
@@ -174,15 +174,23 @@
 
         <div class="form-group">
           <label class="form-label" for="test-type-modality">Modalidad *</label>
-          <select
+          <input
+            type="text"
             id="test-type-modality"
-            name="modalityId"
-            class="form-select"
+            name="type"
+            class="form-input"
+            list="modality-suggestions"
+            placeholder="Ej. Tomografía computarizada"
+            maxlength="100"
+            autocomplete="off"
             required
             aria-required="true"
+            aria-describedby="modality-help"
           >
-            <option value="">Seleccione una modalidad</option>
-          </select>
+          <datalist id="modality-suggestions"></datalist>
+          <p class="visually-hidden" id="modality-help">
+            Escriba o seleccione una de las modalidades ya registradas en el catálogo.
+          </p>
         </div>
 
         <div class="form-group">
@@ -206,7 +214,7 @@
           </label>
           <textarea
             id="test-type-preparation"
-            name="preparationRequirements"
+            name="priorPreparation"
             class="form-input form-textarea"
             rows="3"
             maxlength="500"
@@ -228,7 +236,7 @@
           <input
             type="checkbox"
             id="test-type-consent"
-            name="requiresInformedConsent"
+            name="requiresConsent"
             class="form-checkbox"
           >
           <label class="form-label" for="test-type-consent">

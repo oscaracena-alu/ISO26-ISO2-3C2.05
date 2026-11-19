@@ -27,7 +27,8 @@ export class TestTypeCatalogView {
     this.formTitle = null;
     this.testTypeIdInput = null;
     this.nameInput = null;
-    this.modalitySelect = null;
+    this.modalityInput = null;
+    this.modalitySuggestions = null;
     this.durationInput = null;
     this.preparationInput = null;
     this.contrastInput = null;
@@ -71,7 +72,8 @@ export class TestTypeCatalogView {
     this.formTitle = document.getElementById('form-title');
     this.testTypeIdInput = document.getElementById('test-type-id');
     this.nameInput = document.getElementById('test-type-name');
-    this.modalitySelect = document.getElementById('test-type-modality');
+    this.modalityInput = document.getElementById('test-type-modality');
+    this.modalitySuggestions = document.getElementById('modality-suggestions');
     this.durationInput = document.getElementById('test-type-duration');
     this.preparationInput = document.getElementById('test-type-preparation');
     this.contrastInput = document.getElementById('test-type-contrast');
@@ -87,7 +89,7 @@ export class TestTypeCatalogView {
 
   /**
    * Registers a listener callback for the catalog search request.
-   * @param {Function} callback - Function receiving ({ q, modalityId, active })
+   * @param {Function} callback - Function receiving ({ q, modality, active })
    */
   onSearch(callback) {
     this.searchCallback = callback;
@@ -174,11 +176,11 @@ export class TestTypeCatalogView {
       this.formTitle.textContent = 'Editar tipo de prueba';
       this.testTypeIdInput.value = testType.id ?? '';
       this.nameInput.value = testType.name || '';
-      this.modalitySelect.value = String(testType.modalityId ?? '');
+      this.modalityInput.value = testType.type || '';
       this.durationInput.value = testType.estimatedDuration ?? '';
-      this.preparationInput.value = testType.preparationRequirements || '';
+      this.preparationInput.value = testType.priorPreparation || '';
       this.contrastInput.checked = Boolean(testType.requiresContrast);
-      this.consentInput.checked = Boolean(testType.requiresInformedConsent);
+      this.consentInput.checked = Boolean(testType.requiresConsent);
     } else {
       this.formTitle.textContent = 'Nuevo tipo de prueba';
       this.form.reset();
@@ -213,13 +215,14 @@ export class TestTypeCatalogView {
   }
 
   /**
-   * Fills the modality selects with the read-only catalog (D-033).
-   * @param {Array<Object>} modalities - Collection of modality responses
+   * Fills the modality filter and the form suggestions with the distinct
+   * modality names present in the catalog (D-037).
+   * @param {Array<string>} modalities - Distinct modality names
    */
   showModalities(modalities) {
     this.modalities = Array.isArray(modalities) ? modalities : [];
-    this._fillModalitySelect(this.modalityFilter, 'Todas');
-    this._fillModalitySelect(this.modalitySelect, 'Seleccione una modalidad');
+    this._fillModalityFilter('Todas');
+    this._fillModalitySuggestions();
   }
 
   /**
@@ -328,7 +331,7 @@ export class TestTypeCatalogView {
     this._appendCell(row, testType.requiresContrast ? 'Sí' : 'No', 'Contraste');
     this._appendCell(
       row,
-      testType.requiresInformedConsent ? 'Sí' : 'No',
+      testType.requiresConsent ? 'Sí' : 'No',
       'Consentimiento'
     );
 
@@ -410,25 +413,19 @@ export class TestTypeCatalogView {
   }
 
   /**
-   * Resolves the display name of the modality associated with a test type.
+   * Resolves the modality name declared by the server for a test type (D-037).
    * @private
    */
   _resolveModalityName(testType) {
-    if (testType.modalityName) {
-      return testType.modalityName;
-    }
-
-    const modality = this.modalities.find(
-      (item) => String(item.id) === String(testType.modalityId)
-    );
-    return modality ? modality.name : '—';
+    return testType && testType.type ? testType.type : '—';
   }
 
   /**
-   * Fills a modality select preserving the previously selected value.
+   * Fills the modality filter select preserving the previously selected value.
    * @private
    */
-  _fillModalitySelect(select, placeholder) {
+  _fillModalityFilter(placeholder) {
+    const select = this.modalityFilter;
     if (!select) return;
 
     const previousValue = select.value;
@@ -439,14 +436,30 @@ export class TestTypeCatalogView {
     firstOption.textContent = placeholder;
     select.appendChild(firstOption);
 
-    this.modalities.forEach((modality) => {
+    this.modalities.forEach((name) => {
       const option = document.createElement('option');
-      option.value = String(modality.id);
-      option.textContent = modality.name;
+      option.value = name;
+      option.textContent = name;
       select.appendChild(option);
     });
 
     select.value = previousValue;
+  }
+
+  /**
+   * Fills the datalist bound to the modality field with the known values (D-037).
+   * @private
+   */
+  _fillModalitySuggestions() {
+    const datalist = this.modalitySuggestions;
+    if (!datalist) return;
+
+    datalist.innerHTML = '';
+    this.modalities.forEach((name) => {
+      const option = document.createElement('option');
+      option.value = name;
+      datalist.appendChild(option);
+    });
   }
 
   /**
@@ -508,7 +521,7 @@ export class TestTypeCatalogView {
 
     this.searchCallback({
       q: this.searchInput ? this.searchInput.value.trim() : '',
-      modalityId: this.modalityFilter ? this.modalityFilter.value : '',
+      modality: this.modalityFilter ? this.modalityFilter.value : '',
       active: this.stateFilter ? this.stateFilter.value : ''
     });
   }
@@ -540,13 +553,13 @@ export class TestTypeCatalogView {
     return {
       id: this.testTypeIdInput ? this.testTypeIdInput.value : '',
       name: this.nameInput ? this.nameInput.value.trim() : '',
-      modalityId: this.modalitySelect ? this.modalitySelect.value : '',
+      type: this.modalityInput ? this.modalityInput.value.trim() : '',
       estimatedDuration: this.durationInput ? Number(this.durationInput.value) : 0,
-      preparationRequirements: this.preparationInput
+      priorPreparation: this.preparationInput
         ? this.preparationInput.value.trim()
         : '',
       requiresContrast: this.contrastInput ? this.contrastInput.checked : false,
-      requiresInformedConsent: this.consentInput ? this.consentInput.checked : false
+      requiresConsent: this.consentInput ? this.consentInput.checked : false
     };
   }
 
@@ -562,14 +575,14 @@ export class TestTypeCatalogView {
     if (data.name.length < 2 || data.name.length > 100) {
       return 'La denominación debe tener entre 2 y 100 caracteres.';
     }
-    if (!data.modalityId) {
-      return 'Debe seleccionar una modalidad.';
+    if (!data.type) {
+      return 'Debe indicar una modalidad.';
     }
     if (!Number.isInteger(data.estimatedDuration) ||
         data.estimatedDuration < 1 || data.estimatedDuration > 240) {
       return 'La duración estimada debe estar entre 1 y 240 minutos.';
     }
-    if (data.preparationRequirements.length > 500) {
+    if (data.priorPreparation.length > 500) {
       return 'Los requisitos de preparación no pueden superar los 500 caracteres.';
     }
     return null;

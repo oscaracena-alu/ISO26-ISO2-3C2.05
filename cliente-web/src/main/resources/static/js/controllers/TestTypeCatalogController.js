@@ -1,7 +1,8 @@
 /**
  * TestTypeCatalogController
  * Presentation controller for the test type catalog (CU-SYS-02).
- * Implements the methods defined in cu-sys-02-classes.puml.
+ * Implements the methods defined in cu-sys-02-classes.puml against the
+ * REST contract exposed by the server: /api/v1/procedures.
  */
 import { UserRole } from '../models/UserRole.js';
 
@@ -12,13 +13,12 @@ export class TestTypeCatalogController {
    */
   constructor(view, options = {}) {
     this.view = view;
-    this.apiEndpoint = options.apiEndpoint || '/api/v1/test-types';
-    this.modalitiesEndpoint = options.modalitiesEndpoint || '/api/v1/test-modalities';
+    this.apiEndpoint = options.apiEndpoint || '/api/v1/procedures';
     this.sessionStore = options.sessionStore || globalThis.sessionStorage;
     this.loginRoute = options.loginRoute || 'index.html';
     this.testTypes = [];
     this.modalities = [];
-    this.filters = { q: '', modalityId: '', active: '' };
+    this.filters = { q: '', modality: '', active: '' };
     this.isReadOnly = false;
   }
 
@@ -45,7 +45,6 @@ export class TestTypeCatalogController {
     this.view.onFormSubmit((data) => this.handleFormSubmit(data));
     this.view.onDeactivate((testType) => this.requestDeactivation(testType));
 
-    await this.loadModalities();
     return this.loadTestTypes();
   }
 
@@ -63,7 +62,7 @@ export class TestTypeCatalogController {
   }
 
   /**
-   * Retrieves the catalog from the server applying the active filters (D-032).
+   * Retrieves the catalog from the server applying the active filters (D-036).
    * @param {Object|null} [filters] - Search criteria used to refine the request
    * @returns {Promise<Array<Object>|null>} Retrieved test types or null on failure
    */
@@ -82,7 +81,10 @@ export class TestTypeCatalogController {
 
       if (response.status === 200) {
         const payload = await response.json();
-        this.testTypes = this.extractCollection(payload);
+        const collection = this.extractCollection(payload);
+        this.modalities = this.mergeModalities(this.collectModalities(collection));
+        this.testTypes = this.applyClientFilters(collection);
+        this.view.showModalities(this.modalities);
         this.view.showTestTypeList(this.testTypes);
         return this.testTypes;
       }
@@ -99,33 +101,6 @@ export class TestTypeCatalogController {
   }
 
   /**
-   * Retrieves the read-only catalog of modalities (D-033).
-   * @returns {Promise<Array<Object>|null>} Retrieved modalities or null on failure
-   */
-  async loadModalities() {
-    try {
-      const response = await fetch(this.modalitiesEndpoint, {
-        method: 'GET',
-        headers: this.buildHeaders()
-      });
-
-      if (response.status === 200) {
-        const payload = await response.json();
-        this.modalities = this.extractCollection(payload);
-        this.view.showModalities(this.modalities);
-        return this.modalities;
-      }
-
-      await this.handleErrorResponse(response);
-      return null;
-
-    } catch (networkError) {
-      this.showConnectivityError();
-      return null;
-    }
-  }
-
-  /**
    * Dispatches a catalog form submission to the creation or update operation.
    * @param {Object} data - Form payload, including an optional identifier
    * @returns {Promise<Object|boolean|null>} Persisted resource or null on failure
@@ -138,23 +113,20 @@ export class TestTypeCatalogController {
       return null;
     }
 
-    const payload = {
-      name: data.name,
-      modalityId: data.modalityId,
-      estimatedDuration: data.estimatedDuration,
-      preparationRequirements: data.preparationRequirements,
-      requiresContrast: data.requiresContrast,
-      requiresInformedConsent: data.requiresInformedConsent
-    };
+    const payload = this.buildRequestPayload(data);
+    const current = this.findById(data.id);
 
     if (data.id) {
+      payload.active = current ? Boolean(current.active) : true;
       return this.updateTestType(data.id, payload);
     }
+
+    payload.active = true;
     return this.submitTestType(payload);
   }
 
   /**
-   * Creates a new test type through POST /api/v1/test-types.
+   * Creates a new test type through POST /api/v1/procedures.
    * @param {Object} data - Validated request payload
    * @returns {Promise<Object|null>} Created test type or null on failure
    */
@@ -168,7 +140,7 @@ export class TestTypeCatalogController {
         body: JSON.stringify(data)
       });
 
-      if (response.status === 201) {
+      if (response.status === 201 || response.status === 200) {
         const created = await response.json().catch(() => null);
         this.view.showSuccessMessage(
           `Tipo de prueba "${data.name}" creado correctamente.`
@@ -190,7 +162,7 @@ export class TestTypeCatalogController {
   }
 
   /**
-   * Updates an existing test type through PUT /api/v1/test-types/{id}.
+   * Updates an existing test type through PUT /api/v1/procedures/{id}.
    * @param {string|number} id - Identifier of the test type
    * @param {Object} data - Validated request payload
    * @returns {Promise<Object|null>} Updated test type or null on failure
@@ -227,7 +199,7 @@ export class TestTypeCatalogController {
   }
 
   /**
-   * Confirms and applies the logical deactivation of a test type (D-030).
+   * Confirms and applies the deactivation of a test type (D-034).
    * @param {Object} testType - Row selected by the user
    * @returns {Promise<boolean>|undefined} True when deactivated, undefined if cancelled
    */
@@ -241,27 +213,33 @@ export class TestTypeCatalogController {
       return undefined;
     }
 
-    return this.deactivateTestType(testType.id);
+    return this.deactivateTestType(testType);
   }
 
   /**
-   * Deactivates a test type through DELETE /api/v1/test-types/{id}.
+   * Deactivates a test type through PUT /api/v1/procedures/{id} with active=false.
    * The row is kept in the list flagged as inactive so it stays visible.
-   * @param {string|number} id - Identifier of the test type
+   * @param {Object} testType - Test type selected by the user
    * @returns {Promise<boolean>} True when the server confirmed the deactivation
    */
-  async deactivateTestType(id) {
+  async deactivateTestType(testType) {
     this.view.setLoading(true);
 
     try {
-      const response = await fetch(this.buildResourceUrl(id), {
-        method: 'DELETE',
-        headers: this.buildHeaders()
+      const payload = {
+        ...this.buildRequestPayload(testType),
+        active: false
+      };
+
+      const response = await fetch(this.buildResourceUrl(testType.id), {
+        method: 'PUT',
+        headers: this.buildHeaders(true),
+        body: JSON.stringify(payload)
       });
 
-      if (response.status === 204) {
-        this.testTypes = this.testTypes.map((testType) =>
-          String(testType.id) === String(id) ? { ...testType, active: false } : testType
+      if (response.status === 200) {
+        this.testTypes = this.testTypes.map((item) =>
+          String(item.id) === String(testType.id) ? { ...item, active: false } : item
         );
         this.view.showTestTypeList(this.testTypes);
         this.view.showSuccessMessage('Tipo de prueba desactivado correctamente.');
@@ -280,25 +258,102 @@ export class TestTypeCatalogController {
   }
 
   /**
-   * Builds the catalog URL including the active server-side filters.
-   * @returns {string} Absolute endpoint path with its query string
+   * Translates the form data into the payload declared by the server DTO.
+   * @param {Object} data - Form data or existing test type
+   * @returns {Object} Request body accepted by /api/v1/procedures
+   */
+  buildRequestPayload(data) {
+    return {
+      name: String(data.name ?? '').trim(),
+      type: String(data.type ?? '').trim(),
+      estimatedDuration: Number(data.estimatedDuration),
+      priorPreparation: String(data.priorPreparation ?? '').trim(),
+      requiresContrast: Boolean(data.requiresContrast),
+      requiresConsent: Boolean(data.requiresConsent)
+    };
+  }
+
+  /**
+   * Finds a loaded test type by identifier.
+   * @param {string|number} id - Identifier of the test type
+   * @returns {Object|null} Matching test type or null
+   */
+  findById(id) {
+    if (id === undefined || id === null || id === '') {
+      return null;
+    }
+    return this.testTypes.find(
+      (testType) => String(testType.id) === String(id)
+    ) || null;
+  }
+
+  /**
+   * Builds the catalog URL according to the endpoint that accepts each filter (D-036).
+   * @returns {string} Absolute endpoint path
    */
   buildListUrl() {
-    const params = new URLSearchParams();
-
     if (this.filters.q) {
-      params.set('q', this.filters.q);
+      const params = new URLSearchParams({ name: this.filters.q });
+      return `${this.apiEndpoint}/search?${params.toString()}`;
     }
-    if (this.filters.modalityId) {
-      params.set('modalityId', this.filters.modalityId);
-    }
+
     if (this.filters.active !== '' && this.filters.active !== null &&
         this.filters.active !== undefined) {
-      params.set('active', this.filters.active);
+      return `${this.apiEndpoint}/status/${encodeURIComponent(this.filters.active)}`;
     }
 
-    const query = params.toString();
-    return query ? `${this.apiEndpoint}?${query}` : this.apiEndpoint;
+    return this.apiEndpoint;
+  }
+
+  /**
+   * Refines the server response with the criteria the server cannot combine (D-036).
+   * @param {Array<Object>} collection - Collection returned by the server
+   * @returns {Array<Object>} Refined collection
+   */
+  applyClientFilters(collection) {
+    const query = this.filters.q.trim().toLowerCase();
+    const modality = this.filters.modality.trim().toLowerCase();
+
+    return collection.filter((testType) => {
+      if (query && !String(testType.name || '').toLowerCase().includes(query)) {
+        return false;
+      }
+      if (modality && String(testType.type || '').toLowerCase() !== modality) {
+        return false;
+      }
+      if (this.filters.active !== '' && this.filters.active !== null &&
+          this.filters.active !== undefined) {
+        return String(Boolean(testType.active)) === String(this.filters.active);
+      }
+      return true;
+    });
+  }
+
+  /**
+   * Collects the distinct modality names present in the catalog (D-037).
+   * @param {Array<Object>} collection - Collection of test type responses
+   * @returns {Array<string>} Sorted modality names
+   */
+  collectModalities(collection) {
+    const names = new Set();
+    collection.forEach((testType) => {
+      if (testType && testType.type) {
+        names.add(String(testType.type));
+      }
+    });
+    return Array.from(names).sort((a, b) => a.localeCompare(b, 'es'));
+  }
+
+  /**
+   * Merges the known modality names with the ones of the latest response (D-037).
+   * Keeping the union prevents the filter from losing its selected option when
+   * the server narrows the catalog.
+   * @param {Array<string>} names - Modality names found in the last response
+   * @returns {Array<string>} Sorted union of modality names
+   */
+  mergeModalities(names) {
+    const merged = new Set([...this.modalities, ...names]);
+    return Array.from(merged).sort((a, b) => a.localeCompare(b, 'es'));
   }
 
   /**
@@ -387,7 +442,7 @@ export class TestTypeCatalogController {
       case 404:
         return 'El tipo de prueba solicitado ya no existe.';
       case 409:
-        return 'Ya existe un tipo de prueba con esa denominación.';
+        return 'Ya existe un tipo de prueba con esa denominación y modalidad.';
       case 500:
         return 'Error interno del servidor. Inténtelo de nuevo más tarde.';
       default:
