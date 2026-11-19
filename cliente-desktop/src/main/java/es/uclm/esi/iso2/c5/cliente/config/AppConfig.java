@@ -73,4 +73,26 @@ public record AppConfig(URI baseUri, Duration connectTimeout, Duration requestTi
     public URI loginEndpoint() {
         return baseUri.resolve("/api/v1/auth/login");
     }
+
+    /**
+     * Endpoint base de catálogo de roles (CU-SYS-03).
+     */
+    public URI rolesEndpoint() {
+        return baseUri.resolve("/api/v1/roles");
+    }
+
+    /**
+     * Endpoint para consultar, actualizar o eliminar un rol por ID (CU-SYS-03).
+     */
+    public URI roleByIdEndpoint(Long id) {
+        Objects.requireNonNull(id, "id");
+        return baseUri.resolve("/api/v1/roles/" + id);
+    }
+
+    /**
+     * Endpoint del catálogo de permisos del sistema (CU-SYS-03).
+     */
+    public URI permissionsEndpoint() {
+        return baseUri.resolve("/api/v1/permissions");
+    }
 }

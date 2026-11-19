@@ -11,7 +11,7 @@
    </parent>
 
    <artifactId>cliente-desktop</artifactId>
-   <version>0.1.0-SNAPSHOT</version>
+   <version>0.2.0-SNAPSHOT</version>
    <packaging>jar</packaging>
 
    <name>cliente-desktop</name>
@@ -48,6 +48,28 @@
             <version>${maven.surefire.version}</version>
          </plugin>
 
+         <!-- Cobertura JaCoCo con exclusión de vistas pasivas Swing y punto de entrada (D-033) -->
+         <plugin>
+            <groupId>org.jacoco</groupId>
+            <artifactId>jacoco-maven-plugin</artifactId>
+            <version>0.8.16</version>
+            <configuration>
+               <excludes>
+                  <exclude>**/ui/**</exclude>
+                  <exclude>**/DesktopApplication.*</exclude>
+               </excludes>
+            </configuration>
+            <executions>
+               <execution>
+                  <id>report</id>
+                  <phase>test</phase>
+                  <goals>
+                     <goal>report</goal>
+                  </goals>
+               </execution>
+            </executions>
+         </plugin>
+
          <!-- Ejecución directa en desarrollo: mvn -pl cliente-desktop exec:java -->
          <plugin>
             <groupId>org.codehaus.mojo</groupId>
@@ -82,4 +104,27 @@
          </plugin>
       </plugins>
    </build>
+
+   <reporting>
+      <plugins>
+         <plugin>
+            <groupId>org.jacoco</groupId>
+            <artifactId>jacoco-maven-plugin</artifactId>
+            <version>0.8.16</version>
+            <configuration>
+               <excludes>
+                  <exclude>**/ui/**</exclude>
+                  <exclude>**/DesktopApplication.*</exclude>
+               </excludes>
+            </configuration>
+            <reportSets>
+               <reportSet>
+                  <reports>
+                     <report>report</report>
+                  </reports>
+               </reportSet>
+            </reportSets>
+         </plugin>
+      </plugins>
+   </reporting>
 </project>
