@@ -1,7 +1,5 @@
 package es.uclm.esi.iso2.c5.cliente.controller;
 
-import es.uclm.esi.iso2.c5.cliente.model.AssignRoleRequest;
-import es.uclm.esi.iso2.c5.cliente.model.AssignRoleResponse;
 import es.uclm.esi.iso2.c5.cliente.model.PermissionModel;
 import es.uclm.esi.iso2.c5.cliente.model.RoleCreateRequest;
 import es.uclm.esi.iso2.c5.cliente.model.RoleModel;
@@ -76,10 +74,8 @@ public class RoleManagementController {
         view.onCreateRequested(this::handleOpenCreateDialog);
         view.onEditRequested(this::handleOpenEditDialog);
         view.onDeleteRequested(this::handleDeleteRoleRequest);
-        view.onAssignRoleRequested(this::handleOpenAssignDialog);
         view.onSaveNewRole(this::handleCreateRoleSubmit);
         view.onSaveUpdatedRole(this::handleUpdateRoleSubmit);
-        view.onAssignRoleSubmit(this::handleAssignRoleSubmit);
     }
 
     public void loadCatalogData() {
@@ -131,14 +127,6 @@ public class RoleManagementController {
             loadCatalogData();
         }
         view.openEditRoleDialog(role, cachedPermissions);
-    }
-
-    private void handleOpenAssignDialog(RoleModel role) {
-        if (role == null) {
-            view.showWarningMessage("Seleccione un rol primero.");
-            return;
-        }
-        view.openAssignRoleDialog(role);
     }
 
     public void handleCreateRoleSubmit(RoleCreateRequest request) {
@@ -256,45 +244,6 @@ public class RoleManagementController {
                 uiExecutor.execute(() -> {
                     view.setLoading(false);
                     view.showErrorMessage("Error inesperado al eliminar el rol: " + ex.getMessage());
-                });
-            }
-        });
-    }
-
-    public void handleAssignRoleSubmit(Long userId, Long roleId) {
-        if (userId == null || userId <= 0) {
-            view.showErrorMessage("Debe indicar un identificador de usuario válido.");
-            return;
-        }
-        if (roleId == null || roleId <= 0) {
-            view.showErrorMessage("Debe seleccionar un rol para asignar.");
-            return;
-        }
-
-        String token = requireSessionToken();
-        if (token == null) {
-            return;
-        }
-
-        view.setLoading(true);
-        asyncExecutor.execute(() -> {
-            try {
-                AssignRoleResponse response = apiClient.assignRoleToUser(userId, new AssignRoleRequest(roleId), token);
-                uiExecutor.execute(() -> {
-                    view.setLoading(false);
-                    view.showSuccessMessage(response != null && response.message() != null
-                            ? response.message()
-                            : "Rol asignado correctamente al usuario #" + userId);
-                });
-            } catch (RoleApiException ex) {
-                uiExecutor.execute(() -> {
-                    view.setLoading(false);
-                    handleApiError(ex);
-                });
-            } catch (Exception ex) {
-                uiExecutor.execute(() -> {
-                    view.setLoading(false);
-                    view.showErrorMessage("Error inesperado al asignar el rol: " + ex.getMessage());
                 });
             }
         });

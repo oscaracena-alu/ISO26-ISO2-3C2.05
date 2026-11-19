@@ -5,8 +5,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import es.uclm.esi.iso2.c5.cliente.config.AppConfig;
-import es.uclm.esi.iso2.c5.cliente.model.AssignRoleRequest;
-import es.uclm.esi.iso2.c5.cliente.model.AssignRoleResponse;
 import es.uclm.esi.iso2.c5.cliente.model.PermissionModel;
 import es.uclm.esi.iso2.c5.cliente.model.RoleCreateRequest;
 import es.uclm.esi.iso2.c5.cliente.model.RoleModel;
@@ -182,34 +180,6 @@ public class HttpRoleApiClient implements RoleApiClient {
         } catch (JsonProcessingException ex) {
             throw new RoleApiException(RoleApiException.Kind.UNEXPECTED_RESPONSE, response.statusCode(),
                     "Formato de respuesta de permisos inválido", null, ex);
-        }
-    }
-
-    @Override
-    public AssignRoleResponse assignRoleToUser(Long userId, AssignRoleRequest body, String token) throws RoleApiException {
-        Objects.requireNonNull(userId, "userId");
-        Objects.requireNonNull(body, "body");
-        URI endpoint = config.userRoleEndpoint(userId);
-
-        String payload;
-        try {
-            payload = objectMapper.writeValueAsString(body);
-        } catch (JsonProcessingException ex) {
-            throw new IllegalArgumentException("Error al serializar AssignRoleRequest", ex);
-        }
-
-        HttpRequest request = newRequestBuilder(endpoint, token)
-                .PUT(HttpRequest.BodyPublishers.ofString(payload, StandardCharsets.UTF_8))
-                .build();
-
-        HttpResponse<String> response = send(request);
-        handleErrors(response);
-
-        try {
-            return objectMapper.readValue(response.body(), AssignRoleResponse.class);
-        } catch (JsonProcessingException ex) {
-            throw new RoleApiException(RoleApiException.Kind.UNEXPECTED_RESPONSE, response.statusCode(),
-                    "Formato de respuesta de asignación inválido", null, ex);
         }
     }
 

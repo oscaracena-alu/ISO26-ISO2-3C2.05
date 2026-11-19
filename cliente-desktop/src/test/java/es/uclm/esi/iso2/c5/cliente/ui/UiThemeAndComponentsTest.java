@@ -64,22 +64,43 @@ class UiThemeAndComponentsTest {
         primary.setEnabled(false);
         primary.paint(g2);
 
+        // Con iconos
+        MaterialIcon icon = new MaterialIcon(UiTheme.ICON_ADD, 16);
+        RoundedButton withIcon = RoundedButton.primary("Añadir", icon);
+        assertEquals(icon, withIcon.getIcon());
+        withIcon.setSize(120, 40);
+        withIcon.paint(g2);
+
+        RoundedButton secWithIcon = RoundedButton.secondary("Secundario", icon);
+        assertEquals(icon, secWithIcon.getIcon());
+
+        RoundedButton danWithIcon = RoundedButton.danger("Peligro", icon);
+        assertEquals(icon, danWithIcon.getIcon());
+
         g2.dispose();
     }
 
     @Test
-    @DisplayName("HospitalIcon carga y escala correctamente o falla si tamaño <= 0")
-    void testHospitalIcon() {
-        HospitalIcon icon = new HospitalIcon(32);
-        assertEquals(32, icon.getIconWidth());
-        assertEquals(32, icon.getIconHeight());
-
+    @DisplayName("MaterialIcon se inicializa y renderiza correctamente")
+    void testMaterialIcon() {
         BufferedImage img = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = img.createGraphics();
+        
+        MaterialIcon icon = new MaterialIcon("admin_panel_settings", 24, UiTheme.PRIMARY);
         icon.paintIcon(null, g2, 0, 0);
-        g2.dispose();
 
-        assertThrows(IllegalArgumentException.class, () -> new HospitalIcon(0));
-        assertThrows(IllegalArgumentException.class, () -> new HospitalIcon(-5));
+        // Icono sin color explícito (usa componente)
+        MaterialIcon defaultColorIcon = new MaterialIcon("home", 16);
+        RoundedButton btn = RoundedButton.primary("Test");
+        defaultColorIcon.paintIcon(btn, g2, 0, 0);
+
+        // Componente deshabilitado
+        btn.setEnabled(false);
+        defaultColorIcon.paintIcon(btn, g2, 0, 0);
+
+        assertEquals(24, icon.getIconWidth());
+        assertEquals(24, icon.getIconHeight());
+
+        g2.dispose();
     }
 }

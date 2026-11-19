@@ -3,13 +3,14 @@ package es.uclm.esi.iso2.c5.cliente.ui;
 import es.uclm.esi.iso2.c5.cliente.model.RoleModel;
 
 import javax.swing.AbstractCellEditor;
-import javax.swing.BorderFactory;
+import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
+import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.table.TableCellEditor;
 import javax.swing.table.TableCellRenderer;
 import java.awt.Color;
@@ -132,8 +133,12 @@ public final class RoleTableRenderers {
 
     public static class ActionsCellRenderer implements TableCellRenderer {
         private final JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 4));
-        private final JButton editBtn = createActionButton("✏", new Color(0xEFF6FF), new Color(0x2563EB));
-        private final JButton deleteBtn = createActionButton("🗑", new Color(0xFEF2F2), new Color(0xDC2626));
+        private final JButton editBtn = createActionButton(
+                new MaterialIcon(UiTheme.ICON_EDIT, 16, new Color(0x2563EB)),
+                new Color(0xEFF6FF), new Color(0xBFDBFE), new Color(0x2563EB));
+        private final JButton deleteBtn = createActionButton(
+                new MaterialIcon(UiTheme.ICON_DELETE, 16, new Color(0xDC2626)),
+                new Color(0xFEF2F2), new Color(0xFECACA), new Color(0xDC2626));
 
         public ActionsCellRenderer() {
             panel.setOpaque(true);
@@ -155,8 +160,12 @@ public final class RoleTableRenderers {
 
     public static class ActionsCellEditor extends AbstractCellEditor implements TableCellEditor {
         private final JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 4));
-        private final JButton editBtn = createActionButton("✏", new Color(0xEFF6FF), new Color(0x2563EB));
-        private final JButton deleteBtn = createActionButton("🗑", new Color(0xFEF2F2), new Color(0xDC2626));
+        private final JButton editBtn = createActionButton(
+                new MaterialIcon(UiTheme.ICON_EDIT, 16, new Color(0x2563EB)),
+                new Color(0xEFF6FF), new Color(0xBFDBFE), new Color(0x2563EB));
+        private final JButton deleteBtn = createActionButton(
+                new MaterialIcon(UiTheme.ICON_DELETE, 16, new Color(0xDC2626)),
+                new Color(0xFEF2F2), new Color(0xFECACA), new Color(0xDC2626));
         private RoleModel currentRole;
 
         public ActionsCellEditor(Consumer<RoleModel> onEdit, Consumer<RoleModel> onDelete) {
@@ -197,14 +206,39 @@ public final class RoleTableRenderers {
         }
     }
 
-    private static JButton createActionButton(String icon, Color bg, Color fg) {
-        JButton btn = new JButton(icon);
-        btn.setPreferredSize(new Dimension(32, 28));
-        btn.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
-        btn.setForeground(fg);
-        btn.setBackground(bg);
+    private static JButton createActionButton(Icon icon, Color bg, Color border, Color fg) {
+        JButton btn = new JButton(icon) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                try {
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    if (!isEnabled()) {
+                        g2.setColor(new Color(0xF3F4F6));
+                        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
+                        g2.setColor(new Color(0xE5E7EB));
+                        g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
+                    } else {
+                        boolean isPressed = getModel().isPressed();
+                        boolean isHover = getModel().isRollover();
+                        Color currentBg = isPressed ? border : (isHover ? border : bg);
+                        g2.setColor(currentBg);
+                        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
+                        g2.setColor(border);
+                        g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
+                    }
+                } finally {
+                    g2.dispose();
+                }
+                super.paintComponent(g);
+            }
+        };
+        btn.setUI(new BasicButtonUI());
+        btn.setPreferredSize(new Dimension(32, 32));
+        btn.setContentAreaFilled(false);
+        btn.setBorderPainted(false);
         btn.setFocusPainted(false);
-        btn.setBorder(BorderFactory.createLineBorder(bg.darker(), 1, true));
+        btn.setOpaque(false);
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return btn;
     }

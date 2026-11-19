@@ -92,16 +92,6 @@ public class RoleDialog extends JDialog {
         title.setFont(UiTheme.FONT_TITLE.deriveFont(18f));
         title.setForeground(UiTheme.TEXT);
         header.add(title, BorderLayout.WEST);
-
-        JButton closeBtn = new JButton("✕");
-        closeBtn.setFont(UiTheme.FONT_BOLD);
-        closeBtn.setForeground(UiTheme.TEXT_MUTED);
-        closeBtn.setBorderPainted(false);
-        closeBtn.setContentAreaFilled(false);
-        closeBtn.setFocusPainted(false);
-        closeBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        closeBtn.addActionListener(e -> dispose());
-        header.add(closeBtn, BorderLayout.EAST);
         content.add(header, BorderLayout.NORTH);
 
         // Cuerpo del formulario con Scroll
@@ -275,8 +265,9 @@ public class RoleDialog extends JDialog {
         footer.add(cancelBtn);
 
         String actionText = roleToEdit == null ? "Crear Rol" : "Actualizar Rol";
-        JButton submitBtn = RoundedButton.primary(actionText);
-        submitBtn.setPreferredSize(new Dimension(150, 38));
+        JButton submitBtn = RoundedButton.primary(actionText,
+                new MaterialIcon("save", 16, Color.WHITE));
+        submitBtn.setPreferredSize(new Dimension(160, 38));
         submitBtn.addActionListener(e -> handleSubmit());
         footer.add(submitBtn);
 

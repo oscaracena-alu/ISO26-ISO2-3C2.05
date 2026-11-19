@@ -3,8 +3,6 @@ package es.uclm.esi.iso2.c5.cliente.net;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import es.uclm.esi.iso2.c5.cliente.config.AppConfig;
-import es.uclm.esi.iso2.c5.cliente.model.AssignRoleRequest;
-import es.uclm.esi.iso2.c5.cliente.model.AssignRoleResponse;
 import es.uclm.esi.iso2.c5.cliente.model.PermissionModel;
 import es.uclm.esi.iso2.c5.cliente.model.RoleCreateRequest;
 import es.uclm.esi.iso2.c5.cliente.model.RoleModel;
@@ -208,30 +206,6 @@ class HttpRoleApiClientTest {
         assertEquals(2, permissions.size());
         assertEquals("ROLES_GESTION", permissions.get(0).key());
         assertEquals("CLINICO", permissions.get(1).module());
-    }
-
-    @Test
-    @DisplayName("assignRoleToUser envía PUT a /api/v1/users/{id}/role")
-    void assignRoleToUserSuccess() throws Exception {
-        respond("/api/v1/users/14/role", exchange -> {
-            String json = """
-                    {
-                      "userId": 14,
-                      "username": "dr.garcia",
-                      "roleId": 2,
-                      "roleName": "ROLE_MEDICO",
-                      "message": "Rol asignado correctamente al usuario"
-                    }
-                    """;
-            send(exchange, 200, json);
-        });
-
-        AssignRoleResponse res = client.assignRoleToUser(14L, new AssignRoleRequest(2L), TEST_TOKEN);
-
-        assertNotNull(res);
-        assertEquals(14L, res.userId());
-        assertEquals("ROLE_MEDICO", res.roleName());
-        assertEquals("Rol asignado correctamente al usuario", res.message());
     }
 
     @Test

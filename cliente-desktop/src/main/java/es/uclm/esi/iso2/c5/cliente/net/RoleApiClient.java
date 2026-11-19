@@ -1,7 +1,5 @@
 package es.uclm.esi.iso2.c5.cliente.net;
 
-import es.uclm.esi.iso2.c5.cliente.model.AssignRoleRequest;
-import es.uclm.esi.iso2.c5.cliente.model.AssignRoleResponse;
 import es.uclm.esi.iso2.c5.cliente.model.PermissionModel;
 import es.uclm.esi.iso2.c5.cliente.model.RoleCreateRequest;
 import es.uclm.esi.iso2.c5.cliente.model.RoleModel;
@@ -48,9 +46,4 @@ public interface RoleApiClient {
      * Consulta el catálogo maestro de permisos del sistema.
      */
     List<PermissionModel> listPermissions(String token) throws RoleApiException;
-
-    /**
-     * Asigna un rol a un usuario del sistema.
-     */
-    AssignRoleResponse assignRoleToUser(Long userId, AssignRoleRequest request, String token) throws RoleApiException;
 }

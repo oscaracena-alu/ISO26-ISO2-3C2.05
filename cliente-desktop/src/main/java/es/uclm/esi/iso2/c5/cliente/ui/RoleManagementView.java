@@ -38,8 +38,6 @@ public interface RoleManagementView {
 
     void openEditRoleDialog(RoleModel role, List<PermissionModel> permissions);
 
-    void openAssignRoleDialog(RoleModel role);
-
     void closeRoleDialog();
 
     // Eventos emitidos hacia el controlador
@@ -51,13 +49,9 @@ public interface RoleManagementView {
 
     void onDeleteRequested(Consumer<RoleModel> handler);
 
-    void onAssignRoleRequested(Consumer<RoleModel> handler);
-
     void onFilterChanged(Consumer<RoleTableModel.StatusFilter> handler);
 
     void onSaveNewRole(Consumer<RoleCreateRequest> handler);
 
     void onSaveUpdatedRole(BiConsumer<Long, RoleUpdateRequest> handler);
-
-    void onAssignRoleSubmit(BiConsumer<Long, Long> handler);
 }

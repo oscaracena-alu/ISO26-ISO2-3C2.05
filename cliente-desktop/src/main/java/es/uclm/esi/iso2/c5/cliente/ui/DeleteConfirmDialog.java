@@ -58,9 +58,7 @@ public class DeleteConfirmDialog extends JDialog {
         JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         left.setOpaque(false);
 
-        JLabel warningIcon = new JLabel("⚠");
-        warningIcon.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 22));
-        warningIcon.setForeground(new Color(0xDC2626)); // Rojo carmesí
+        JLabel warningIcon = new JLabel(new MaterialIcon(UiTheme.ICON_WARNING, 24, UiTheme.ERROR_TEXT));
         left.add(warningIcon);
 
         JLabel title = new JLabel("Confirmar eliminación");
@@ -68,16 +66,6 @@ public class DeleteConfirmDialog extends JDialog {
         title.setForeground(UiTheme.TEXT);
         left.add(title);
         header.add(left, BorderLayout.WEST);
-
-        JButton closeBtn = new JButton("✕");
-        closeBtn.setFont(UiTheme.FONT_BOLD);
-        closeBtn.setForeground(UiTheme.TEXT_MUTED);
-        closeBtn.setBorderPainted(false);
-        closeBtn.setContentAreaFilled(false);
-        closeBtn.setFocusPainted(false);
-        closeBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        closeBtn.addActionListener(e -> dispose());
-        header.add(closeBtn, BorderLayout.EAST);
 
         content.add(header, BorderLayout.NORTH);
 
@@ -122,8 +110,9 @@ public class DeleteConfirmDialog extends JDialog {
         cancelBtn.addActionListener(e -> dispose());
         footer.add(cancelBtn);
 
-        JButton deleteBtn = RoundedButton.danger("Eliminar Rol");
-        deleteBtn.setPreferredSize(new Dimension(140, 38));
+        JButton deleteBtn = RoundedButton.danger("Eliminar Rol",
+                new MaterialIcon("delete", 16, Color.WHITE));
+        deleteBtn.setPreferredSize(new Dimension(150, 38));
         deleteBtn.addActionListener(e -> {
             dispose();
             if (onConfirm != null) {

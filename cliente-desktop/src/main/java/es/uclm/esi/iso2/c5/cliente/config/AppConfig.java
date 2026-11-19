@@ -95,12 +95,4 @@ public record AppConfig(URI baseUri, Duration connectTimeout, Duration requestTi
     public URI permissionsEndpoint() {
         return baseUri.resolve("/api/v1/permissions");
     }
-
-    /**
-     * Endpoint de asignación de rol a un usuario (CU-SYS-03).
-     */
-    public URI userRoleEndpoint(Long userId) {
-        Objects.requireNonNull(userId, "userId");
-        return baseUri.resolve("/api/v1/users/" + userId + "/role");
-    }
 }

@@ -1,7 +1,5 @@
 package es.uclm.esi.iso2.c5.cliente.controller;
 
-import es.uclm.esi.iso2.c5.cliente.model.AssignRoleRequest;
-import es.uclm.esi.iso2.c5.cliente.model.AssignRoleResponse;
 import es.uclm.esi.iso2.c5.cliente.model.PermissionModel;
 import es.uclm.esi.iso2.c5.cliente.model.RoleCreateRequest;
 import es.uclm.esi.iso2.c5.cliente.model.RoleModel;
@@ -210,35 +208,6 @@ class RoleManagementControllerTest {
     }
 
     @Test
-    @DisplayName("CE8 (Válida): Asignación correcta de rol a usuario")
-    void ce8AssignRoleSuccess() {
-        controller.init();
-
-        apiClient.assignResponseToReturn = new AssignRoleResponse(14L, "dr.garcia", 2L, "ROLE_MEDICO", "Asignado con éxito");
-
-        controller.handleAssignRoleSubmit(14L, 2L);
-
-        assertEquals(14L, apiClient.lastAssignedUserId);
-        assertEquals(2L, apiClient.lastAssignedRoleId);
-        assertTrue(view.successMessage.contains("Asignado con éxito"));
-    }
-
-    @Test
-    @DisplayName("CE9 (Inválida): Asignación rechazada si userId o roleId son nulos o inválidos")
-    void ce9AssignRoleInvalidInputs() {
-        controller.init();
-
-        controller.handleAssignRoleSubmit(null, 2L);
-        assertTrue(view.errorMessage.contains("identificador de usuario válido"));
-
-        controller.handleAssignRoleSubmit(0L, 2L);
-        assertTrue(view.errorMessage.contains("identificador de usuario válido"));
-
-        controller.handleAssignRoleSubmit(14L, null);
-        assertTrue(view.errorMessage.contains("seleccionar un rol"));
-    }
-
-    @Test
     @DisplayName("Error 409 Conflict de backend muestra mensaje del servidor sin cerrar diálogo")
     void handle409ConflictFromApi() {
         controller.init();
@@ -299,19 +268,12 @@ class RoleManagementControllerTest {
         view.editHandler.accept(doctorRole);
         assertSame(doctorRole, view.openedEditRole);
 
-        assertNotNull(view.assignRoleHandler);
-        view.assignRoleHandler.accept(doctorRole);
-        assertSame(doctorRole, view.openedAssignRole);
-
         // Submit handlers
         assertNotNull(view.saveNewHandler);
         view.saveNewHandler.accept(new RoleCreateRequest("ROLE_PRUEBA", "Desc", List.of(1L)));
 
         assertNotNull(view.saveUpdateHandler);
         view.saveUpdateHandler.accept(2L, new RoleUpdateRequest("Desc", true, List.of(1L)));
-
-        assertNotNull(view.assignRoleSubmitHandler);
-        view.assignRoleSubmitHandler.accept(14L, 2L);
     }
 
     @Test
@@ -377,7 +339,6 @@ class RoleManagementControllerTest {
         private Consumer<RoleTableModel.StatusFilter> filterHandler;
         private Consumer<RoleCreateRequest> saveNewHandler;
         private BiConsumer<Long, RoleUpdateRequest> saveUpdateHandler;
-        private BiConsumer<Long, Long> assignRoleSubmitHandler;
 
         @Override
         public void render() {
@@ -431,11 +392,6 @@ class RoleManagementControllerTest {
         }
 
         @Override
-        public void openAssignRoleDialog(RoleModel role) {
-            this.openedAssignRole = role;
-        }
-
-        @Override
         public void closeRoleDialog() {
             this.closedRoleDialog = true;
         }
@@ -449,15 +405,11 @@ class RoleManagementControllerTest {
         @Override
         public void onDeleteRequested(Consumer<RoleModel> handler) { this.deleteHandler = handler; }
         @Override
-        public void onAssignRoleRequested(Consumer<RoleModel> handler) { this.assignRoleHandler = handler; }
-        @Override
         public void onFilterChanged(Consumer<RoleTableModel.StatusFilter> handler) { this.filterHandler = handler; }
         @Override
         public void onSaveNewRole(Consumer<RoleCreateRequest> handler) { this.saveNewHandler = handler; }
         @Override
         public void onSaveUpdatedRole(BiConsumer<Long, RoleUpdateRequest> handler) { this.saveUpdateHandler = handler; }
-        @Override
-        public void onAssignRoleSubmit(BiConsumer<Long, Long> handler) { this.assignRoleSubmitHandler = handler; }
     }
 
     private static class MockRoleApiClient implements RoleApiClient {
@@ -466,7 +418,6 @@ class RoleManagementControllerTest {
         private List<PermissionModel> permissionsToReturn = new ArrayList<>();
         private RoleModel roleToReturnOnCreate;
         private RoleModel roleToReturnOnUpdate;
-        private AssignRoleResponse assignResponseToReturn;
 
         private RoleApiException exceptionToThrow;
 
@@ -477,8 +428,6 @@ class RoleManagementControllerTest {
         private RoleCreateRequest lastCreateRequest;
         private RoleUpdateRequest lastUpdateRequest;
         private Long lastDeletedRoleId;
-        private Long lastAssignedUserId;
-        private Long lastAssignedRoleId;
 
         @Override
         public List<RoleModel> listRoles(Boolean active, String token) throws RoleApiException {
@@ -519,14 +468,6 @@ class RoleManagementControllerTest {
             if (exceptionToThrow != null) throw exceptionToThrow;
             listPermissionsCallCount++;
             return permissionsToReturn;
-        }
-
-        @Override
-        public AssignRoleResponse assignRoleToUser(Long userId, AssignRoleRequest request, String token) throws RoleApiException {
-            if (exceptionToThrow != null) throw exceptionToThrow;
-            lastAssignedUserId = userId;
-            lastAssignedRoleId = request.roleId();
-            return assignResponseToReturn != null ? assignResponseToReturn : new AssignRoleResponse(userId, "user" + userId, request.roleId(), "ROLE_TEST", "OK");
         }
     }
 

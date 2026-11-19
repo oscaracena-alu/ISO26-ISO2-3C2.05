@@ -248,8 +248,26 @@ public class SwingLoginView extends JFrame implements LoginView {
         header.setOpaque(false);
         header.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel icon = new JLabel(new HospitalIcon(52));
-        icon.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JPanel iconBadge = new JPanel(new java.awt.GridBagLayout()) {
+            @Override
+            protected void paintComponent(java.awt.Graphics g) {
+                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                try {
+                    g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                    g2.setColor(new Color(0xE0F2FE));
+                    g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+                    g2.setColor(new Color(0xBAE6FD));
+                    g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
+                } finally {
+                    g2.dispose();
+                }
+            }
+        };
+        iconBadge.setOpaque(false);
+        iconBadge.setPreferredSize(new Dimension(52, 52));
+        iconBadge.setMaximumSize(new Dimension(52, 52));
+        iconBadge.setAlignmentX(Component.CENTER_ALIGNMENT);
+        iconBadge.add(new JLabel(new MaterialIcon("local_hospital", 28, UiTheme.PRIMARY)));
 
         JLabel title = new JLabel("Hospital General");
         title.setFont(UiTheme.FONT_TITLE);
@@ -263,8 +281,8 @@ public class SwingLoginView extends JFrame implements LoginView {
         subtitle.setHorizontalAlignment(SwingConstants.CENTER);
         subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        header.add(icon);
-        header.add(Box.createVerticalStrut(8));
+        header.add(iconBadge);
+        header.add(Box.createVerticalStrut(10));
         header.add(title);
         header.add(Box.createVerticalStrut(4));
         header.add(subtitle);
