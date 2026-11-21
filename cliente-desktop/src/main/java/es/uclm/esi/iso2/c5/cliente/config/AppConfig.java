@@ -67,7 +67,7 @@ public record AppConfig(URI baseUri, Duration connectTimeout, Duration requestTi
                 DEFAULT_REQUEST_TIMEOUT);
     }
 
-    /**
+       /**
      * Endpoint absoluto del caso de uso CU-COM-01.
      */
     public URI loginEndpoint() {
@@ -79,5 +79,27 @@ public record AppConfig(URI baseUri, Duration connectTimeout, Duration requestTi
      */
     public URI patientsEndpoint() {
         return baseUri.resolve("/api/v1/patients");
+    }
+
+    /**
+     * Endpoint base de catálogo de roles (CU-SYS-03).
+     */
+    public URI rolesEndpoint() {
+        return baseUri.resolve("/api/v1/roles");
+    }
+
+    /**
+     * Endpoint para consultar, actualizar o eliminar un rol por ID (CU-SYS-03).
+     */
+    public URI roleByIdEndpoint(Long id) {
+        Objects.requireNonNull(id, "id");
+        return baseUri.resolve("/api/v1/roles/" + id);
+    }
+
+    /**
+     * Endpoint del catálogo de permisos del sistema (CU-SYS-03).
+     */
+    public URI permissionsEndpoint() {
+        return baseUri.resolve("/api/v1/permissions");
     }
 }

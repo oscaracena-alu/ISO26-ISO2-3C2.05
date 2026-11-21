@@ -171,7 +171,25 @@ export class DashboardView {
 
       const badge = document.createElement('span');
       badge.className = 'module-badge';
-      badge.textContent = 'Próximamente';
+
+      if (module.id === 'roles-permisos') {
+        badge.textContent = 'Disponible';
+        badge.classList.add('available');
+        card.classList.add('card-interactive');
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `Acceder al módulo ${module.title}`);
+        card.addEventListener('click', () => {
+          this.navigateTo('roles.html');
+        });
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            this.navigateTo('roles.html');
+          }
+        });
+      } else {
+        badge.textContent = 'Próximamente';
+      }
 
       footer.appendChild(badge);
 

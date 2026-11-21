@@ -11,6 +11,8 @@ import es.uclm.esi.iso2.c5.cliente.security.TokenStore;
 import java.awt.Window;
 import java.util.HashMap;
 import java.util.Map;
+import javax.swing.JFrame;
+import java.awt.Rectangle;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -34,6 +36,7 @@ public class AppNavigator implements Navigator {
     private final PatientApiClient patientApiClient;
     private final TokenStore tokenStore;
     private SwingLoginView loginView;
+    private JFrame currentFrame;
 
     public AppNavigator(AuthApiClient authApiClient,
                         PatientApiClient patientApiClient,
@@ -52,13 +55,64 @@ public class AppNavigator implements Navigator {
 
     @Override
     public void navigateTo(SessionToken session) {
+        Rectangle bounds = null;
+        int extendedState = JFrame.NORMAL;
+        JFrame oldFrame = currentFrame;
+
+        if (oldFrame != null && oldFrame.isDisplayable()) {
+            bounds = oldFrame.getBounds();
+            extendedState = oldFrame.getExtendedState();
+        }
+
         if (loginView != null) {
             loginView.dispose();
             loginView = null;
         }
 
-        MainFrame mainFrame = new MainFrame(session, this::logout, buildModuleActions(session));
+         MainFrame mainFrame = new MainFrame(
+            session, this::logout, this::openRoleManagement, buildModuleActions(session));
+        if (bounds != null) {
+            mainFrame.setBounds(bounds);
+            mainFrame.setExtendedState(extendedState);
+        }
         mainFrame.setVisible(true);
+        currentFrame = mainFrame;
+
+        if (oldFrame != null && oldFrame != mainFrame) {
+            oldFrame.dispose();
+        }
+    }
+
+    public void openRoleManagement(SessionToken session) {
+        Rectangle bounds = null;
+        int extendedState = JFrame.NORMAL;
+        JFrame oldFrame = currentFrame;
+
+        if (oldFrame != null && oldFrame.isDisplayable()) {
+            bounds = oldFrame.getBounds();
+            extendedState = oldFrame.getExtendedState();
+        }
+
+        es.uclm.esi.iso2.c5.cliente.config.AppConfig config =
+                es.uclm.esi.iso2.c5.cliente.config.AppConfig.fromEnvironment();
+        es.uclm.esi.iso2.c5.cliente.net.RoleApiClient roleApiClient =
+                new es.uclm.esi.iso2.c5.cliente.net.HttpRoleApiClient(config);
+
+        SwingRoleManagementView roleView = new SwingRoleManagementView(
+                session, () -> navigateTo(session), this::logout);
+        if (bounds != null) {
+            roleView.setBounds(bounds);
+            roleView.setExtendedState(extendedState);
+        }
+        currentFrame = roleView;
+
+        es.uclm.esi.iso2.c5.cliente.controller.RoleManagementController controller =
+                new es.uclm.esi.iso2.c5.cliente.controller.RoleManagementController(roleView, roleApiClient, tokenStore);
+        controller.init();
+
+        if (oldFrame != null && oldFrame != roleView) {
+            oldFrame.dispose();
+        }
     }
 
     /**
@@ -92,6 +146,10 @@ public class AppNavigator implements Navigator {
 
     private void logout() {
         tokenStore.clear();
+        if (currentFrame != null) {
+            currentFrame.dispose();
+            currentFrame = null;
+        }
         showLoginOrMain();
     }
 

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Servicio de Radiodiagnóstico - Gestión de Roles y Permisos (RBAC)">
+  <title>Gestión de Roles y Permisos - Radiodiagnóstico</title>
+  <link rel="stylesheet" href="assets/fonts/material-symbols.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/roles.css">
+</head>
+<body>
+
+  <div class="dashboard-layout" id="roles-app" role="region" aria-label="Gestión de roles y permisos">
+    
+    <!-- Unified Header (Reusing dashboard.css classes) -->
+    <header class="dashboard-header">
+      <div class="header-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="material-symbols-outlined badge-icon">local_hospital</span>
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">Hospital General</span>
+          <span class="brand-subtitle">Servicio de Radiodiagnóstico</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="user-profile">
+          <span class="user-name" id="user-display-name">Administrador General</span>
+          <span class="user-role-label" id="user-role-badge">Administrador · ADMIN</span>
+        </div>
+        <button type="button" class="btn-logout" id="btn-logout" aria-label="Cerrar sesión">
+          <span class="material-symbols-outlined logout-icon" aria-hidden="true">logout</span>
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="dashboard-main roles-main">
+      <div class="roles-container">
+        
+        <!-- Breadcrumb Navigation (Discreet, compact) -->
+        <nav class="breadcrumbs-nav" aria-label="Ruta de navegación">
+          <ol class="breadcrumbs-list">
+            <li class="breadcrumbs-item">
+              <a href="dashboard.html" class="breadcrumbs-link" id="btn-back-dashboard">
+                <span class="material-symbols-outlined breadcrumbs-icon" aria-hidden="true">home</span>
+                <span>Panel Principal</span>
+              </a>
+            </li>
+            <li class="breadcrumbs-separator" aria-hidden="true">
+              <span class="material-symbols-outlined">chevron_right</span>
+            </li>
+            <li class="breadcrumbs-item current" aria-current="page">
+              <span>Roles y permisos</span>
+            </li>
+          </ol>
+        </nav>
+
+        <!-- Top Toolbar Card (matches welcome-card style) -->
+        <section class="toolbar-section">
+          <div class="toolbar-header">
+            <div class="toolbar-title-group">
+              <div class="brand-badge toolbar-icon-badge" aria-hidden="true">
+                <span class="material-symbols-outlined badge-icon">admin_panel_settings</span>
+              </div>
+              <div>
+                <h1 class="page-title">Gestión de Roles y Permisos (RBAC)</h1>
+                <p class="page-subtitle">Administre los perfiles de acceso y asigne privilegios por módulo funcional.</p>
+              </div>
+            </div>
+            <button type="button" class="btn-primary" id="btn-open-create-modal">
+              <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
+              <span>Nuevo Rol</span>
+            </button>
+          </div>
+
+          <div class="toolbar-filters">
+            <div class="filter-group">
+              <label for="filter-status" class="filter-label">Estado:</label>
+              <select id="filter-status" class="filter-select" aria-label="Filtrar roles por estado">
+                <option value="all">Todos los roles</option>
+                <option value="active" selected>Solo activos</option>
+                <option value="inactive">Solo inactivos</option>
+              </select>
+            </div>
+            <div class="filter-stats" id="filter-stats">
+              Cargando roles...
+            </div>
+          </div>
+        </section>
+
+        <!-- Loading Spinner -->
+        <div class="loading-state" id="roles-loading" role="status" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Cargando catálogo de roles...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="roles-empty" hidden>
+          <span class="material-symbols-outlined empty-icon" aria-hidden="true">folder_off</span>
+          <h2>No se encontraron roles</h2>
+          <p>No existen roles que coincidan con el filtro seleccionado.</p>
+        </div>
+
+        <!-- Roles Table Section -->
+        <section class="table-card" id="roles-table-section" hidden>
+          <div class="table-responsive">
+            <table class="roles-table" id="roles-table">
+              <thead>
+                <tr>
+                  <th scope="col">Nombre del Rol</th>
+                  <th scope="col">Descripción</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Permisos</th>
+                  <th scope="col" class="text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="roles-tbody">
+                <!-- Dynamically rendered -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Footer (Unified with dashboard.html) -->
+    <footer class="dashboard-footer">
+      Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica · SESCAM
+    </footer>
+
+    <!-- Role Form Modal (Create / Edit) -->
+    <div class="modal-backdrop" id="role-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-dialog">
+        <header class="modal-header">
+          <h2 class="modal-title" id="modal-title">Nuevo Rol</h2>
+          <button type="button" class="btn-close-modal" id="btn-close-role-modal" aria-label="Cerrar modal">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <form id="role-form" novalidate>
+          <input type="hidden" id="form-role-id" value="">
+
+          <div class="modal-body">
+            <!-- Field: Name -->
+            <div class="form-group" id="group-role-name">
+              <label for="form-role-name" class="form-label">
+                Nombre del Rol <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <input 
+                type="text" 
+                id="form-role-name" 
+                class="form-input" 
+                placeholder="Ej. ROLE_TECNICO_SALA" 
+                maxlength="50" 
+                required
+                aria-describedby="help-role-name error-role-name"
+              >
+              <span class="form-help" id="help-role-name">
+                Debe comenzar por <code>ROLE_</code> en mayúsculas, dígitos o guiones bajos (3-50 caracteres).
+              </span>
+              <span class="form-error" id="error-role-name" role="alert" aria-live="assertive" hidden></span>
+            </div>
+
+            <!-- Field: Description -->
+            <div class="form-group" id="group-role-description">
+              <label for="form-role-description" class="form-label">Descripción</label>
+              <textarea 
+                id="form-role-description" 
+                class="form-textarea" 
+                placeholder="Descripción de funciones y responsabilidades del perfil..."
+                maxlength="255"
+                rows="3"
+                aria-describedby="help-role-description error-role-description"
+              ></textarea>
+              <div class="textarea-footer">
+                <span class="form-help" id="help-role-description">Máximo 255 caracteres.</span>
+                <span class="char-counter" id="char-counter">0 / 255</span>
+              </div>
+              <span class="form-error" id="error-role-description" role="alert" aria-live="assertive" hidden></span>
+            </div>
+
+            <!-- Field: Active Status -->
+            <div class="form-group-checkbox">
+              <label class="checkbox-label" for="form-role-active">
+                <input type="checkbox" id="form-role-active" checked>
+                <span class="checkbox-custom" aria-hidden="true"></span>
+                <span class="checkbox-text">Rol activo en el sistema</span>
+              </label>
+            </div>
+
+            <!-- Field: Permissions Catalog (Grouped by module) -->
+            <div class="form-group" id="group-role-permissions">
+              <div class="permissions-header">
+                <div>
+                  <span class="form-label">Permisos asignados <span class="required-mark" aria-hidden="true">*</span></span>
+                  <p class="permissions-help">Debe seleccionar al menos un permiso para el rol.</p>
+                </div>
+                <div class="permissions-bulk-actions">
+                  <button type="button" class="btn-text-action" id="btn-select-all-perms">Seleccionar todos</button>
+                  <span class="action-separator">·</span>
+                  <button type="button" class="btn-text-action" id="btn-deselect-all-perms">Deseleccionar</button>
+                </div>
+              </div>
+
+              <span class="form-error" id="error-role-permissions" role="alert" aria-live="assertive" hidden></span>
+
+              <div class="permissions-catalog" id="permissions-catalog" tabindex="0" role="region" aria-label="Catálogo de permisos por módulo">
+                <!-- Grouped by Module dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <footer class="modal-footer">
+            <button type="button" class="btn-secondary" id="btn-cancel-role-modal">Cancelar</button>
+            <button type="submit" class="btn-primary" id="btn-submit-role">
+              <span class="material-symbols-outlined" aria-hidden="true">save</span>
+              <span id="btn-submit-role-label">Guardar Rol</span>
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-backdrop" id="delete-modal" hidden role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="modal-dialog modal-dialog-sm">
+        <header class="modal-header modal-header-danger">
+          <div class="danger-icon-wrapper" aria-hidden="true">
+            <span class="material-symbols-outlined">warning</span>
+          </div>
+          <h2 class="modal-title" id="delete-modal-title">Confirmar eliminación</h2>
+          <button type="button" class="btn-close-modal" id="btn-close-delete-modal" aria-label="Cerrar modal">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <div class="modal-body">
+          <p class="delete-warning-text">
+            ¿Está seguro de que desea eliminar el rol <strong id="delete-role-name">ROLE_EJEMPLO</strong>?
+          </p>
+          <p class="delete-warning-subtext">
+            Esta acción es irreversible y eliminará todos los vínculos de permisos del rol. No se pueden eliminar roles protegidos del sistema ni roles asignados a usuarios activos.
+          </p>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn-secondary" id="btn-cancel-delete">Cancelar</button>
+          <button type="button" class="btn-danger" id="btn-confirm-delete">
+            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+            <span>Eliminar Rol</span>
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Notification Toasts Container -->
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  </div>
+
+  <script type="module" src="js/roles.js"></script>
+</body>
+</html>

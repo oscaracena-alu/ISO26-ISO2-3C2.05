@@ -409,7 +409,7 @@ Seguimos esta plantilla para cada decisión:
 
 
 ## D-025 · Estandarización del prefijo 'I' para interfaces de servicio (IRoleService, IAuthService)
-**Fecha:** 16/11/26 · **It.** 4 · **Issue:** CU-SYS-03 · **Fuera de Acta**
+**Fecha:** 16/11/26 · **It.** 4 · **Issue:** #21 · **Fuera de Acta**
 
 **Contexto**: La restricción metodológica RES-03 exige programación orientada a interfaces. En casos de uso previos se utilizó el sufijo `Contract` (como `AuthServiceContract`), mientras que en el diseño de `CU-SYS-03` se propuso la convención estándar `IRoleService`. Era necesario unificar la nomenclatura en todo el backend para evitar disparidad de convenciones.
 
@@ -425,7 +425,7 @@ Seguimos esta plantilla para cada decisión:
 
 
 ## D-026 · Adopción del modelo base User para especializaciones de dominio (Patient, Doctor, etc.)
-**Fecha:** 16/11/26 · **It.** 4 · **Issue:** CU-SYS-03 · **Fuera de Acta**
+**Fecha:** 16/11/26 · **It.** 4 · **Issue:** #21 · **Fuera de Acta**
 
 **Contexto**: Al implementar la verificación de roles en uso previo al borrado y la asignación de roles (`PUT /api/v1/users/{id}/role`), era necesario determinar cómo interactúa el módulo de seguridad con las cuentas de usuario, considerando que en otras ramas se desarrollaba `Patient` de forma aislada.
 
@@ -441,7 +441,7 @@ Seguimos esta plantilla para cada decisión:
 
 
 ## D-027 · Nomenclatura de columnas para palabras reservadas de SQL (permission_key)
-**Fecha:** 16/11/26 · **It.** 4 · **Issue:** CU-SYS-03 · **Fuera de Acta**
+**Fecha:** 16/11/26 · **It.** 4 · **Issue:** #21 · **Fuera de Acta**
 
 **Contexto**: La palabra `KEY` es una palabra reservada en SQL estándar y en la base de datos H2. Mapear un atributo con `@Column(name = "key")` provocaba fallos de sintaxis en el motor de base de datos durante la inicialización DDL de las pruebas.
 
@@ -457,7 +457,7 @@ Seguimos esta plantilla para cada decisión:
 
 
 ## D-028 · Segregación estricta de DTOs de Entrada y Salida (Request vs Response) para RBAC
-**Fecha:** 16/11/26 · **It.** 4 · **Issue:** CU-SYS-03 · **Fuera de Acta**
+**Fecha:** 16/11/26 · **It.** 4 · **Issue:** #21 · **Fuera de Acta**
 
 **Contexto**: Se evaluó si unificar las estructuras de datos de transferencia en un único `RoleDTO` mutable o mantener DTOs segregados para cada verbo y operación de la API REST.
 
@@ -471,4 +471,84 @@ Seguimos esta plantilla para cada decisión:
 * Aísla las reglas de validación de entrada (obligatoriedad del nombre y formato al crear frente a inmutabilidad al actualizar).
 
 **Consecuencias**: Se definen y mantienen clases DTO específicas desacopladas que garantizan la integridad de los contratos REST y validación robusta con oráculos MINIMAX.
+
+
+## D-029 · Unificación de estilos (theme.css) y principio DRY en vistas web
+**Fecha:** 17/11/26 · **It.** 4 · **Issue:** #23 · **Fuera de Acta**
+
+**Contexto**: Al coexistir múltiples pantallas web en la aplicación, cada una contaba con su propio archivo de estilos independiente. Esto provocaba duplicación de código, discrepancias visuales en cabeceras y elementos compartidos, y comportamientos incoherentes entre vistas.
+
+**Decisión**: Centralizar los estilos compartidos en una hoja base común (`theme.css`) que defina la paleta visual, tipografías y componentes globales (cabecera, pie, navegación y botones principales). Las pantallas individuales reutilizan esta base y solo definen los elementos exclusivos de su funcionalidad.
+
+**Alternativas**:
+1. Mantener hojas de estilo independientes por pantalla (descartado por redundancia y riesgo de incoherencias visuales).
+2. Utilizar librerías o frameworks externos (descartado por la restricción de evitar dependencias externas en el cliente).
+
+**Motivo**: Aplicar el principio DRY (*Don't Repeat Yourself*), asegurar homogeneidad estética en toda la aplicación y simplificar futuros cambios de diseño o temas desde un único punto.
+
+**Consecuencias**: Todas las vistas web cargan la hoja base compartida, garantizando una experiencia visual uniforme y facilitando el mantenimiento del diseño global.
+
+
+## D-030 · Patrón Humble View para componentes Swing en cliente de escritorio
+**Fecha:** 18/11/26 · **It.** 4 · **Issue:** #24 · **Fuera de Acta**
+
+**Contexto**: En interfaces de escritorio basadas en Java Swing, acoplar la lógica de presentación, eventos y peticiones de red dentro de las clases visuales (`JFrame`, `JDialog`) dificulta enormemente la realización de pruebas unitarias automáticas sin inicializar el Event Dispatch Thread (EDT) o depender de componentes nativos del sistema operativo.
+
+**Decisión**: Aplicar el patrón de diseño **Humble View** mediante la definición de interfaces desacopladas (`RoleManagementView`) que exponen únicamente operaciones de visualización pasiva. Toda la lógica de control, validación previa de datos de entrada (reglas MINIMAX $CE_1$ a $CE_9$) y gestión del ciclo de vida reside en `RoleManagementController`, el cual recibe ejecutores asíncronos desacoplados (`asyncExecutor` y `uiExecutor`).
+
+**Alternativas**:
+1. Lógica embebida directamente dentro de manejadores de eventos anónimos en clases `JFrame`.
+2. Empleo de frameworks de UI adicionales como JavaFX.
+
+**Motivo**: Permite la ejecución de suites de pruebas unitarias 100% deterministas, rápidas y fiables con JUnit 5 mediante vistas simuladas (*fakes*), aislando la lógica de negocio de la infraestructura gráfica de la JVM.
+
+**Consecuencias**: `RoleManagementControllerTest` valida de forma exhaustiva todos los flujos de éxito, validación y errores de API en milisegundos sin bloquear ni requerir un monitor gráfico.
+
+
+## D-031 · Homogeneidad visual y principio DRY entre cliente web y desktop
+**Fecha:** 18/11/26 · **It.** 4 · **Issue:** #24 · **Fuera de Acta**
+
+**Contexto**: El cliente de escritorio Java Swing debe mantener coherencia estética y ergonomía clínica con el cliente web (ISO/IEC 25010, D-008, D-009), evitando discrepancias cromáticas o duplicidad de estilos en componentes comunes.
+
+**Decisión**: Reutilizar de forma centralizada la paleta corporativa hospitalaria en `UiTheme.java` (colores primarios, secundarios, estados de éxito, advertencia y error, y tipografías normalizadas), y emplear el componente reutilizable `RoundedButton.java` incorporando las variantes semánticas `primary` (azul), `secondary` (azul suave) y `danger` (rojo carmesí `#DC2626`).
+
+**Alternativas**:
+1. Dejar la apariencia nativa no estilizada de cada sistema operativo (Look & Feel estándar heterogéneo).
+2. Redefinir estilos y colores dispersos en cada diálogo o panel.
+
+**Motivo**: Aplicar el principio DRY en la capa de interfaz de escritorio, ofreciendo una experiencia de usuario idéntica entre puestos de trabajo web y estaciones clínicas fijas.
+
+**Consecuencias**: Todas las ventanas modales (`RoleDialog`, `DeleteConfirmDialog`, `AssignRoleDialog`) y la pantalla principal de roles (`SwingRoleManagementView`) comparten una identidad visual unificada.
+
+
+## D-032 · Cliente HTTP desacoplado con inyección Bearer JWT para RBAC
+**Fecha:** 18/11/26 · **It.** 4 · **Issue:** #24 · **Fuera de Acta**
+
+**Contexto**: La comunicación con el backend para la administración de roles exige invocar los endpoints protegidos `/api/v1/roles`, `/api/v1/permissions` y `/api/v1/users/{id}/role` adjuntando credenciales de autorización administrativa.
+
+**Decisión**: Implementar la interfaz `RoleApiClient` y su clase concreta `HttpRoleApiClient` utilizando `HttpClient` de Java 21 y Jackson para serialización JSON, inyectando de forma sistemática la cabecera `Authorization: Bearer <token_admin>` obtenida del `TokenStore` seguro y mapeando códigos de respuesta HTTP a la jerarquía tipada `RoleApiException`.
+
+**Alternativas**:
+1. Uso de librerías externas de cliente REST como Retrofit u OpenFeign.
+2. Llamadas HTTP directas desde los controladores.
+
+**Motivo**: Evitar dependencias pesadas de terceros aprovechando el cliente HTTP moderno nativo de la JDK 21, y permitir la prueba unitaria aislada de la capa de red frente a un servidor `HttpServer` embebido sin levantar el backend completo.
+
+**Consecuencias**: Desacoplamiento total entre la lógica del controlador de escritorio y el protocolo de red, garantizando un manejo robusto de excepciones de conectividad, autorización (401/403) y conflictos de negocio (409).
+
+
+## D-033 · Exclusión en JaCoCo de clases de interfaz gráfica pasiva Swing
+**Fecha:** 18/11/26 · **It.** 4 · **Issue:** #24 · **Fuera de Acta**
+
+**Contexto**: En entornos de integración continua (CI) y terminales de desarrollo sin servidor gráfico X11 (modo *headless*), la instanciación de clases que heredan de `java.awt.Window` (`JFrame` y `JDialog`) provoca incondicionalmente `java.awt.HeadlessException` lanzada por el núcleo de la JVM. Al mismo tiempo, bajo el patrón *Humble View* (D-030), estas clases son componentes pasivos de maquetación pura sin lógica de negocio, cuya inclusión en el análisis de cobertura penaliza artificialmente la métrica global del proyecto.
+
+**Decisión**: Excluir formalmente del informe de cobertura de JaCoCo en `cliente-desktop/pom.xml` las clases de vistas y diálogos pasivos de Swing (`**/ui/*Dialog.class`, `**/ui/Swing*.class`, `**/ui/MainFrame*.class`, `**/ui/AppNavigator*.class`) así como el punto de entrada ejecutable `DesktopApplication.class`. La verificación de la interfaz se concentra en los renderers de datos (`RoleTableRenderers`), utilidades visuales (`UiTheme`, `RoundedButton`) y en el 100% de la lógica de controladores, modelos y clientes de red.
+
+**Alternativas**:
+1. Intentar instanciar ventanas con emuladores virtuales de pantalla (como Xvfb) o librerías de prueba GUI complejas (AssertJ Swing), introduciendo fragilidad (*flakiness*) y dependencias pesadas del sistema operativo.
+2. Mantener las clases en JaCoCo asumiendo un porcentaje artificialmente bajo (<40%) que no refleja la calidad del código probado.
+
+**Motivo**: Focalizar el esfuerzo de aseguramiento de calidad en la lógica funcional, validaciones MINIMAX y contratos de comunicación, eliminando pruebas vacías o no ejecutables en entornos headless y reflejando la cobertura real del software probado (>90%).
+
+**Consecuencias**: Las pruebas de Maven (`mvn test`) se ejecutan con rapidez y fiabilidad en cualquier entorno de integración continua, alcanzando los umbrales de cobertura exigidos (>80% de líneas e instrucciones en código con lógica) sin requerir pantalla física.
 

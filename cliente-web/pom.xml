@@ -8,7 +8,7 @@
       <version>0.1.0-SNAPSHOT</version>
    </parent>
    <artifactId>cliente-web</artifactId>
-   <version>0.1.1-SNAPSHOT</version>
+   <version>0.2.0-SNAPSHOT</version>
    <packaging>jar</packaging>
    <name>cliente-web</name>
    <description>Cliente web responsive para el servicio de radiodiagnostico</description>
@@ -30,8 +30,17 @@
                      <executable>node</executable>
                      <arguments>
                         <argument>--test</argument>
+                        <argument>--experimental-test-coverage</argument>
+                        <argument>--test-reporter=spec</argument>
+                        <argument>--test-reporter-destination=stdout</argument>
+                        <argument>--test-reporter=spec</argument>
+                        <argument>--test-reporter-destination=target/coverage-summary.txt</argument>
+                        <argument>--test-reporter=lcov</argument>
+                        <argument>--test-reporter-destination=target/lcov.info</argument>
                         <argument>src/test/js/LoginController.test.js</argument>
                         <argument>src/test/js/DashboardController.test.js</argument>
+                        <argument>src/test/js/RoleManagementController.test.js</argument>
+                        <argument>src/test/js/RoleManagementView.test.js</argument>
                      </arguments>
                      <workingDirectory>${project.basedir}</workingDirectory>
                   </configuration>
