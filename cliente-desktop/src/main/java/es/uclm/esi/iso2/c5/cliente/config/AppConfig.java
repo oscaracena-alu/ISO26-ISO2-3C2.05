@@ -73,4 +73,11 @@ public record AppConfig(URI baseUri, Duration connectTimeout, Duration requestTi
     public URI loginEndpoint() {
         return baseUri.resolve("/api/v1/auth/login");
     }
+
+    /**
+     * Endpoint absoluto del caso de uso CU-ADM-01 (alta de pacientes).
+     */
+    public URI patientsEndpoint() {
+        return baseUri.resolve("/api/v1/patients");
+    }
 }

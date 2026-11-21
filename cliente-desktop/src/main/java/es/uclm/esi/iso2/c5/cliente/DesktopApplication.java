@@ -3,6 +3,8 @@ package es.uclm.esi.iso2.c5.cliente;
 import es.uclm.esi.iso2.c5.cliente.config.AppConfig;
 import es.uclm.esi.iso2.c5.cliente.net.AuthApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.HttpAuthApiClient;
+import es.uclm.esi.iso2.c5.cliente.net.HttpPatientApiClient;
+import es.uclm.esi.iso2.c5.cliente.net.PatientApiClient;
 import es.uclm.esi.iso2.c5.cliente.security.EncryptedFileTokenStore;
 import es.uclm.esi.iso2.c5.cliente.security.TokenStore;
 import es.uclm.esi.iso2.c5.cliente.ui.AppNavigator;
@@ -17,8 +19,8 @@ import java.util.Optional;
 /**
  * Punto de entrada del cliente de escritorio.
  *
- * Composición de dependencias: configuración de la API, cliente HTTP,
- * almacén cifrado de sesión y navegador Swing.
+ * Composición de dependencias: configuración de la API, clientes HTTP
+ * (autenticación y pacientes), almacén cifrado de sesión y navegador Swing.
  */
 public final class DesktopApplication {
 
@@ -55,8 +57,9 @@ public final class DesktopApplication {
     private static void startApplication(AppConfig config) {
         TokenStore tokenStore = EncryptedFileTokenStore.createDefault();
         AuthApiClient authApiClient = HttpAuthApiClient.create(config);
+        PatientApiClient patientApiClient = HttpPatientApiClient.create(config);
 
-        AppNavigator navigator = new AppNavigator(authApiClient, tokenStore);
+        AppNavigator navigator = new AppNavigator(authApiClient, patientApiClient, tokenStore);
         navigator.start();
     }
 

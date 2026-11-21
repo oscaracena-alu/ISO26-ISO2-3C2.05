@@ -30,11 +30,14 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.LayoutManager;
 import java.awt.Rectangle;
+import java.awt.Window;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 /**
  * Vista principal posterior al login.
@@ -43,19 +46,48 @@ import java.util.Objects;
  * (PATIENT, DOCTOR, ADMISSION, ADMIN). Se trata de un esqueleto de navegación
  * para CU-COM-01: cada tarjeta representa un módulo que se implementará en su
  * caso de uso correspondiente.
+ *
+ * Cuando un caso de uso ya está implementado se registra una
+ * {@link ModuleAction} asociada al título del módulo (por ejemplo,
+ * CU-ADM-01 sobre "Maestro de pacientes"); la tarjeta sustituye entonces el
+ * texto "Próximamente" por un botón que abre esa funcionalidad.
  */
 public class MainFrame extends JFrame {
+
+    /**
+     * Acción que una tarjeta de módulo puede lanzar.
+     *
+     * @param label   texto del botón de la tarjeta
+     * @param onClick acción a ejecutar; recibe la ventana principal como propietaria
+     */
+    public record ModuleAction(String label, Consumer<Window> onClick) {
+
+        public ModuleAction {
+            Objects.requireNonNull(label, "label");
+            Objects.requireNonNull(onClick, "onClick");
+        }
+    }
 
     private static final DateTimeFormatter EXPIRATION_FORMATTER =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final SessionToken session;
     private final Runnable onLogout;
+    private final Map<String, ModuleAction> moduleActions;
 
     public MainFrame(SessionToken session, Runnable onLogout) {
+        this(session, onLogout, Map.of());
+    }
+
+    /**
+     * @param moduleActions acciones disponibles, indexadas por el título del módulo
+     *                      ({@link UserRole.Module#title()}) al que pertenecen
+     */
+    public MainFrame(SessionToken session, Runnable onLogout, Map<String, ModuleAction> moduleActions) {
         super("Servicio de Radiodiagnóstico - " + session.userRole().displayName());
         this.session = Objects.requireNonNull(session, "session");
         this.onLogout = Objects.requireNonNull(onLogout, "onLogout");
+        this.moduleActions = Map.copyOf(Objects.requireNonNull(moduleActions, "moduleActions"));
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(920, 620));
@@ -247,14 +279,37 @@ public class MainFrame extends JFrame {
                 module.description(), UiTheme.FONT_SMALL, UiTheme.TEXT_MUTED);
         description.setRows(2);
 
-        JLabel soon = new JLabel("Próximamente");
-        soon.setFont(UiTheme.FONT_SMALL);
-        soon.setForeground(UiTheme.TEXT_MUTED);
-
         card.add(title, BorderLayout.NORTH);
         card.add(description, BorderLayout.CENTER);
-        card.add(soon, BorderLayout.SOUTH);
+        card.add(buildModuleFooter(module), BorderLayout.SOUTH);
         return card;
+    }
+
+    /**
+     * Pie de la tarjeta: botón de acción si el módulo ya está implementado o el
+     * texto "Próximamente" en caso contrario.
+     */
+    private JComponent buildModuleFooter(UserRole.Module module) {
+        ModuleAction action = moduleActions.get(module.title());
+        JComponent footer;
+
+        if (action == null) {
+            JLabel soon = new JLabel("Próximamente");
+            soon.setFont(UiTheme.FONT_SMALL);
+            soon.setForeground(UiTheme.TEXT_MUTED);
+            footer = soon;
+        } else {
+            JButton actionButton = RoundedButton.primary(action.label());
+            actionButton.setPreferredSize(new Dimension(190, 36));
+            actionButton.addActionListener(event -> action.onClick().accept(this));
+
+            JPanel holder = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+            holder.setOpaque(false);
+            holder.add(actionButton);
+            footer = holder;
+        }
+
+        return footer;
     }
 
     private JComponent buildFooter() {
