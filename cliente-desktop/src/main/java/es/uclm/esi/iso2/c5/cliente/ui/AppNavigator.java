@@ -1,11 +1,14 @@
 package es.uclm.esi.iso2.c5.cliente.ui;
 
+import es.uclm.esi.iso2.c5.cliente.config.AppConfig;
 import es.uclm.esi.iso2.c5.cliente.controller.LoginController;
 import es.uclm.esi.iso2.c5.cliente.controller.PatientRegistrationDesktopController;
 import es.uclm.esi.iso2.c5.cliente.model.SessionToken;
 import es.uclm.esi.iso2.c5.cliente.model.UserRole;
 import es.uclm.esi.iso2.c5.cliente.net.AuthApiClient;
+import es.uclm.esi.iso2.c5.cliente.net.HttpRoleApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.PatientApiClient;
+import es.uclm.esi.iso2.c5.cliente.net.RoleApiClient;
 import es.uclm.esi.iso2.c5.cliente.security.TokenStore;
 
 import java.awt.Window;
@@ -35,15 +38,18 @@ public class AppNavigator implements Navigator {
     private final AuthApiClient authApiClient;
     private final PatientApiClient patientApiClient;
     private final TokenStore tokenStore;
+    private final AppConfig config;
     private SwingLoginView loginView;
     private JFrame currentFrame;
 
     public AppNavigator(AuthApiClient authApiClient,
                         PatientApiClient patientApiClient,
-                        TokenStore tokenStore) {
+                        TokenStore tokenStore,
+                        AppConfig config) {
         this.authApiClient = Objects.requireNonNull(authApiClient, "authApiClient");
         this.patientApiClient = Objects.requireNonNull(patientApiClient, "patientApiClient");
         this.tokenStore = Objects.requireNonNull(tokenStore, "tokenStore");
+        this.config = Objects.requireNonNull(config, "config");
     }
 
     /**
@@ -93,10 +99,7 @@ public class AppNavigator implements Navigator {
             extendedState = oldFrame.getExtendedState();
         }
 
-        es.uclm.esi.iso2.c5.cliente.config.AppConfig config =
-                es.uclm.esi.iso2.c5.cliente.config.AppConfig.fromEnvironment();
-        es.uclm.esi.iso2.c5.cliente.net.RoleApiClient roleApiClient =
-                new es.uclm.esi.iso2.c5.cliente.net.HttpRoleApiClient(config);
+        RoleApiClient roleApiClient = new HttpRoleApiClient(config);
 
         SwingRoleManagementView roleView = new SwingRoleManagementView(
                 session, () -> navigateTo(session), this::logout);

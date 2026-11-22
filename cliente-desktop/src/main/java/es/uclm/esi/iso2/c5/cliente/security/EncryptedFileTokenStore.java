@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.c5.cliente.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import es.uclm.esi.iso2.c5.cliente.config.UserDataDirectory;
 import es.uclm.esi.iso2.c5.cliente.model.SessionToken;
 
 import javax.crypto.Cipher;
@@ -24,7 +25,6 @@ import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -66,28 +66,7 @@ public class EncryptedFileTokenStore implements TokenStore {
      * Crea el almacén en la ubicación de datos de usuario del sistema operativo.
      */
     public static EncryptedFileTokenStore createDefault() {
-        return new EncryptedFileTokenStore(defaultDirectory(), new ObjectMapper());
-    }
-
-    private static Path defaultDirectory() {
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        String localAppData = System.getenv("LOCALAPPDATA");
-        String xdgDataHome = System.getenv("XDG_DATA_HOME");
-        Path directory;
-
-        if (os.contains("win") && localAppData != null && !localAppData.isBlank()) {
-            directory = Path.of(localAppData, "Radiodiagnostico");
-        } else if (os.contains("mac")) {
-            directory = Path.of(System.getProperty("user.home"),
-                    "Library", "Application Support", "Radiodiagnostico");
-        } else if (!os.contains("win") && xdgDataHome != null && !xdgDataHome.isBlank()) {
-            directory = Path.of(xdgDataHome, "radiodiagnostico");
-        } else {
-            directory = Path.of(System.getProperty("user.home"),
-                    ".local", "share", "radiodiagnostico");
-        }
-
-        return directory;
+        return new EncryptedFileTokenStore(UserDataDirectory.resolve(), new ObjectMapper());
     }
 
     @Override
