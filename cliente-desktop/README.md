@@ -65,7 +65,23 @@ java -jar cliente-desktop/target/cliente-desktop-0.1.0-SNAPSHOT.jar
 
 ### Configuración del servidor
 
-La URL base por defecto es `http://localhost:8080`. Se puede sobrescribir sin recompilar:
+La configuración vive en un **fichero del usuario**, no en el código fuente. Se crea automáticamente con los valores por defecto la primera vez que se inicia el cliente:
+
+| Sistema operativo | Fichero |
+| :--- | :--- |
+| Windows | `%LOCALAPPDATA%\Radiodiagnostico\config.properties` |
+| macOS | `~/Library/Application Support/Radiodiagnostico/config.properties` |
+| Linux/Unix | `$XDG_DATA_HOME/radiodiagnostico/config.properties` o `~/.local/share/radiodiagnostico/config.properties` |
+
+El fichero generado se puede editar a mano sin recompilar:
+
+```properties
+api.baseUrl=http://localhost:8080
+api.connectTimeoutSeconds=5
+api.requestTimeoutSeconds=15
+```
+
+Orden de prioridad (de mayor a menor): propiedades de sistema, variables de entorno, fichero del usuario y valores por defecto. Las propiedades/variables sirven para sobrescribir puntualmente cualquier valor:
 
 ```bash
 # Propiedad de sistema:
@@ -77,7 +93,9 @@ $env:RADIODIAGNOSTICO_API_BASE_URL = "https://ris.hospital.local:8443"
 java -jar cliente-desktop/target/cliente-desktop-0.1.0-SNAPSHOT.jar
 ```
 
-Los endpoints utilizados son siempre `<URL_BASE>/api/v1/auth/login` (CU-COM-01) y `<URL_BASE>/api/v1/patients` (CU-ADM-01). Los tiempos de espera son 5 s de conexión y 15 s de petición.
+También están disponibles `radiodiagnostico.api.connectTimeoutSeconds` / `RADIODIAGNOSTICO_API_CONNECT_TIMEOUT_SECONDS` y `radiodiagnostico.api.requestTimeoutSeconds` / `RADIODIAGNOSTICO_API_REQUEST_TIMEOUT_SECONDS`.
+
+Los endpoints utilizados son siempre `<URL_BASE>/api/v1/auth/login` (CU-COM-01) y `<URL_BASE>/api/v1/patients` (CU-ADM-01); forman parte del contrato API y no se configuran. Los tiempos de espera por defecto son 5 s de conexión y 15 s de petición.
 
 ---
 
@@ -246,10 +264,10 @@ cliente-desktop/
 
 | Síntoma | Causa probable | Solución |
 | :--- | :--- | :--- |
-| *"Error de conectividad..."* | Servidor detenido o URL incorrecta | Arranca `servidor` y revisa `radiodiagnostico.api.baseUrl`. |
+| *"Error de conectividad..."* | Servidor detenido o URL incorrecta | Arranca `servidor` y revisa `api.baseUrl` en el fichero de configuración del usuario. |
 | *"No se pudo almacenar la sesión de forma segura..."* | Directorio de datos sin permisos de escritura | Revisa permisos de `%LOCALAPPDATA%\Radiodiagnostico` o define un perfil de usuario con escritura. |
 | La ventana no aparece en Linux | Sin entorno gráfico o `DISPLAY` | Ejecuta el cliente en una sesión gráfica o con `xvfb-run` para pruebas de humo. |
-| *"La configuración del servidor no es válida"* | URL sin `http(s)` o sin host | Corrige la propiedad/variable de entorno. |
+| *"La configuración del servidor no es válida"* | URL sin `http(s)`/host o timeout no numérico | Corrige el fichero `config.properties`, la propiedad o la variable de entorno. |
 | No aparece el botón **Dar de alta paciente** | La sesión no es de rol `ADMISSION` | Inicia sesión con `admision.lopez`. |
 | *"Su sesión no es válida o ha caducado..."* al registrar | JWT caducado o rechazado por el servidor (HTTP 401) | Cierra sesión y vuelve a iniciarla. |
 | *"No tiene permisos para dar de alta pacientes."* | El servidor devolvió HTTP 403 para el rol de la sesión | Usa un usuario con rol `ADMISSION`. |

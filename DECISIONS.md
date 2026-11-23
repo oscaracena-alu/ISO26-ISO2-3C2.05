@@ -552,3 +552,19 @@ Seguimos esta plantilla para cada decisión:
 
 **Consecuencias**: Las pruebas de Maven (`mvn test`) se ejecutan con rapidez y fiabilidad en cualquier entorno de integración continua, alcanzando los umbrales de cobertura exigidos (>80% de líneas e instrucciones en código con lógica) sin requerir pantalla física.
 
+
+## D-034 · Configuración del cliente desktop en fichero de usuario
+**Fecha:** 22/11/26 · **Issue:** #37 · **Fuera de Acta**
+
+**Contexto**: `AppConfig` resolvía la URL base únicamente desde propiedades de sistema y variables de entorno, con el valor por defecto escrito en código. La issue #37 exige que la configuración dependa de un fichero del usuario, con valores por defecto y generación automática en la primera ejecución; las variables de entorno se admiten solo como alternativa, por ser una aproximación más habitual en el servidor.
+
+**Decisión**: Extraer la resolución a `AppConfigLoader` y dejar `AppConfig` como `record` inmutable sin acceso a ficheros ni al entorno. `UserConfigFile` crea `config.properties` en el directorio de datos del usuario (`UserDataDirectory`) con los defaults y lo carga; la precedencia es propiedades de sistema → variables de entorno → fichero → defaults. Se configuran URL base y ambos timeouts; los endpoints siguen siendo constants del contrato API.
+
+**Alternativas**:
+1. Mantener solo propiedades y variables de entorno: incumple el requisito de fichero de usuario y su generación automática.
+2. Empaquetar un `application.properties` en el JAR: no es editable por el usuario sin recompilar ni reinstalar.
+
+**Motivo**: Separar la responsabilidad de resolución del valor inmutable de configuración, permitir el ajuste sin recompilación y conservar un punto único de directorio de datos compartido con el almacén cifrado de sesión.
+
+**Consecuencias**: El cliente crea el fichero en el primer arranque y muestra un diálogo de error si los valores son inválidos. Las pruebas usan `@TempDir` y no escriben en el perfil real del usuario; `AppNavigator` recibe la configuración resuelta por inyección en lugar de leer el entorno.
+

@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.c5.cliente;
 
 import es.uclm.esi.iso2.c5.cliente.config.AppConfig;
+import es.uclm.esi.iso2.c5.cliente.config.AppConfigLoader;
 import es.uclm.esi.iso2.c5.cliente.net.AuthApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.HttpAuthApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.HttpPatientApiClient;
@@ -41,7 +42,7 @@ public final class DesktopApplication {
         Optional<AppConfig> config;
 
         try {
-            config = Optional.of(AppConfig.fromEnvironment());
+            config = Optional.of(AppConfigLoader.createDefault().load());
         } catch (RuntimeException ex) {
             JOptionPane.showMessageDialog(
                     null,
@@ -59,7 +60,7 @@ public final class DesktopApplication {
         AuthApiClient authApiClient = HttpAuthApiClient.create(config);
         PatientApiClient patientApiClient = HttpPatientApiClient.create(config);
 
-        AppNavigator navigator = new AppNavigator(authApiClient, patientApiClient, tokenStore);
+        AppNavigator navigator = new AppNavigator(authApiClient, patientApiClient, tokenStore, config);
         navigator.start();
     }
 
