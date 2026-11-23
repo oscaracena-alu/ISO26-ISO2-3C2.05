@@ -1,14 +1,14 @@
 /**
- * TestTypeCatalogController
- * Presentation controller for the test type catalog (CU-SYS-02).
+ * ProcedureCatalogController
+ * Presentation controller for the procedure catalog (CU-SYS-02).
  * Implements the methods defined in cu-sys-02-classes.puml against the
  * REST contract exposed by the server: /api/v1/procedures.
  */
 import { UserRole } from '../models/UserRole.js';
 
-export class TestTypeCatalogController {
+export class ProcedureCatalogController {
   /**
-   * @param {import('../views/TestTypeCatalogView.js').TestTypeCatalogView} view
+   * @param {import('../views/ProcedureCatalogView.js').ProcedureCatalogView} view
    * @param {Object} [options] - Optional configurations
    */
   constructor(view, options = {}) {
@@ -16,7 +16,7 @@ export class TestTypeCatalogController {
     this.apiEndpoint = options.apiEndpoint || '/api/v1/procedures';
     this.sessionStore = options.sessionStore || globalThis.sessionStorage;
     this.loginRoute = options.loginRoute || 'index.html';
-    this.testTypes = [];
+    this.procedures = [];
     this.modalities = [];
     this.filters = { q: '', modality: '', active: '' };
     this.isReadOnly = false;
@@ -24,7 +24,7 @@ export class TestTypeCatalogController {
 
   /**
    * Initializes controller hooks, validates the session and loads the catalog.
-   * @returns {Promise<Array<Object>|boolean>} Loaded test types, or false if unauthenticated
+   * @returns {Promise<Array<Object>|boolean>} Loaded procedures, or false if unauthenticated
    */
   async init() {
     this.view.render();
@@ -41,11 +41,11 @@ export class TestTypeCatalogController {
       roleLabel: `${UserRole.from(rawRole).displayName} · ${rawRole}`
     });
 
-    this.view.onSearch((filters) => this.loadTestTypes(filters));
+    this.view.onSearch((filters) => this.loadProcedures(filters));
     this.view.onFormSubmit((data) => this.handleFormSubmit(data));
-    this.view.onDeactivate((testType) => this.requestDeactivation(testType));
+    this.view.onDeactivate((procedure) => this.requestDeactivation(procedure));
 
-    return this.loadTestTypes();
+    return this.loadProcedures();
   }
 
   /**
@@ -64,9 +64,9 @@ export class TestTypeCatalogController {
   /**
    * Retrieves the catalog from the server applying the active filters (D-036).
    * @param {Object|null} [filters] - Search criteria used to refine the request
-   * @returns {Promise<Array<Object>|null>} Retrieved test types or null on failure
+   * @returns {Promise<Array<Object>|null>} Retrieved procedures or null on failure
    */
-  async loadTestTypes(filters = null) {
+  async loadProcedures(filters = null) {
     if (filters) {
       this.filters = { ...this.filters, ...filters };
     }
@@ -83,10 +83,10 @@ export class TestTypeCatalogController {
         const payload = await response.json();
         const collection = this.extractCollection(payload);
         this.modalities = this.mergeModalities(this.collectModalities(collection));
-        this.testTypes = this.applyClientFilters(collection);
+        this.procedures = this.applyClientFilters(collection);
         this.view.showModalities(this.modalities);
-        this.view.showTestTypeList(this.testTypes);
-        return this.testTypes;
+        this.view.showProcedureList(this.procedures);
+        return this.procedures;
       }
 
       await this.handleErrorResponse(response);
@@ -118,19 +118,19 @@ export class TestTypeCatalogController {
 
     if (data.id) {
       payload.active = current ? Boolean(current.active) : true;
-      return this.updateTestType(data.id, payload);
+      return this.updateProcedure(data.id, payload);
     }
 
     payload.active = true;
-    return this.submitTestType(payload);
+    return this.submitProcedure(payload);
   }
 
   /**
-   * Creates a new test type through POST /api/v1/procedures.
+   * Creates a new procedure through POST /api/v1/procedures.
    * @param {Object} data - Validated request payload
-   * @returns {Promise<Object|null>} Created test type or null on failure
+   * @returns {Promise<Object|null>} Created procedure or null on failure
    */
-  async submitTestType(data) {
+  async submitProcedure(data) {
     this.view.setLoading(true);
 
     try {
@@ -145,8 +145,8 @@ export class TestTypeCatalogController {
         this.view.showSuccessMessage(
           `Tipo de prueba "${data.name}" creado correctamente.`
         );
-        this.view.closeTestTypeForm();
-        await this.loadTestTypes();
+        this.view.closeProcedureForm();
+        await this.loadProcedures();
         return created;
       }
 
@@ -162,12 +162,12 @@ export class TestTypeCatalogController {
   }
 
   /**
-   * Updates an existing test type through PUT /api/v1/procedures/{id}.
-   * @param {string|number} id - Identifier of the test type
+   * Updates an existing procedure through PUT /api/v1/procedures/{id}.
+   * @param {string|number} id - Identifier of the procedure
    * @param {Object} data - Validated request payload
-   * @returns {Promise<Object|null>} Updated test type or null on failure
+   * @returns {Promise<Object|null>} Updated procedure or null on failure
    */
-  async updateTestType(id, data) {
+  async updateProcedure(id, data) {
     this.view.setLoading(true);
 
     try {
@@ -182,8 +182,8 @@ export class TestTypeCatalogController {
         this.view.showSuccessMessage(
           `Tipo de prueba "${data.name}" actualizado correctamente.`
         );
-        this.view.closeTestTypeForm();
-        await this.loadTestTypes();
+        this.view.closeProcedureForm();
+        await this.loadProcedures();
         return updated;
       }
 
@@ -199,49 +199,49 @@ export class TestTypeCatalogController {
   }
 
   /**
-   * Confirms and applies the deactivation of a test type (D-034).
-   * @param {Object} testType - Row selected by the user
+   * Confirms and applies the deactivation of a procedure (D-034).
+   * @param {Object} procedure - Row selected by the user
    * @returns {Promise<boolean>|undefined} True when deactivated, undefined if cancelled
    */
-  requestDeactivation(testType) {
-    if (!testType || testType.id === undefined || testType.id === null) {
+  requestDeactivation(procedure) {
+    if (!procedure || procedure.id === undefined || procedure.id === null) {
       this.view.showErrorMessage('No se ha podido identificar el tipo de prueba.');
       return undefined;
     }
 
-    if (!this.view.confirmDeactivate(testType)) {
+    if (!this.view.confirmDeactivate(procedure)) {
       return undefined;
     }
 
-    return this.deactivateTestType(testType);
+    return this.deactivateProcedure(procedure);
   }
 
   /**
-   * Deactivates a test type through PUT /api/v1/procedures/{id} with active=false.
+   * Deactivates a procedure through PUT /api/v1/procedures/{id} with active=false.
    * The row is kept in the list flagged as inactive so it stays visible.
-   * @param {Object} testType - Test type selected by the user
+   * @param {Object} procedure - Procedure selected by the user
    * @returns {Promise<boolean>} True when the server confirmed the deactivation
    */
-  async deactivateTestType(testType) {
+  async deactivateProcedure(procedure) {
     this.view.setLoading(true);
 
     try {
       const payload = {
-        ...this.buildRequestPayload(testType),
+        ...this.buildRequestPayload(procedure),
         active: false
       };
 
-      const response = await fetch(this.buildResourceUrl(testType.id), {
+      const response = await fetch(this.buildResourceUrl(procedure.id), {
         method: 'PUT',
         headers: this.buildHeaders(true),
         body: JSON.stringify(payload)
       });
 
       if (response.status === 200) {
-        this.testTypes = this.testTypes.map((item) =>
-          String(item.id) === String(testType.id) ? { ...item, active: false } : item
+        this.procedures = this.procedures.map((item) =>
+          String(item.id) === String(procedure.id) ? { ...item, active: false } : item
         );
-        this.view.showTestTypeList(this.testTypes);
+        this.view.showProcedureList(this.procedures);
         this.view.showSuccessMessage('Tipo de prueba desactivado correctamente.');
         return true;
       }
@@ -259,7 +259,7 @@ export class TestTypeCatalogController {
 
   /**
    * Translates the form data into the payload declared by the server DTO.
-   * @param {Object} data - Form data or existing test type
+   * @param {Object} data - Form data or existing procedure
    * @returns {Object} Request body accepted by /api/v1/procedures
    */
   buildRequestPayload(data) {
@@ -274,16 +274,16 @@ export class TestTypeCatalogController {
   }
 
   /**
-   * Finds a loaded test type by identifier.
-   * @param {string|number} id - Identifier of the test type
-   * @returns {Object|null} Matching test type or null
+   * Finds a loaded procedure by identifier.
+   * @param {string|number} id - Identifier of the procedure
+   * @returns {Object|null} Matching procedure or null
    */
   findById(id) {
     if (id === undefined || id === null || id === '') {
       return null;
     }
-    return this.testTypes.find(
-      (testType) => String(testType.id) === String(id)
+    return this.procedures.find(
+      (procedure) => String(procedure.id) === String(id)
     ) || null;
   }
 
@@ -314,16 +314,16 @@ export class TestTypeCatalogController {
     const query = this.filters.q.trim().toLowerCase();
     const modality = this.filters.modality.trim().toLowerCase();
 
-    return collection.filter((testType) => {
-      if (query && !String(testType.name || '').toLowerCase().includes(query)) {
+    return collection.filter((procedure) => {
+      if (query && !String(procedure.name || '').toLowerCase().includes(query)) {
         return false;
       }
-      if (modality && String(testType.type || '').toLowerCase() !== modality) {
+      if (modality && String(procedure.type || '').toLowerCase() !== modality) {
         return false;
       }
       if (this.filters.active !== '' && this.filters.active !== null &&
           this.filters.active !== undefined) {
-        return String(Boolean(testType.active)) === String(this.filters.active);
+        return String(Boolean(procedure.active)) === String(this.filters.active);
       }
       return true;
     });
@@ -331,14 +331,14 @@ export class TestTypeCatalogController {
 
   /**
    * Collects the distinct modality names present in the catalog (D-037).
-   * @param {Array<Object>} collection - Collection of test type responses
+   * @param {Array<Object>} collection - Collection of procedure responses
    * @returns {Array<string>} Sorted modality names
    */
   collectModalities(collection) {
     const names = new Set();
-    collection.forEach((testType) => {
-      if (testType && testType.type) {
-        names.add(String(testType.type));
+    collection.forEach((procedure) => {
+      if (procedure && procedure.type) {
+        names.add(String(procedure.type));
       }
     });
     return Array.from(names).sort((a, b) => a.localeCompare(b, 'es'));
@@ -357,8 +357,8 @@ export class TestTypeCatalogController {
   }
 
   /**
-   * Builds the endpoint path for a single test type resource.
-   * @param {string|number} id - Identifier of the test type
+   * Builds the endpoint path for a single procedure resource.
+   * @param {string|number} id - Identifier of the procedure
    * @returns {string} Absolute resource path
    */
   buildResourceUrl(id) {

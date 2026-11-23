@@ -112,7 +112,7 @@ export const UserRole = {
         icon: 'science',
         title: 'Tipos de prueba',
         description: 'Gestione el catálogo de tipos de prueba y sus modalidades.',
-        route: 'test-types.html'
+        route: 'procedures.html'
       },
       {
         id: 'roles-permisos',

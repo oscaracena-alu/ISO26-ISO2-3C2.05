@@ -7,11 +7,11 @@
   <title>Tipos de Prueba - Servicio de Radiodiagnóstico</title>
   <link rel="stylesheet" href="assets/fonts/material-symbols.css">
   <link rel="stylesheet" href="css/theme.css">
-  <link rel="stylesheet" href="css/test-types.css">
+  <link rel="stylesheet" href="css/procedures.css">
 </head>
 <body>
 
-  <div class="dashboard-layout" id="test-types-app" role="region" aria-label="Catálogo de tipos de prueba">
+  <div class="dashboard-layout" id="procedures-app" role="region" aria-label="Catálogo de tipos de prueba">
     <header class="dashboard-header">
       <div class="header-brand">
         <div class="brand-badge" aria-hidden="true">
@@ -103,7 +103,7 @@
           </button>
         </form>
 
-        <button type="button" class="btn-primary create-btn" id="create-test-type-btn">
+        <button type="button" class="btn-primary create-btn" id="create-procedure-btn">
           <span class="material-symbols-outlined" aria-hidden="true">add</span>
           <span>Nuevo tipo de prueba</span>
         </button>
@@ -116,7 +116,7 @@
         </div>
 
         <div class="table-wrapper">
-          <table class="test-types-table" id="test-types-table">
+          <table class="procedures-table" id="procedures-table">
             <caption class="visually-hidden">
               Listado de tipos de prueba del servicio de radiodiagnóstico
             </caption>
@@ -131,11 +131,11 @@
                 <th scope="col" class="col-actions">Acciones</th>
               </tr>
             </thead>
-            <tbody id="test-types-tbody"></tbody>
+            <tbody id="procedures-tbody"></tbody>
           </table>
         </div>
 
-        <p class="empty-state" id="test-types-empty" hidden>
+        <p class="empty-state" id="procedures-empty" hidden>
           No se han encontrado tipos de prueba con los filtros seleccionados.
         </p>
       </section>
@@ -146,8 +146,8 @@
     </footer>
   </div>
 
-  <dialog class="form-dialog" id="test-type-dialog" aria-labelledby="form-title">
-    <form class="test-type-form" id="test-type-form" novalidate>
+  <dialog class="form-dialog" id="procedure-dialog" aria-labelledby="form-title">
+    <form class="procedure-form" id="procedure-form" novalidate>
       <header class="dialog-header">
         <h2 class="dialog-title" id="form-title">Nuevo tipo de prueba</h2>
         <button type="button" class="icon-btn" id="form-close-btn" aria-label="Cerrar formulario">
@@ -155,14 +155,14 @@
         </button>
       </header>
 
-      <input type="hidden" id="test-type-id" name="id">
+      <input type="hidden" id="procedure-id" name="id">
 
       <div class="dialog-body">
         <div class="form-group">
-          <label class="form-label" for="test-type-name">Denominación *</label>
+          <label class="form-label" for="procedure-name">Denominación *</label>
           <input
             type="text"
-            id="test-type-name"
+            id="procedure-name"
             name="name"
             class="form-input"
             placeholder="Ej. TAC de tórax"
@@ -173,10 +173,10 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="test-type-modality">Modalidad *</label>
+          <label class="form-label" for="procedure-modality">Modalidad *</label>
           <input
             type="text"
-            id="test-type-modality"
+            id="procedure-modality"
             name="type"
             class="form-input"
             list="modality-suggestions"
@@ -194,10 +194,10 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="test-type-duration">Duración estimada (minutos) *</label>
+          <label class="form-label" for="procedure-duration">Duración estimada (minutos) *</label>
           <input
             type="number"
-            id="test-type-duration"
+            id="procedure-duration"
             name="estimatedDuration"
             class="form-input"
             min="1"
@@ -209,11 +209,11 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="test-type-preparation">
+          <label class="form-label" for="procedure-preparation">
             Requisitos de preparación
           </label>
           <textarea
-            id="test-type-preparation"
+            id="procedure-preparation"
             name="priorPreparation"
             class="form-input form-textarea"
             rows="3"
@@ -225,21 +225,21 @@
         <div class="checkbox-group">
           <input
             type="checkbox"
-            id="test-type-contrast"
+            id="procedure-contrast"
             name="requiresContrast"
             class="form-checkbox"
           >
-          <label class="form-label" for="test-type-contrast">Requiere contraste</label>
+          <label class="form-label" for="procedure-contrast">Requiere contraste</label>
         </div>
 
         <div class="checkbox-group">
           <input
             type="checkbox"
-            id="test-type-consent"
+            id="procedure-consent"
             name="requiresConsent"
             class="form-checkbox"
           >
-          <label class="form-label" for="test-type-consent">
+          <label class="form-label" for="procedure-consent">
             Requiere consentimiento informado
           </label>
         </div>
@@ -257,6 +257,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="js/test-types.js"></script>
+  <script type="module" src="js/procedures.js"></script>
 </body>
 </html>

@@ -41,7 +41,7 @@
                         <argument>src/test/js/DashboardController.test.js</argument>
                         <argument>src/test/js/RoleManagementController.test.js</argument>
                         <argument>src/test/js/RoleManagementView.test.js</argument>
-                        <argument>src/test/js/TestTypeCatalogController.test.js</argument>
+                        <argument>src/test/js/ProcedureCatalogController.test.js</argument>
                      </arguments>
                      <workingDirectory>${project.basedir}</workingDirectory>
                   </configuration>

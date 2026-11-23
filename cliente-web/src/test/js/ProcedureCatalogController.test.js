@@ -1,6 +1,6 @@
 
 /**
- * Unit Tests for TestTypeCatalogController (CU-SYS-02)
+ * Unit Tests for ProcedureCatalogController (CU-SYS-02)
  * Uses Node.js native test runner (node:test and node:assert/strict).
  * Zero external dependencies.
  *
@@ -19,8 +19,8 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  TestTypeCatalogController
-} from '../../main/resources/static/js/controllers/TestTypeCatalogController.js';
+  ProcedureCatalogController
+} from '../../main/resources/static/js/controllers/ProcedureCatalogController.js';
 
 const requestPayload = {
   name: 'TAC de tórax',
@@ -31,14 +31,14 @@ const requestPayload = {
   requiresConsent: true
 };
 
-const testType = {
+const procedure = {
   id: 10,
   ...requestPayload,
   active: true
 };
 
-const inactiveTestType = {
-  ...testType,
+const inactiveProcedure = {
+  ...procedure,
   id: 11,
   name: 'Obstétrica',
   type: 'Ecografía',
@@ -58,7 +58,7 @@ function jsonResponse(status, body) {
   };
 }
 
-describe('TestTypeCatalogController Unit Tests', () => {
+describe('ProcedureCatalogController Unit Tests', () => {
   let mockView;
   let sessionStorageStore;
   let controller;
@@ -79,7 +79,7 @@ describe('TestTypeCatalogController Unit Tests', () => {
       clear: () => { sessionStorageStore = {}; }
     };
 
-    // Mock for TestTypeCatalogView
+    // Mock for ProcedureCatalogView
     mockView = {
       rendered: false,
       readOnlyState: null,
@@ -102,17 +102,17 @@ describe('TestTypeCatalogController Unit Tests', () => {
       onSearch(handler) { this.searchHandler = handler; },
       onFormSubmit(handler) { this.formSubmitHandler = handler; },
       onDeactivate(handler) { this.deactivateHandler = handler; },
-      showTestTypeList(items) { this.list = items; },
+      showProcedureList(items) { this.list = items; },
       showModalities(items) { this.modalities = items; },
       showSuccessMessage(message) { this.successMessage = message; },
       showErrorMessage(message) { this.errorMessage = message; },
       setLoading(value) { this.loadingState = value; },
-      closeTestTypeForm() { this.formClosed = true; },
+      closeProcedureForm() { this.formClosed = true; },
       confirmDeactivate() { return this.deactivateConfirmResult; },
       navigateTo(route) { this.navigatedRoute = route; }
     };
 
-    controller = new TestTypeCatalogController(mockView, {
+    controller = new ProcedureCatalogController(mockView, {
       sessionStore: globalThis.sessionStorage,
       loginRoute: 'index.html'
     });
@@ -139,7 +139,7 @@ describe('TestTypeCatalogController Unit Tests', () => {
 
     globalThis.fetch = async (url, options = {}) => {
       requests.push(`${options.method} ${url}`);
-      return jsonResponse(200, [testType, inactiveTestType]);
+      return jsonResponse(200, [procedure, inactiveProcedure]);
     };
 
     const loaded = await controller.init();
@@ -150,13 +150,13 @@ describe('TestTypeCatalogController Unit Tests', () => {
     assert.equal(mockView.sessionData.name, 'Ana Sistemas');
     assert.equal(mockView.sessionData.roleLabel, 'Administrador · ADMIN');
     assert.deepEqual(mockView.modalities, ['Ecografía', 'Tomografía computarizada']);
-    assert.deepEqual(mockView.list, [testType, inactiveTestType]);
+    assert.deepEqual(mockView.list, [procedure, inactiveProcedure]);
   });
 
   it('Flow 2a: init() should enable read-only mode for a non ADMIN role (D-020)', async () => {
     loginAs('DOCTOR');
 
-    globalThis.fetch = async () => jsonResponse(200, [testType]);
+    globalThis.fetch = async () => jsonResponse(200, [procedure]);
 
     await controller.init();
 
@@ -175,7 +175,7 @@ describe('TestTypeCatalogController Unit Tests', () => {
       return jsonResponse(200, []);
     };
 
-    await controller.loadTestTypes();
+    await controller.loadProcedures();
 
     assert.equal(captured.options.method, 'GET');
     assert.equal(captured.options.headers.Authorization, 'Bearer jwt.test.token');
@@ -191,7 +191,7 @@ describe('TestTypeCatalogController Unit Tests', () => {
       return jsonResponse(200, []);
     };
 
-    await controller.loadTestTypes({ q: 'tac' });
+    await controller.loadProcedures({ q: 'tac' });
 
     assert.equal(requestedUrl, '/api/v1/procedures/search?name=tac');
   });
@@ -206,7 +206,7 @@ describe('TestTypeCatalogController Unit Tests', () => {
     };
 
     // Boundary: the string 'false' is falsy-like but must still be sent
-    await controller.loadTestTypes({ active: 'false' });
+    await controller.loadProcedures({ active: 'false' });
 
     assert.equal(requestedUrl, '/api/v1/procedures/status/false');
   });
@@ -220,7 +220,7 @@ describe('TestTypeCatalogController Unit Tests', () => {
       return jsonResponse(200, []);
     };
 
-    await controller.loadTestTypes();
+    await controller.loadProcedures();
 
     assert.equal(requestedUrl, '/api/v1/procedures');
   });
@@ -231,10 +231,10 @@ describe('TestTypeCatalogController Unit Tests', () => {
 
     globalThis.fetch = async (url) => {
       requestedUrl = url;
-      return jsonResponse(200, [testType, inactiveTestType]);
+      return jsonResponse(200, [procedure, inactiveProcedure]);
     };
 
-    const loaded = await controller.loadTestTypes({ q: 'a', active: 'false' });
+    const loaded = await controller.loadProcedures({ q: 'a', active: 'false' });
 
     assert.equal(requestedUrl, '/api/v1/procedures/search?name=a');
     assert.equal(loaded.length, 1);
@@ -244,9 +244,9 @@ describe('TestTypeCatalogController Unit Tests', () => {
   it('should refine the modality filter in the client (D-036)', async () => {
     loginAs('ADMIN');
 
-    globalThis.fetch = async () => jsonResponse(200, [testType, inactiveTestType]);
+    globalThis.fetch = async () => jsonResponse(200, [procedure, inactiveProcedure]);
 
-    const loaded = await controller.loadTestTypes({ modality: 'Ecografía' });
+    const loaded = await controller.loadProcedures({ modality: 'Ecografía' });
 
     assert.equal(loaded.length, 1);
     assert.equal(loaded[0].type, 'Ecografía');
@@ -255,9 +255,9 @@ describe('TestTypeCatalogController Unit Tests', () => {
   it('should accept a paginated payload as an equivalence class of 200 OK', async () => {
     loginAs('ADMIN');
 
-    globalThis.fetch = async () => jsonResponse(200, { content: [testType], total: 1 });
+    globalThis.fetch = async () => jsonResponse(200, { content: [procedure], total: 1 });
 
-    const loaded = await controller.loadTestTypes();
+    const loaded = await controller.loadProcedures();
 
     assert.equal(loaded.length, 1);
     assert.equal(mockView.list[0].id, 10);
@@ -268,7 +268,7 @@ describe('TestTypeCatalogController Unit Tests', () => {
 
     globalThis.fetch = async () => jsonResponse(200, { unexpected: 'value' });
 
-    const loaded = await controller.loadTestTypes();
+    const loaded = await controller.loadProcedures();
 
     assert.deepEqual(loaded, []);
     assert.deepEqual(mockView.list, []);
@@ -281,7 +281,7 @@ describe('TestTypeCatalogController Unit Tests', () => {
       message: 'estimatedDuration debe ser mayor que 0'
     });
 
-    await controller.submitTestType(requestPayload);
+    await controller.submitProcedure(requestPayload);
 
     assert.equal(mockView.errorMessage, 'estimatedDuration debe ser mayor que 0');
     assert.equal(mockView.successMessage, null);
@@ -292,7 +292,7 @@ describe('TestTypeCatalogController Unit Tests', () => {
 
     globalThis.fetch = async () => jsonResponse(401, {});
 
-    await controller.loadTestTypes();
+    await controller.loadProcedures();
 
     assert.equal(sessionStorage.getItem('auth_token'), null);
     assert.equal(sessionStorage.getItem('user_role'), null);
@@ -305,7 +305,7 @@ describe('TestTypeCatalogController Unit Tests', () => {
 
     globalThis.fetch = async () => jsonResponse(403, {});
 
-    const result = await controller.submitTestType(requestPayload);
+    const result = await controller.submitProcedure(requestPayload);
 
     assert.equal(result, null);
     assert.equal(controller.isReadOnly, true);
@@ -318,7 +318,7 @@ describe('TestTypeCatalogController Unit Tests', () => {
 
     globalThis.fetch = async () => jsonResponse(404, {});
 
-    await controller.updateTestType(99, requestPayload);
+    await controller.updateProcedure(99, requestPayload);
 
     assert.match(mockView.errorMessage, /ya no existe/i);
   });
@@ -328,7 +328,7 @@ describe('TestTypeCatalogController Unit Tests', () => {
 
     globalThis.fetch = async () => jsonResponse(409, {});
 
-    await controller.submitTestType(requestPayload);
+    await controller.submitProcedure(requestPayload);
 
     assert.match(mockView.errorMessage, /ya existe un tipo de prueba/i);
     assert.match(mockView.errorMessage, /modalidad/i);
@@ -339,7 +339,7 @@ describe('TestTypeCatalogController Unit Tests', () => {
 
     globalThis.fetch = async () => jsonResponse(500, {});
 
-    await controller.loadTestTypes();
+    await controller.loadProcedures();
 
     assert.match(mockView.errorMessage, /error interno del servidor/i);
   });
@@ -351,14 +351,14 @@ describe('TestTypeCatalogController Unit Tests', () => {
       throw new TypeError('Failed to fetch');
     };
 
-    const result = await controller.loadTestTypes();
+    const result = await controller.loadProcedures();
 
     assert.equal(result, null);
     assert.match(mockView.errorMessage, /error de conectividad/i);
     assert.equal(mockView.loadingState, false);
   });
 
-  it('Main flow: should create the test type, close the form and reload the catalog', async () => {
+  it('Main flow: should create the procedure, close the form and reload the catalog', async () => {
     loginAs('ADMIN');
     const requests = [];
 
@@ -394,15 +394,15 @@ describe('TestTypeCatalogController Unit Tests', () => {
       return jsonResponse(200, []);
     };
 
-    const created = await controller.submitTestType(requestPayload);
+    const created = await controller.submitProcedure(requestPayload);
 
     assert.equal(created.id, 11);
     assert.match(mockView.successMessage, /creado correctamente/i);
   });
 
-  it('Main flow: should update the test type through PUT on the resource endpoint', async () => {
+  it('Main flow: should update the procedure through PUT on the resource endpoint', async () => {
     loginAs('ADMIN');
-    controller.testTypes = [testType];
+    controller.procedures = [procedure];
     let captured = null;
 
     globalThis.fetch = async (url, options = {}) => {
@@ -427,36 +427,36 @@ describe('TestTypeCatalogController Unit Tests', () => {
 
   it('should preserve the inactive state when an inactive row is edited (D-034)', async () => {
     loginAs('ADMIN');
-    controller.testTypes = [inactiveTestType];
+    controller.procedures = [inactiveProcedure];
     let captured = null;
 
     globalThis.fetch = async (url, options = {}) => {
       if (options.method === 'PUT') {
         captured = { url, options };
-        return jsonResponse(200, { ...inactiveTestType });
+        return jsonResponse(200, { ...inactiveProcedure });
       }
       return jsonResponse(200, []);
     };
 
-    await controller.handleFormSubmit({ ...inactiveTestType, id: '11' });
+    await controller.handleFormSubmit({ ...inactiveProcedure, id: '11' });
 
     assert.equal(JSON.parse(captured.options.body).active, false);
   });
 
-  it('Main flow: should deactivate the test type with PUT active=false and keep the row visible (D-034)', async () => {
+  it('Main flow: should deactivate the procedure with PUT active=false and keep the row visible (D-034)', async () => {
     loginAs('ADMIN');
-    controller.testTypes = [testType];
+    controller.procedures = [procedure];
     let captured = null;
 
     globalThis.fetch = async (url, options = {}) => {
       captured = { url, options };
       if (options.method === 'PUT') {
-        return jsonResponse(200, { ...testType, active: false });
+        return jsonResponse(200, { ...procedure, active: false });
       }
       return jsonResponse(200, []);
     };
 
-    const result = await controller.deactivateTestType(testType);
+    const result = await controller.deactivateProcedure(procedure);
 
     assert.equal(captured.url, '/api/v1/procedures/10');
     assert.equal(captured.options.method, 'PUT');
@@ -469,15 +469,15 @@ describe('TestTypeCatalogController Unit Tests', () => {
 
   it('should ask the view for confirmation before deactivating a row', async () => {
     loginAs('ADMIN');
-    controller.testTypes = [testType];
+    controller.procedures = [procedure];
     let usedMethod = null;
 
     globalThis.fetch = async (url, options = {}) => {
       usedMethod = options.method;
-      return jsonResponse(200, { ...testType, active: false });
+      return jsonResponse(200, { ...procedure, active: false });
     };
 
-    await controller.requestDeactivation(testType);
+    await controller.requestDeactivation(procedure);
 
     assert.equal(usedMethod, 'PUT');
   });
@@ -492,7 +492,7 @@ describe('TestTypeCatalogController Unit Tests', () => {
     };
     mockView.deactivateConfirmResult = false;
 
-    const result = controller.requestDeactivation(testType);
+    const result = controller.requestDeactivation(procedure);
 
     assert.equal(result, undefined);
     assert.equal(fetchCalls, 0);
@@ -569,8 +569,8 @@ describe('TestTypeCatalogController Unit Tests', () => {
 
   it('should collect the distinct modalities sorted for the form suggestions (D-037)', () => {
     const modalities = controller.collectModalities([
-      testType,
-      inactiveTestType,
+      procedure,
+      inactiveProcedure,
       { id: 12, type: 'Tomografía computarizada' },
       { id: 13, type: null }
     ]);
@@ -582,9 +582,9 @@ describe('TestTypeCatalogController Unit Tests', () => {
     loginAs('ADMIN');
     controller.modalities = ['Ecografía', 'Tomografía computarizada'];
 
-    globalThis.fetch = async () => jsonResponse(200, [testType]);
+    globalThis.fetch = async () => jsonResponse(200, [procedure]);
 
-    await controller.loadTestTypes();
+    await controller.loadProcedures();
 
     assert.deepEqual(mockView.modalities, ['Ecografía', 'Tomografía computarizada']);
   });

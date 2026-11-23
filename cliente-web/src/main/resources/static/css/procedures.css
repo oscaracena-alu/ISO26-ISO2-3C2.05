@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Test Type Catalog Stylesheet (cliente-web) - CU-SYS-02
+   Procedure Catalog Stylesheet (cliente-web) - CU-SYS-02
    Builds on theme.css (D-029): tokens, reset, header and footer come from it.
    Only the catalog-specific rules live here.
    Responsive, Mobile-First, Accessible (WCAG AA), Rem-based.
@@ -20,7 +20,7 @@
 
 /* ================================ Layout ================================= */
 
-#test-types-app.is-loading {
+#procedures-app.is-loading {
   cursor: progress;
 }
 
@@ -158,11 +158,11 @@
 
 /* --- Contrast corrections over theme.css (WCAG AA, pending on D-029) ------ */
 
-#test-types-app .breadcrumbs-link {
+#procedures-app .breadcrumbs-link {
   color: var(--color-primary-hover);
 }
 
-#test-types-app .dashboard-footer {
+#procedures-app .dashboard-footer {
   color: #475569;
 }
 
@@ -380,7 +380,7 @@
 
 /* ================================= Table ================================= */
 
-.test-types-table {
+.procedures-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.875rem;
@@ -467,7 +467,7 @@
     background-color: rgba(15, 23, 42, 0.55);
   }
 
-  & .test-type-form {
+  & .procedure-form {
     display: flex;
     flex-direction: column;
     max-height: inherit;
@@ -519,7 +519,7 @@
 /* ====================== Responsive: stacked table ======================== */
 
 @media (max-width: 48rem) {
-  .test-types-table {
+  .procedures-table {
     & thead {
       display: none;
     }

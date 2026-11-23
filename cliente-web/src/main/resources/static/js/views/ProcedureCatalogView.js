@@ -1,9 +1,9 @@
 /**
- * TestTypeCatalogView
- * Presentation layer component representing the test type catalog screen.
+ * ProcedureCatalogView
+ * Presentation layer component representing the procedure catalog screen.
  * Implements the methods defined in cu-sys-02-classes.puml.
  */
-export class TestTypeCatalogView {
+export class ProcedureCatalogView {
   constructor() {
     this.app = null;
     this.userNameElem = null;
@@ -25,7 +25,7 @@ export class TestTypeCatalogView {
     this.dialog = null;
     this.form = null;
     this.formTitle = null;
-    this.testTypeIdInput = null;
+    this.procedureIdInput = null;
     this.nameInput = null;
     this.modalityInput = null;
     this.modalitySuggestions = null;
@@ -50,7 +50,7 @@ export class TestTypeCatalogView {
    * Initializes DOM references and attaches UI event handlers.
    */
   render() {
-    this.app = document.getElementById('test-types-app');
+    this.app = document.getElementById('procedures-app');
     this.userNameElem = document.getElementById('catalog-user-name');
     this.roleLabelElem = document.getElementById('catalog-role-label');
     this.backBtn = document.getElementById('catalog-back-btn');
@@ -59,25 +59,25 @@ export class TestTypeCatalogView {
     this.modalityFilter = document.getElementById('modality-filter');
     this.stateFilter = document.getElementById('state-filter');
     this.searchBtn = document.getElementById('search-btn');
-    this.createBtn = document.getElementById('create-test-type-btn');
+    this.createBtn = document.getElementById('create-procedure-btn');
     this.feedbackBanner = document.getElementById('feedback-banner');
     this.feedbackMessage = document.getElementById('feedback-message');
     this.bannerIcon = document.getElementById('banner-icon');
-    this.table = document.getElementById('test-types-table');
-    this.tableBody = document.getElementById('test-types-tbody');
-    this.emptyState = document.getElementById('test-types-empty');
+    this.table = document.getElementById('procedures-table');
+    this.tableBody = document.getElementById('procedures-tbody');
+    this.emptyState = document.getElementById('procedures-empty');
     this.resultsCount = document.getElementById('results-count');
-    this.dialog = document.getElementById('test-type-dialog');
-    this.form = document.getElementById('test-type-form');
+    this.dialog = document.getElementById('procedure-dialog');
+    this.form = document.getElementById('procedure-form');
     this.formTitle = document.getElementById('form-title');
-    this.testTypeIdInput = document.getElementById('test-type-id');
-    this.nameInput = document.getElementById('test-type-name');
-    this.modalityInput = document.getElementById('test-type-modality');
+    this.procedureIdInput = document.getElementById('procedure-id');
+    this.nameInput = document.getElementById('procedure-name');
+    this.modalityInput = document.getElementById('procedure-modality');
     this.modalitySuggestions = document.getElementById('modality-suggestions');
-    this.durationInput = document.getElementById('test-type-duration');
-    this.preparationInput = document.getElementById('test-type-preparation');
-    this.contrastInput = document.getElementById('test-type-contrast');
-    this.consentInput = document.getElementById('test-type-consent');
+    this.durationInput = document.getElementById('procedure-duration');
+    this.preparationInput = document.getElementById('procedure-preparation');
+    this.contrastInput = document.getElementById('procedure-contrast');
+    this.consentInput = document.getElementById('procedure-consent');
     this.formError = document.getElementById('form-error');
     this.formSubmitBtn = document.getElementById('form-submit-btn');
     this.formSubmitText = document.getElementById('form-submit-text');
@@ -105,7 +105,7 @@ export class TestTypeCatalogView {
 
   /**
    * Registers a listener callback for the logical deactivation request.
-   * @param {Function} callback - Function receiving the selected test type
+   * @param {Function} callback - Function receiving the selected procedure
    */
   onDeactivate(callback) {
     this.deactivateCallback = callback;
@@ -142,16 +142,16 @@ export class TestTypeCatalogView {
 
   /**
    * Renders the catalog rows retrieved from the server.
-   * @param {Array<Object>} testTypes - Collection of test type responses
+   * @param {Array<Object>} procedures - Collection of procedure responses
    */
-  showTestTypeList(testTypes) {
+  showProcedureList(procedures) {
     if (!this.tableBody) return;
 
-    const collection = Array.isArray(testTypes) ? testTypes : [];
+    const collection = Array.isArray(procedures) ? procedures : [];
     this.tableBody.innerHTML = '';
 
-    collection.forEach((testType) => {
-      this.tableBody.appendChild(this._buildRow(testType));
+    collection.forEach((procedure) => {
+      this.tableBody.appendChild(this._buildRow(procedure));
     });
 
     if (this.resultsCount) {
@@ -165,26 +165,26 @@ export class TestTypeCatalogView {
 
   /**
    * Populates and opens the creation/edition modal form.
-   * @param {Object|null} [testType] - Test type to edit, or null to create a new one
+   * @param {Object|null} [procedure] - Procedure to edit, or null to create a new one
    */
-  showTestTypeForm(testType = null) {
+  showProcedureForm(procedure = null) {
     if (!this.dialog) return;
 
     this.clearFormError();
 
-    if (testType) {
+    if (procedure) {
       this.formTitle.textContent = 'Editar tipo de prueba';
-      this.testTypeIdInput.value = testType.id ?? '';
-      this.nameInput.value = testType.name || '';
-      this.modalityInput.value = testType.type || '';
-      this.durationInput.value = testType.estimatedDuration ?? '';
-      this.preparationInput.value = testType.priorPreparation || '';
-      this.contrastInput.checked = Boolean(testType.requiresContrast);
-      this.consentInput.checked = Boolean(testType.requiresConsent);
+      this.procedureIdInput.value = procedure.id ?? '';
+      this.nameInput.value = procedure.name || '';
+      this.modalityInput.value = procedure.type || '';
+      this.durationInput.value = procedure.estimatedDuration ?? '';
+      this.preparationInput.value = procedure.priorPreparation || '';
+      this.contrastInput.checked = Boolean(procedure.requiresContrast);
+      this.consentInput.checked = Boolean(procedure.requiresConsent);
     } else {
       this.formTitle.textContent = 'Nuevo tipo de prueba';
       this.form.reset();
-      this.testTypeIdInput.value = '';
+      this.procedureIdInput.value = '';
     }
 
     if (this.formSubmitBtn) {
@@ -208,7 +208,7 @@ export class TestTypeCatalogView {
   /**
    * Closes the creation/edition modal form.
    */
-  closeTestTypeForm() {
+  closeProcedureForm() {
     if (this.dialog && this.dialog.open) {
       this.dialog.close();
     }
@@ -298,12 +298,12 @@ export class TestTypeCatalogView {
   }
 
   /**
-   * Prompts the user with a confirmation dialog before deactivating a test type.
-   * @param {Object} testType - Test type selected by the user
+   * Prompts the user with a confirmation dialog before deactivating a procedure.
+   * @param {Object} procedure - Procedure selected by the user
    * @returns {boolean} True if confirmed, false otherwise
    */
-  confirmDeactivate(testType) {
-    const name = testType && testType.name ? testType.name : 'este tipo de prueba';
+  confirmDeactivate(procedure) {
+    const name = procedure && procedure.name ? procedure.name : 'este tipo de prueba';
     return window.confirm(
       `¿Desea desactivar "${name}"? El registro se conservará como inactivo.`
     );
@@ -321,33 +321,33 @@ export class TestTypeCatalogView {
    * Builds a single catalog row with its action buttons.
    * @private
    */
-  _buildRow(testType) {
+  _buildRow(procedure) {
     const row = document.createElement('tr');
-    row.dataset.testTypeId = String(testType.id ?? '');
+    row.dataset.procedureId = String(procedure.id ?? '');
 
-    this._appendCell(row, testType.name || '—', 'Nombre');
-    this._appendCell(row, this._resolveModalityName(testType), 'Modalidad');
-    this._appendCell(row, `${testType.estimatedDuration ?? '—'} min`, 'Duración');
-    this._appendCell(row, testType.requiresContrast ? 'Sí' : 'No', 'Contraste');
+    this._appendCell(row, procedure.name || '—', 'Nombre');
+    this._appendCell(row, this._resolveModalityName(procedure), 'Modalidad');
+    this._appendCell(row, `${procedure.estimatedDuration ?? '—'} min`, 'Duración');
+    this._appendCell(row, procedure.requiresContrast ? 'Sí' : 'No', 'Contraste');
     this._appendCell(
       row,
-      testType.requiresConsent ? 'Sí' : 'No',
+      procedure.requiresConsent ? 'Sí' : 'No',
       'Consentimiento'
     );
 
     const statusCell = document.createElement('td');
     statusCell.dataset.label = 'Estado';
     const badge = document.createElement('span');
-    badge.className = `status-pill ${testType.active ? 'active' : 'inactive'}`;
-    badge.textContent = testType.active ? 'Activo' : 'Inactivo';
+    badge.className = `status-pill ${procedure.active ? 'active' : 'inactive'}`;
+    badge.textContent = procedure.active ? 'Activo' : 'Inactivo';
     statusCell.appendChild(badge);
     row.appendChild(statusCell);
 
     const actionsCell = document.createElement('td');
     actionsCell.className = 'actions-cell col-actions';
     actionsCell.dataset.label = 'Acciones';
-    actionsCell.appendChild(this._buildEditButton(testType));
-    actionsCell.appendChild(this._buildDeactivateButton(testType));
+    actionsCell.appendChild(this._buildEditButton(procedure));
+    actionsCell.appendChild(this._buildDeactivateButton(procedure));
     row.appendChild(actionsCell);
 
     return row;
@@ -368,14 +368,14 @@ export class TestTypeCatalogView {
    * Builds the edition button of a catalog row.
    * @private
    */
-  _buildEditButton(testType) {
+  _buildEditButton(procedure) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'icon-btn';
-    button.setAttribute('aria-label', `Editar ${testType.name || 'tipo de prueba'}`);
+    button.setAttribute('aria-label', `Editar ${procedure.name || 'tipo de prueba'}`);
     button.appendChild(this._buildIcon('edit'));
     button.addEventListener('click', () => {
-      this.showTestTypeForm(testType);
+      this.showProcedureForm(procedure);
     });
     return button;
   }
@@ -384,17 +384,17 @@ export class TestTypeCatalogView {
    * Builds the deactivation button of a catalog row.
    * @private
    */
-  _buildDeactivateButton(testType) {
+  _buildDeactivateButton(procedure) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'icon-btn danger';
-    button.setAttribute('aria-label', `Desactivar ${testType.name || 'tipo de prueba'}`);
+    button.setAttribute('aria-label', `Desactivar ${procedure.name || 'tipo de prueba'}`);
     button.appendChild(this._buildIcon('block'));
-    button.disabled = !testType.active;
+    button.disabled = !procedure.active;
 
     button.addEventListener('click', () => {
       if (this.deactivateCallback) {
-        this.deactivateCallback(testType);
+        this.deactivateCallback(procedure);
       }
     });
     return button;
@@ -413,11 +413,11 @@ export class TestTypeCatalogView {
   }
 
   /**
-   * Resolves the modality name declared by the server for a test type (D-037).
+   * Resolves the modality name declared by the server for a procedure (D-037).
    * @private
    */
-  _resolveModalityName(testType) {
-    return testType && testType.type ? testType.type : '—';
+  _resolveModalityName(procedure) {
+    return procedure && procedure.type ? procedure.type : '—';
   }
 
   /**
@@ -486,7 +486,7 @@ export class TestTypeCatalogView {
 
     if (this.createBtn) {
       this.createBtn.addEventListener('click', () => {
-        this.showTestTypeForm(null);
+        this.showProcedureForm(null);
       });
     }
 
@@ -506,7 +506,7 @@ export class TestTypeCatalogView {
     [this.formCloseBtn, this.formCancelBtn].forEach((button) => {
       if (button) {
         button.addEventListener('click', () => {
-          this.closeTestTypeForm();
+          this.closeProcedureForm();
         });
       }
     });
@@ -551,7 +551,7 @@ export class TestTypeCatalogView {
    */
   _collectFormData() {
     return {
-      id: this.testTypeIdInput ? this.testTypeIdInput.value : '',
+      id: this.procedureIdInput ? this.procedureIdInput.value : '',
       name: this.nameInput ? this.nameInput.value.trim() : '',
       type: this.modalityInput ? this.modalityInput.value.trim() : '',
       estimatedDuration: this.durationInput ? Number(this.durationInput.value) : 0,
