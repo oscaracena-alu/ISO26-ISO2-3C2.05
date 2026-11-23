@@ -33,17 +33,28 @@ import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.Window;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
  * Vista principal (Home / Dashboard) posterior al login.
+ *
+ * El contenido se selecciona a partir del rol devuelto por el servidor
+ * (PATIENT, DOCTOR, ADMISSION, ADMIN). Cada tarjeta representa un módulo que
+ * se implementa en su caso de uso correspondiente.
+ *
+ * Cuando un caso de uso ya está implementado se registra una
+ * {@link ModuleAction} asociada al título del módulo (por ejemplo,
+ * CU-ADM-01 sobre "Maestro de pacientes"); la tarjeta sustituye entonces el
+ * texto "Próximamente" por un botón que abre esa funcionalidad.
  *
  * Réplica idéntica de la versión web (screenshots/web/admin-home.png):
  * - Cabecera homogénea con logo del hospital y botón «Cerrar sesión» celeste.
@@ -52,22 +63,54 @@ import java.util.function.Consumer;
  */
 public class MainFrame extends JFrame {
 
+    /**
+     * Acción que una tarjeta de módulo puede lanzar.
+     *
+     * @param label   texto del botón de la tarjeta
+     * @param onClick acción a ejecutar; recibe la ventana principal como propietaria
+     */
+    public record ModuleAction(String label, Consumer<Window> onClick) {
+
+        public ModuleAction {
+            Objects.requireNonNull(label, "label");
+            Objects.requireNonNull(onClick, "onClick");
+        }
+    }
+
     private static final DateTimeFormatter EXPIRATION_FORMATTER =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final SessionToken session;
     private final Runnable onLogout;
     private final Consumer<SessionToken> onOpenRoles;
+    private final Map<String, ModuleAction> moduleActions;
 
     public MainFrame(SessionToken session, Runnable onLogout) {
-        this(session, onLogout, null);
+        this(session, onLogout, null, Map.of());
     }
 
     public MainFrame(SessionToken session, Runnable onLogout, Consumer<SessionToken> onOpenRoles) {
+        this(session, onLogout, onOpenRoles, Map.of());
+    }
+
+    public MainFrame(SessionToken session, Runnable onLogout, Map<String, ModuleAction> moduleActions) {
+        this(session, onLogout, null, moduleActions);
+    }
+
+    /**
+     * @param onOpenRoles   acción que abre la gestión de roles (puede ser {@code null})
+     * @param moduleActions acciones disponibles, indexadas por el título del módulo
+     *                      ({@link UserRole.Module#title()}) al que pertenecen
+     */
+    public MainFrame(SessionToken session,
+                     Runnable onLogout,
+                     Consumer<SessionToken> onOpenRoles,
+                     Map<String, ModuleAction> moduleActions) {
         super("Servicio de Radiodiagnóstico - " + session.userRole().displayName());
         this.session = Objects.requireNonNull(session, "session");
         this.onLogout = Objects.requireNonNull(onLogout, "onLogout");
         this.onOpenRoles = onOpenRoles;
+        this.moduleActions = Map.copyOf(Objects.requireNonNull(moduleActions, "moduleActions"));
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(980, 600));
@@ -331,22 +374,42 @@ public class MainFrame extends JFrame {
         description.setRows(2);
         card.add(description, BorderLayout.CENTER);
 
-        // Pie de la tarjeta: «Disponible» en azul para Roles o «Próximamente» en gris
-        if (isRolesModule) {
+        card.add(buildModuleFooter(module, card, isRolesModule), BorderLayout.SOUTH);
+        return card;
+    }
+
+    /**
+     * Pie de la tarjeta: botón de acción si el módulo tiene una {@link ModuleAction}
+     * registrada, «Disponible» para Roles y permisos, o «Próximamente» en caso contrario.
+     */
+    private JComponent buildModuleFooter(UserRole.Module module, JPanel card, boolean isRolesModule) {
+        ModuleAction action = moduleActions.get(module.title());
+        JComponent footer;
+
+        if (action != null) {
+            JButton actionButton = RoundedButton.primary(action.label());
+            actionButton.setPreferredSize(new Dimension(190, 36));
+            actionButton.addActionListener(event -> action.onClick().accept(this));
+
+            JPanel holder = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+            holder.setOpaque(false);
+            holder.add(actionButton);
+            footer = holder;
+        } else if (isRolesModule) {
             JLabel availableLabel = new JLabel("Disponible");
             availableLabel.setFont(UiTheme.FONT_BOLD.deriveFont(13f));
             availableLabel.setForeground(UiTheme.PRIMARY);
-            card.add(availableLabel, BorderLayout.SOUTH);
+            footer = availableLabel;
 
             makeClickable(card, this::openRoles);
         } else {
             JLabel soon = new JLabel("Próximamente");
             soon.setFont(UiTheme.FONT_SMALL);
             soon.setForeground(UiTheme.TEXT_MUTED);
-            card.add(soon, BorderLayout.SOUTH);
+            footer = soon;
         }
 
-        return card;
+        return footer;
     }
 
     private void openRoles() {

@@ -41,6 +41,28 @@ class AppConfigTest {
     }
 
     @Test
+    void buildsPatientsEndpointFromBaseUrl() {
+        AppConfig config = new AppConfig(
+                URI.create("http://localhost:8080"),
+                Duration.ofSeconds(5),
+                Duration.ofSeconds(15));
+
+        assertEquals(URI.create("http://localhost:8080/api/v1/patients"),
+                config.patientsEndpoint());
+    }
+
+    @Test
+    void resolvesPatientsEndpointIgnoringBasePath() {
+        AppConfig config = new AppConfig(
+                URI.create("https://hospital.example.org/radiodiagnostico"),
+                Duration.ofSeconds(5),
+                Duration.ofSeconds(15));
+
+        assertEquals(URI.create("https://hospital.example.org/api/v1/patients"),
+                config.patientsEndpoint());
+    }
+
+    @Test
     void systemPropertyOverridesDefaultBaseUrlAndTrailingSlashesAreTrimmed() {
         System.setProperty(AppConfig.BASE_URL_PROPERTY, "  https://ris.hospital.local:9443///  ");
 
