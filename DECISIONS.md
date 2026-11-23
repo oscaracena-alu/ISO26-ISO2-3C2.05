@@ -568,3 +568,66 @@ Seguimos esta plantilla para cada decisión:
 
 **Consecuencias**: El cliente crea el fichero en el primer arranque y muestra un diálogo de error si los valores son inválidos. Las pruebas usan `@TempDir` y no escriben en el perfil real del usuario; `AppNavigator` recibe la configuración resuelta por inyección en lugar de leer el entorno.
 
+
+## D-035 · Baja del tipo de prueba mediante actualización de su estado (200)
+**Fecha:** 19/11/26 · **It.** 4 · **Issue:** #33 · **Fuera de Acta**
+
+**Contexto**: Un tipo de prueba puede estar referenciado por prescripciones y citas ya registradas, de modo que un borrado físico rompería esas referencias y perdería trazabilidad clínica. El servidor expone `DELETE /api/v1/procedures/{id}` como borrado físico y aplica el campo `active` tal cual llega en cada actualización.
+
+**Decisión**: La acción «Dar de baja» no invoca `DELETE`: envía `PUT /api/v1/procedures/{id}` con el resto de campos sin cambios y `active = false`. El listado conserva la fila marcada como «Inactivo» y deshabilita su acción de baja.
+
+**Alternativas**:
+1. `DELETE /api/v1/procedures/{id}` con borrado físico (descartado porque destruye el histórico asistencial).
+2. Endpoint específico de cambio de estado (no existe en este servidor).
+
+**Motivo**: Preserva la trazabilidad clínica usando exclusivamente los endpoints disponibles, sin introducir un contrato nuevo en el servidor.
+
+**Consecuencias**: El cliente envía el DTO completo en cada actualización, porque el servidor no admite actualizaciones parciales; reactivar un registro es el mismo `PUT` con `active = true`. La reactivación queda fuera del alcance de este caso de uso.
+
+
+## D-036 · Unicidad de la combinación denominación + modalidad (409)
+**Fecha:** 19/11/26 · **It.** 4 · **Issue:** #33 · **Fuera de Acta**
+
+**Contexto**: Dos registros con la misma denominación y la misma modalidad resultan ambiguos en el catálogo y en las prescripciones, y el servidor declara la restricción de unicidad sobre el par `(name, type)`.
+
+**Decisión**: La unicidad la valida el servidor, que responde `409 Conflict` ante un duplicado. El cliente muestra el mensaje recibido en la banda `role="status"` y mantiene el diálogo abierto con los datos ya introducidos.
+
+**Alternativas**:
+1. Validar la unicidad solo en el cliente.
+2. Devolver `400 Bad Request` con un código de error propio.
+
+**Motivo**: La unicidad es una regla de negocio y no una validación de formulario; `409` la expresa sin ambigüedad y evita condiciones de carrera entre pestañas.
+
+**Consecuencias**: El controlador cubre el 409 con una prueba explícita y el formulario no descarta lo escrito cuando el alta falla. El cliente no puede anticipar el conflicto: la misma denominación con otra modalidad es válida.
+
+
+## D-037 · Filtrado del catálogo: búsqueda en servidor y refinado en cliente
+**Fecha:** 19/11/26 · **It.** 4 · **Issue:** #33 · **Fuera de Acta**
+
+**Contexto**: El servidor ofrece `GET /api/v1/procedures/search?name=` y `GET /api/v1/procedures/status/{active}`, pero no permite combinar ambos criterios ni filtrar por modalidad en una misma petición, y el catálogo crecerá con el uso del sistema.
+
+**Decisión**: El texto de búsqueda viaja al endpoint `/search`; el estado viaja a `/status/{active}`; cuando ambos criterios están activos se envía uno de ellos y el otro se refina en memoria. La modalidad se refina siempre en el cliente.
+
+**Alternativas**:
+1. Descargar siempre la colección completa y filtrar en el cliente (descartado como comportamiento por defecto porque desaprovecha los endpoints del servidor).
+
+**Motivo**: Aprovechar el filtrado del servidor sin multiplicar peticiones ni duplicar la lógica de búsqueda.
+
+**Consecuencias**: `loadProcedures(filters)` elige el endpoint según los criterios activos y aplica el refinado en memoria sobre la respuesta; el 200 recibido no es necesariamente la vista final del catálogo.
+
+
+## D-038 · Modalidad como texto libre con sugerencias del catálogo
+**Fecha:** 19/11/26 · **It.** 4 · **Issue:** #33 · **Fuera de Acta**
+
+**Contexto**: El servidor modela la modalidad como el campo de texto `type` y no expone ningún endpoint de modalidades, por lo que no existe un catálogo de referencia que poblar.
+
+**Decisión**: El formulario usa un `<input>` con `list` asociada a un `<datalist>` construido con las modalidades distintas ya presentes en el catálogo cargado. No se ofrece alta, edición ni baja de modalidades.
+
+**Alternativas**:
+1. Selector cerrado con los valores fijos en el HTML (se desincroniza en cuanto el servidor añade una modalidad).
+2. Consumir `GET /api/v1/test-modalities` (no existe en este servidor).
+
+**Motivo**: Mantener un vocabulario homogéneo sin duplicar datos y sin romper la pantalla cuando el servidor incorpore una modalidad nueva.
+
+**Consecuencias**: Si el catálogo está vacío no hay sugerencias y el campo admite cualquier valor no vacío; la validación de que la modalidad sea conocida queda del lado del servidor.
+

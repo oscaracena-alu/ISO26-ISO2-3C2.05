@@ -143,9 +143,16 @@ export class DashboardView {
     this.modulesGridElem.innerHTML = '';
 
     modules.forEach((module) => {
-      const card = document.createElement('article');
+      const isNavigable = Boolean(module.route);
+      const card = document.createElement(isNavigable ? 'a' : 'article');
       card.className = 'module-card';
-      card.setAttribute('tabindex', '0');
+
+      if (isNavigable) {
+        card.href = module.route;
+        card.setAttribute('aria-label', `Abrir ${module.title}`);
+      } else {
+        card.setAttribute('tabindex', '0');
+      }
 
       const header = document.createElement('div');
       header.className = 'module-header';
@@ -170,26 +177,8 @@ export class DashboardView {
       footer.className = 'module-footer';
 
       const badge = document.createElement('span');
-      badge.className = 'module-badge';
-
-      if (module.id === 'roles-permisos') {
-        badge.textContent = 'Disponible';
-        badge.classList.add('available');
-        card.classList.add('card-interactive');
-        card.setAttribute('role', 'button');
-        card.setAttribute('aria-label', `Acceder al módulo ${module.title}`);
-        card.addEventListener('click', () => {
-          this.navigateTo('roles.html');
-        });
-        card.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            this.navigateTo('roles.html');
-          }
-        });
-      } else {
-        badge.textContent = 'Próximamente';
-      }
+      badge.className = isNavigable ? 'module-badge available' : 'module-badge';
+      badge.textContent = isNavigable ? 'Disponible' : 'Próximamente';
 
       footer.appendChild(badge);
 
