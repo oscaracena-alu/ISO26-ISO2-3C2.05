@@ -62,7 +62,7 @@ export class ProcedureCatalogController {
   }
 
   /**
-   * Retrieves the catalog from the server applying the active filters (D-036).
+   * Retrieves the catalog from the server applying the active filters (D-037).
    * @param {Object|null} [filters] - Search criteria used to refine the request
    * @returns {Promise<Array<Object>|null>} Retrieved procedures or null on failure
    */
@@ -199,7 +199,7 @@ export class ProcedureCatalogController {
   }
 
   /**
-   * Confirms and applies the deactivation of a procedure (D-034).
+   * Confirms and applies the deactivation of a procedure (D-035).
    * @param {Object} procedure - Row selected by the user
    * @returns {Promise<boolean>|undefined} True when deactivated, undefined if cancelled
    */
@@ -288,7 +288,7 @@ export class ProcedureCatalogController {
   }
 
   /**
-   * Builds the catalog URL according to the endpoint that accepts each filter (D-036).
+   * Builds the catalog URL according to the endpoint that accepts each filter (D-037).
    * @returns {string} Absolute endpoint path
    */
   buildListUrl() {
@@ -306,7 +306,7 @@ export class ProcedureCatalogController {
   }
 
   /**
-   * Refines the server response with the criteria the server cannot combine (D-036).
+   * Refines the server response with the criteria the server cannot combine (D-037).
    * @param {Array<Object>} collection - Collection returned by the server
    * @returns {Array<Object>} Refined collection
    */
@@ -330,7 +330,7 @@ export class ProcedureCatalogController {
   }
 
   /**
-   * Collects the distinct modality names present in the catalog (D-037).
+   * Collects the distinct modality names present in the catalog (D-038).
    * @param {Array<Object>} collection - Collection of procedure responses
    * @returns {Array<string>} Sorted modality names
    */
@@ -345,7 +345,7 @@ export class ProcedureCatalogController {
   }
 
   /**
-   * Merges the known modality names with the ones of the latest response (D-037).
+   * Merges the known modality names with the ones of the latest response (D-038).
    * Keeping the union prevents the filter from losing its selected option when
    * the server narrows the catalog.
    * @param {Array<string>} names - Modality names found in the last response

@@ -182,7 +182,7 @@ describe('ProcedureCatalogController Unit Tests', () => {
     assert.equal(captured.options.headers.Accept, 'application/json');
   });
 
-  it('should delegate the text search to the /search endpoint (D-036)', async () => {
+  it('should delegate the text search to the /search endpoint (D-037)', async () => {
     loginAs('ADMIN');
     let requestedUrl = null;
 
@@ -196,7 +196,7 @@ describe('ProcedureCatalogController Unit Tests', () => {
     assert.equal(requestedUrl, '/api/v1/procedures/search?name=tac');
   });
 
-  it('should delegate the state filter to the /status endpoint (D-036)', async () => {
+  it('should delegate the state filter to the /status endpoint (D-037)', async () => {
     loginAs('ADMIN');
     let requestedUrl = null;
 
@@ -225,7 +225,7 @@ describe('ProcedureCatalogController Unit Tests', () => {
     assert.equal(requestedUrl, '/api/v1/procedures');
   });
 
-  it('should refine in the client the criterion the server cannot combine (D-036)', async () => {
+  it('should refine in the client the criterion the server cannot combine (D-037)', async () => {
     loginAs('ADMIN');
     let requestedUrl = null;
 
@@ -241,7 +241,7 @@ describe('ProcedureCatalogController Unit Tests', () => {
     assert.equal(loaded[0].id, 11);
   });
 
-  it('should refine the modality filter in the client (D-036)', async () => {
+  it('should refine the modality filter in the client (D-037)', async () => {
     loginAs('ADMIN');
 
     globalThis.fetch = async () => jsonResponse(200, [procedure, inactiveProcedure]);
@@ -425,7 +425,7 @@ describe('ProcedureCatalogController Unit Tests', () => {
     assert.equal(mockView.formClosed, true);
   });
 
-  it('should preserve the inactive state when an inactive row is edited (D-034)', async () => {
+  it('should preserve the inactive state when an inactive row is edited (D-035)', async () => {
     loginAs('ADMIN');
     controller.procedures = [inactiveProcedure];
     let captured = null;
@@ -443,7 +443,7 @@ describe('ProcedureCatalogController Unit Tests', () => {
     assert.equal(JSON.parse(captured.options.body).active, false);
   });
 
-  it('Main flow: should deactivate the procedure with PUT active=false and keep the row visible (D-034)', async () => {
+  it('Main flow: should deactivate the procedure with PUT active=false and keep the row visible (D-035)', async () => {
     loginAs('ADMIN');
     controller.procedures = [procedure];
     let captured = null;
@@ -567,7 +567,7 @@ describe('ProcedureCatalogController Unit Tests', () => {
     });
   });
 
-  it('should collect the distinct modalities sorted for the form suggestions (D-037)', () => {
+  it('should collect the distinct modalities sorted for the form suggestions (D-038)', () => {
     const modalities = controller.collectModalities([
       procedure,
       inactiveProcedure,
@@ -578,7 +578,7 @@ describe('ProcedureCatalogController Unit Tests', () => {
     assert.deepEqual(modalities, ['Ecografía', 'Tomografía computarizada']);
   });
 
-  it('should keep the known modalities when the server narrows the catalog (D-037)', async () => {
+  it('should keep the known modalities when the server narrows the catalog (D-038)', async () => {
     loginAs('ADMIN');
     controller.modalities = ['Ecografía', 'Tomografía computarizada'];
 

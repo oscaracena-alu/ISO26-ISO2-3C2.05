@@ -7,17 +7,13 @@ import java.util.Objects;
 /**
  * Configuración de conexión del cliente de escritorio con la API REST.
  *
- * La URL base se puede sobrescribir mediante la propiedad de sistema
- * {@code radiodiagnostico.api.baseUrl} o la variable de entorno
- * {@code RADIODIAGNOSTICO_API_BASE_URL}. Por defecto se utiliza el servidor
- * local de desarrollo en {@code http://localhost:8080}.
+ * Es un valor inmutable: no lee ficheros ni el entorno directamente. Su
+ * resolución (fichero de usuario, variables de entorno, propiedades y valores
+ * por defecto) es responsabilidad de {@link AppConfigLoader}.
  */
 public record AppConfig(URI baseUri, Duration connectTimeout, Duration requestTimeout) {
 
     public static final String DEFAULT_BASE_URL = "http://localhost:8080";
-    public static final String BASE_URL_PROPERTY = "radiodiagnostico.api.baseUrl";
-    public static final String BASE_URL_ENV = "RADIODIAGNOSTICO_API_BASE_URL";
-
     public static final Duration DEFAULT_CONNECT_TIMEOUT = Duration.ofSeconds(5);
     public static final Duration DEFAULT_REQUEST_TIMEOUT = Duration.ofSeconds(15);
 
@@ -45,29 +41,6 @@ public record AppConfig(URI baseUri, Duration connectTimeout, Duration requestTi
     }
 
     /**
-     * Construye la configuración a partir del entorno de ejecución.
-     */
-    public static AppConfig fromEnvironment() {
-        String configuredUrl = System.getProperty(BASE_URL_PROPERTY);
-        if (configuredUrl == null || configuredUrl.isBlank()) {
-            configuredUrl = System.getenv(BASE_URL_ENV);
-        }
-        if (configuredUrl == null || configuredUrl.isBlank()) {
-            configuredUrl = DEFAULT_BASE_URL;
-        }
-
-        String normalized = configuredUrl.trim();
-        while (normalized.endsWith("/")) {
-            normalized = normalized.substring(0, normalized.length() - 1);
-        }
-
-        return new AppConfig(
-                URI.create(normalized),
-                DEFAULT_CONNECT_TIMEOUT,
-                DEFAULT_REQUEST_TIMEOUT);
-    }
-
-       /**
      * Endpoint absoluto del caso de uso CU-COM-01.
      */
     public URI loginEndpoint() {

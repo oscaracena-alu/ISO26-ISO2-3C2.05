@@ -216,7 +216,7 @@ export class ProcedureCatalogView {
 
   /**
    * Fills the modality filter and the form suggestions with the distinct
-   * modality names present in the catalog (D-037).
+   * modality names present in the catalog (D-038).
    * @param {Array<string>} modalities - Distinct modality names
    */
   showModalities(modalities) {
@@ -413,7 +413,7 @@ export class ProcedureCatalogView {
   }
 
   /**
-   * Resolves the modality name declared by the server for a procedure (D-037).
+   * Resolves the modality name declared by the server for a procedure (D-038).
    * @private
    */
   _resolveModalityName(procedure) {
@@ -447,7 +447,7 @@ export class ProcedureCatalogView {
   }
 
   /**
-   * Fills the datalist bound to the modality field with the known values (D-037).
+   * Fills the datalist bound to the modality field with the known values (D-038).
    * @private
    */
   _fillModalitySuggestions() {

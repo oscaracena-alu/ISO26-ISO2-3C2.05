@@ -553,7 +553,23 @@ Seguimos esta plantilla para cada decisión:
 **Consecuencias**: Las pruebas de Maven (`mvn test`) se ejecutan con rapidez y fiabilidad en cualquier entorno de integración continua, alcanzando los umbrales de cobertura exigidos (>80% de líneas e instrucciones en código con lógica) sin requerir pantalla física.
 
 
-## D-034 · Baja del tipo de prueba mediante actualización de su estado (200)
+## D-034 · Configuración del cliente desktop en fichero de usuario
+**Fecha:** 22/11/26 · **Issue:** #37 · **Fuera de Acta**
+
+**Contexto**: `AppConfig` resolvía la URL base únicamente desde propiedades de sistema y variables de entorno, con el valor por defecto escrito en código. La issue #37 exige que la configuración dependa de un fichero del usuario, con valores por defecto y generación automática en la primera ejecución; las variables de entorno se admiten solo como alternativa, por ser una aproximación más habitual en el servidor.
+
+**Decisión**: Extraer la resolución a `AppConfigLoader` y dejar `AppConfig` como `record` inmutable sin acceso a ficheros ni al entorno. `UserConfigFile` crea `config.properties` en el directorio de datos del usuario (`UserDataDirectory`) con los defaults y lo carga; la precedencia es propiedades de sistema → variables de entorno → fichero → defaults. Se configuran URL base y ambos timeouts; los endpoints siguen siendo constants del contrato API.
+
+**Alternativas**:
+1. Mantener solo propiedades y variables de entorno: incumple el requisito de fichero de usuario y su generación automática.
+2. Empaquetar un `application.properties` en el JAR: no es editable por el usuario sin recompilar ni reinstalar.
+
+**Motivo**: Separar la responsabilidad de resolución del valor inmutable de configuración, permitir el ajuste sin recompilación y conservar un punto único de directorio de datos compartido con el almacén cifrado de sesión.
+
+**Consecuencias**: El cliente crea el fichero en el primer arranque y muestra un diálogo de error si los valores son inválidos. Las pruebas usan `@TempDir` y no escriben en el perfil real del usuario; `AppNavigator` recibe la configuración resuelta por inyección en lugar de leer el entorno.
+
+
+## D-035 · Baja del tipo de prueba mediante actualización de su estado (200)
 **Fecha:** 19/11/26 · **It.** 4 · **Issue:** #33 · **Fuera de Acta**
 
 **Contexto**: Un tipo de prueba puede estar referenciado por prescripciones y citas ya registradas, de modo que un borrado físico rompería esas referencias y perdería trazabilidad clínica. El servidor expone `DELETE /api/v1/procedures/{id}` como borrado físico y aplica el campo `active` tal cual llega en cada actualización.
@@ -569,7 +585,7 @@ Seguimos esta plantilla para cada decisión:
 **Consecuencias**: El cliente envía el DTO completo en cada actualización, porque el servidor no admite actualizaciones parciales; reactivar un registro es el mismo `PUT` con `active = true`. La reactivación queda fuera del alcance de este caso de uso.
 
 
-## D-035 · Unicidad de la combinación denominación + modalidad (409)
+## D-036 · Unicidad de la combinación denominación + modalidad (409)
 **Fecha:** 19/11/26 · **It.** 4 · **Issue:** #33 · **Fuera de Acta**
 
 **Contexto**: Dos registros con la misma denominación y la misma modalidad resultan ambiguos en el catálogo y en las prescripciones, y el servidor declara la restricción de unicidad sobre el par `(name, type)`.
@@ -585,7 +601,7 @@ Seguimos esta plantilla para cada decisión:
 **Consecuencias**: El controlador cubre el 409 con una prueba explícita y el formulario no descarta lo escrito cuando el alta falla. El cliente no puede anticipar el conflicto: la misma denominación con otra modalidad es válida.
 
 
-## D-036 · Filtrado del catálogo: búsqueda en servidor y refinado en cliente
+## D-037 · Filtrado del catálogo: búsqueda en servidor y refinado en cliente
 **Fecha:** 19/11/26 · **It.** 4 · **Issue:** #33 · **Fuera de Acta**
 
 **Contexto**: El servidor ofrece `GET /api/v1/procedures/search?name=` y `GET /api/v1/procedures/status/{active}`, pero no permite combinar ambos criterios ni filtrar por modalidad en una misma petición, y el catálogo crecerá con el uso del sistema.
@@ -597,10 +613,10 @@ Seguimos esta plantilla para cada decisión:
 
 **Motivo**: Aprovechar el filtrado del servidor sin multiplicar peticiones ni duplicar la lógica de búsqueda.
 
-**Consecuencias**: `loadTestTypes(filters)` elige el endpoint según los criterios activos y aplica el refinado en memoria sobre la respuesta; el 200 recibido no es necesariamente la vista final del catálogo.
+**Consecuencias**: `loadProcedures(filters)` elige el endpoint según los criterios activos y aplica el refinado en memoria sobre la respuesta; el 200 recibido no es necesariamente la vista final del catálogo.
 
 
-## D-037 · Modalidad como texto libre con sugerencias del catálogo
+## D-038 · Modalidad como texto libre con sugerencias del catálogo
 **Fecha:** 19/11/26 · **It.** 4 · **Issue:** #33 · **Fuera de Acta**
 
 **Contexto**: El servidor modela la modalidad como el campo de texto `type` y no expone ningún endpoint de modalidades, por lo que no existe un catálogo de referencia que poblar.
@@ -614,3 +630,4 @@ Seguimos esta plantilla para cada decisión:
 **Motivo**: Mantener un vocabulario homogéneo sin duplicar datos y sin romper la pantalla cuando el servidor incorpore una modalidad nueva.
 
 **Consecuencias**: Si el catálogo está vacío no hay sugerencias y el campo admite cualquier valor no vacío; la validación de que la modalidad sea conocida queda del lado del servidor.
+

@@ -2,8 +2,10 @@ package es.uclm.esi.iso2.c5.cliente.config;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.net.URI;
+import java.nio.file.Path;
 import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,9 +15,14 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class AppConfigTest {
 
+    @TempDir
+    Path directory;
+
     @AfterEach
-    void clearProperty() {
-        System.clearProperty(AppConfig.BASE_URL_PROPERTY);
+    void clearProperties() {
+        System.clearProperty(AppConfigLoader.BASE_URL_PROPERTY);
+        System.clearProperty(AppConfigLoader.CONNECT_TIMEOUT_PROPERTY);
+        System.clearProperty(AppConfigLoader.REQUEST_TIMEOUT_PROPERTY);
     }
 
     @Test
@@ -63,10 +70,12 @@ class AppConfigTest {
     }
 
     @Test
-    void systemPropertyOverridesDefaultBaseUrlAndTrailingSlashesAreTrimmed() {
-        System.setProperty(AppConfig.BASE_URL_PROPERTY, "  https://ris.hospital.local:9443///  ");
+    void systemPropertyOverridesFileAndTrailingSlashesAreTrimmed() {
+        System.setProperty(AppConfigLoader.BASE_URL_PROPERTY,
+                "  https://ris.hospital.local:9443///  ");
+        AppConfigLoader loader = new AppConfigLoader(new UserConfigFile(directory));
 
-        AppConfig config = AppConfig.fromEnvironment();
+        AppConfig config = loader.load();
 
         assertEquals(URI.create("https://ris.hospital.local:9443"), config.baseUri());
         assertEquals(URI.create("https://ris.hospital.local:9443/api/v1/auth/login"),
@@ -77,11 +86,14 @@ class AppConfigTest {
 
     @Test
     void fallsBackToDefaultWhenNothingIsConfigured() {
-        assumeTrue(System.getenv(AppConfig.BASE_URL_ENV) == null);
+        assumeTrue(System.getenv(AppConfigLoader.BASE_URL_ENV) == null);
+        AppConfigLoader loader = new AppConfigLoader(new UserConfigFile(directory));
 
-        AppConfig config = AppConfig.fromEnvironment();
+        AppConfig config = loader.load();
 
         assertEquals(URI.create(AppConfig.DEFAULT_BASE_URL), config.baseUri());
+        assertEquals(AppConfig.DEFAULT_CONNECT_TIMEOUT, config.connectTimeout());
+        assertEquals(AppConfig.DEFAULT_REQUEST_TIMEOUT, config.requestTimeout());
     }
 
     @Test
@@ -123,10 +135,10 @@ class AppConfigTest {
     }
 
     @Test
-    void exposesAgreedDefaultValues() {
+    void exposesAgreedDefaultValuesAndEnvironmentNames() {
         assertEquals("http://localhost:8080", AppConfig.DEFAULT_BASE_URL);
-        assertEquals("radiodiagnostico.api.baseUrl", AppConfig.BASE_URL_PROPERTY);
-        assertEquals("RADIODIAGNOSTICO_API_BASE_URL", AppConfig.BASE_URL_ENV);
+        assertEquals("radiodiagnostico.api.baseUrl", AppConfigLoader.BASE_URL_PROPERTY);
+        assertEquals("RADIODIAGNOSTICO_API_BASE_URL", AppConfigLoader.BASE_URL_ENV);
         assertTrue(AppConfig.DEFAULT_REQUEST_TIMEOUT.compareTo(
                 AppConfig.DEFAULT_CONNECT_TIMEOUT) > 0);
     }
