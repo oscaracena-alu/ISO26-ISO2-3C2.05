@@ -631,3 +631,18 @@ Seguimos esta plantilla para cada decisión:
 
 **Consecuencias**: Si el catálogo está vacío no hay sugerencias y el campo admite cualquier valor no vacío; la validación de que la modalidad sea conocida queda del lado del servidor.
 
+## D-039 · Cada miembro trabaja en los 3 componentes de un CU
+**Fecha:** 23/11/26 · **It.** 4 · **Acta** [05 - 23/11/26](../../wiki/Acta-05)
+
+**Contexto**: El equipo se encuentra retrasado respecto a la planificación acordada y el reparto anterior, basado en que una pareja asumía un caso de uso y cada miembro se encargaba de uno o varios componentes, está dificultando que el trabajo avance y cierre funcionalidades completas.
+
+**Decisión**: Cada miembro del equipo asumirá la implementación completa de uno o varios casos de uso, incluyendo los tres componentes asociados: servidor, cliente web y cliente desktop. Cada integrante será responsable de que el caso de uso quede implementado de extremo a extremo, en vez de repartir los componentes entre los miembros de una pareja.
+
+**Alternativas**:
+1. Mantener el reparto por parejas y asignar a cada miembro una parte de los componentes (descartado porque produce un avance fragmentado y dificulta entregar casos de uso completos).
+2. Mantener el reparto actual y confiar únicamente en una integración posterior (descartado por el retraso acumulado y el riesgo de detectar tarde inconsistencias entre componentes).
+
+**Motivo**: El reparto por caso de uso y componente completo reduce dependencias internas entre miembros, favorece la responsabilidad individual y permite integrar y validar cada funcionalidad de forma íntegra con una carga de trabajo más clara.
+
+**Consecuencias**: Cada miembro deberá conocer y modificar las partes necesarias del servidor y de ambos clientes para completar su caso de uso. Las revisiones deberán comprobar el comportamiento del caso de uso completo y no solo la implementación de un componente aislado. Esta decisión puede aumentar temporalmente la carga individual, pero evita que una funcionalidad quede incompleta por la ausencia o el retraso de otro miembro.
+
