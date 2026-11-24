@@ -105,13 +105,21 @@ export const UserRole = {
         id: 'configuracion',
         icon: 'tune',
         title: 'Configuración',
-        description: 'Defina tipos de prueba, protocolos, horarios y prioridades.'
+        description: 'Defina protocolos, horarios y prioridades del servicio.'
+      },
+      {
+        id: 'tipos-prueba',
+        icon: 'science',
+        title: 'Tipos de prueba',
+        description: 'Gestione el catálogo de tipos de prueba y sus modalidades.',
+        route: 'procedures.html'
       },
       {
         id: 'roles-permisos',
         icon: 'admin_panel_settings',
         title: 'Roles y permisos',
-        description: 'Administre identidades y control de acceso.'
+        description: 'Administre identidades y control de acceso.',
+        route: 'roles.html'
       },
       {
         id: 'auditoria',

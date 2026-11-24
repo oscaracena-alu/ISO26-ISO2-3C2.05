@@ -327,4 +327,125 @@ class ModelAndDtoTest {
         assertEquals(3L, userDto.getRoleId());
         assertEquals("ROLE_MEDICO", userDto.getRoleName());
     }
+
+    @Test
+    @DisplayName("Verificación completa de getters, setters y constructores de Procedure")
+    void testProcedureEntity() {
+        Procedure procedure = new Procedure();
+
+        // Setters
+        procedure.setId(1L);
+        procedure.setName("Tórax");
+        procedure.setType("Radiografía convencional");
+        procedure.setEstimatedDuration(15);
+        procedure.setPriorPreparation("No requiere preparación previa.");
+        procedure.setRequiresContrast(false);
+        procedure.setRequiresConsent(true);
+        procedure.setActive(false);
+
+        // Getters
+        assertEquals(1L, procedure.getId());
+        assertEquals("Tórax", procedure.getName());
+        assertEquals("Radiografía convencional", procedure.getType());
+        assertEquals(15, procedure.getEstimatedDuration());
+        assertEquals("No requiere preparación previa.", procedure.getPriorPreparation());
+        assertFalse(procedure.isRequiresContrast());
+        assertTrue(procedure.isRequiresConsent());
+        assertFalse(procedure.isActive());
+
+        // Constructor con parámetros
+        Procedure paramProcedure = new Procedure(
+                "Abdominal",
+                "Ecografía",
+                30,
+                "Puede requerir ayuno previo.",
+                true,
+                true
+        );
+
+        assertEquals("Abdominal", paramProcedure.getName());
+        assertEquals("Ecografía", paramProcedure.getType());
+        assertEquals(30, paramProcedure.getEstimatedDuration());
+        assertEquals("Puede requerir ayuno previo.", paramProcedure.getPriorPreparation());
+        assertTrue(paramProcedure.isRequiresContrast());
+        assertTrue(paramProcedure.isRequiresConsent());
+
+        // El constructor establece active = true por defecto
+        assertTrue(paramProcedure.isActive());
+    }
+
+    @Test
+    @DisplayName("Verificación de constructores, getters y setters de Procedure DTOs")
+    void testProcedureDtos() {
+        // ProcedureRequest: constructor vacío y setters
+        ProcedureRequest request = new ProcedureRequest();
+
+        assertTrue(request.isActive()); // Valor por defecto
+
+        request.setName("Tórax");
+        request.setType("Radiografía convencional");
+        request.setEstimatedDuration(15);
+        request.setPriorPreparation("No requiere preparación previa.");
+        request.setRequiresContrast(false);
+        request.setRequiresConsent(true);
+        request.setActive(false);
+
+        assertEquals("Tórax", request.getName());
+        assertEquals("Radiografía convencional", request.getType());
+        assertEquals(15, request.getEstimatedDuration());
+        assertEquals("No requiere preparación previa.", request.getPriorPreparation());
+        assertFalse(request.isRequiresContrast());
+        assertTrue(request.isRequiresConsent());
+        assertFalse(request.isActive());
+
+        // ProcedureRequest: constructor con parámetros
+        ProcedureRequest parameterRequest = new ProcedureRequest(
+                "Abdominal", "Ecografía", 30,
+                "Puede requerir ayuno previo.", true, true, true
+        );
+
+        assertEquals("Abdominal", parameterRequest.getName());
+        assertEquals("Ecografía", parameterRequest.getType());
+        assertEquals(30, parameterRequest.getEstimatedDuration());
+        assertEquals("Puede requerir ayuno previo.", parameterRequest.getPriorPreparation());
+        assertTrue(parameterRequest.isRequiresContrast());
+        assertTrue(parameterRequest.isRequiresConsent());
+        assertTrue(parameterRequest.isActive());
+
+        // ProcedureResponse: constructor vacío y setters
+        ProcedureResponse response = new ProcedureResponse();
+
+        response.setId(1L);
+        response.setName("Craneal");
+        response.setType("Tomografía computarizada");
+        response.setEstimatedDuration(20);
+        response.setPriorPreparation("No requiere preparación previa.");
+        response.setRequiresContrast(true);
+        response.setRequiresConsent(false);
+        response.setActive(true);
+
+        assertEquals(1L, response.getId());
+        assertEquals("Craneal", response.getName());
+        assertEquals("Tomografía computarizada", response.getType());
+        assertEquals(20, response.getEstimatedDuration());
+        assertEquals("No requiere preparación previa.", response.getPriorPreparation());
+        assertTrue(response.isRequiresContrast());
+        assertFalse(response.isRequiresConsent());
+        assertTrue(response.isActive());
+
+        // ProcedureResponse: constructor con parámetros
+        ProcedureResponse parameterResponse = new ProcedureResponse(
+                2L, "Articular", "Resonancia magnética", 45,
+                "Sin preparación especial.", false, true, false
+        );
+
+        assertEquals(2L, parameterResponse.getId());
+        assertEquals("Articular", parameterResponse.getName());
+        assertEquals("Resonancia magnética", parameterResponse.getType());
+        assertEquals(45, parameterResponse.getEstimatedDuration());
+        assertEquals("Sin preparación especial.", parameterResponse.getPriorPreparation());
+        assertFalse(parameterResponse.isRequiresContrast());
+        assertTrue(parameterResponse.isRequiresConsent());
+        assertFalse(parameterResponse.isActive());
+    }
 }

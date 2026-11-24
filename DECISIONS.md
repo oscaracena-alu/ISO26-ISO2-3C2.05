@@ -409,7 +409,7 @@ Seguimos esta plantilla para cada decisión:
 
 
 ## D-025 · Estandarización del prefijo 'I' para interfaces de servicio (IRoleService, IAuthService)
-**Fecha:** 16/11/26 · **It.** 4 · **Issue:** CU-SYS-03 · **Fuera de Acta**
+**Fecha:** 16/11/26 · **It.** 4 · **Issue:** #21 · **Fuera de Acta**
 
 **Contexto**: La restricción metodológica RES-03 exige programación orientada a interfaces. En casos de uso previos se utilizó el sufijo `Contract` (como `AuthServiceContract`), mientras que en el diseño de `CU-SYS-03` se propuso la convención estándar `IRoleService`. Era necesario unificar la nomenclatura en todo el backend para evitar disparidad de convenciones.
 
@@ -425,7 +425,7 @@ Seguimos esta plantilla para cada decisión:
 
 
 ## D-026 · Adopción del modelo base User para especializaciones de dominio (Patient, Doctor, etc.)
-**Fecha:** 16/11/26 · **It.** 4 · **Issue:** CU-SYS-03 · **Fuera de Acta**
+**Fecha:** 16/11/26 · **It.** 4 · **Issue:** #21 · **Fuera de Acta**
 
 **Contexto**: Al implementar la verificación de roles en uso previo al borrado y la asignación de roles (`PUT /api/v1/users/{id}/role`), era necesario determinar cómo interactúa el módulo de seguridad con las cuentas de usuario, considerando que en otras ramas se desarrollaba `Patient` de forma aislada.
 
@@ -441,7 +441,7 @@ Seguimos esta plantilla para cada decisión:
 
 
 ## D-027 · Nomenclatura de columnas para palabras reservadas de SQL (permission_key)
-**Fecha:** 16/11/26 · **It.** 4 · **Issue:** CU-SYS-03 · **Fuera de Acta**
+**Fecha:** 16/11/26 · **It.** 4 · **Issue:** #21 · **Fuera de Acta**
 
 **Contexto**: La palabra `KEY` es una palabra reservada en SQL estándar y en la base de datos H2. Mapear un atributo con `@Column(name = "key")` provocaba fallos de sintaxis en el motor de base de datos durante la inicialización DDL de las pruebas.
 
@@ -457,7 +457,7 @@ Seguimos esta plantilla para cada decisión:
 
 
 ## D-028 · Segregación estricta de DTOs de Entrada y Salida (Request vs Response) para RBAC
-**Fecha:** 16/11/26 · **It.** 4 · **Issue:** CU-SYS-03 · **Fuera de Acta**
+**Fecha:** 16/11/26 · **It.** 4 · **Issue:** #21 · **Fuera de Acta**
 
 **Contexto**: Se evaluó si unificar las estructuras de datos de transferencia en un único `RoleDTO` mutable o mantener DTOs segregados para cada verbo y operación de la API REST.
 
@@ -471,4 +471,178 @@ Seguimos esta plantilla para cada decisión:
 * Aísla las reglas de validación de entrada (obligatoriedad del nombre y formato al crear frente a inmutabilidad al actualizar).
 
 **Consecuencias**: Se definen y mantienen clases DTO específicas desacopladas que garantizan la integridad de los contratos REST y validación robusta con oráculos MINIMAX.
+
+
+## D-029 · Unificación de estilos (theme.css) y principio DRY en vistas web
+**Fecha:** 17/11/26 · **It.** 4 · **Issue:** #23 · **Fuera de Acta**
+
+**Contexto**: Al coexistir múltiples pantallas web en la aplicación, cada una contaba con su propio archivo de estilos independiente. Esto provocaba duplicación de código, discrepancias visuales en cabeceras y elementos compartidos, y comportamientos incoherentes entre vistas.
+
+**Decisión**: Centralizar los estilos compartidos en una hoja base común (`theme.css`) que defina la paleta visual, tipografías y componentes globales (cabecera, pie, navegación y botones principales). Las pantallas individuales reutilizan esta base y solo definen los elementos exclusivos de su funcionalidad.
+
+**Alternativas**:
+1. Mantener hojas de estilo independientes por pantalla (descartado por redundancia y riesgo de incoherencias visuales).
+2. Utilizar librerías o frameworks externos (descartado por la restricción de evitar dependencias externas en el cliente).
+
+**Motivo**: Aplicar el principio DRY (*Don't Repeat Yourself*), asegurar homogeneidad estética en toda la aplicación y simplificar futuros cambios de diseño o temas desde un único punto.
+
+**Consecuencias**: Todas las vistas web cargan la hoja base compartida, garantizando una experiencia visual uniforme y facilitando el mantenimiento del diseño global.
+
+
+## D-030 · Patrón Humble View para componentes Swing en cliente de escritorio
+**Fecha:** 18/11/26 · **It.** 4 · **Issue:** #24 · **Fuera de Acta**
+
+**Contexto**: En interfaces de escritorio basadas en Java Swing, acoplar la lógica de presentación, eventos y peticiones de red dentro de las clases visuales (`JFrame`, `JDialog`) dificulta enormemente la realización de pruebas unitarias automáticas sin inicializar el Event Dispatch Thread (EDT) o depender de componentes nativos del sistema operativo.
+
+**Decisión**: Aplicar el patrón de diseño **Humble View** mediante la definición de interfaces desacopladas (`RoleManagementView`) que exponen únicamente operaciones de visualización pasiva. Toda la lógica de control, validación previa de datos de entrada (reglas MINIMAX $CE_1$ a $CE_9$) y gestión del ciclo de vida reside en `RoleManagementController`, el cual recibe ejecutores asíncronos desacoplados (`asyncExecutor` y `uiExecutor`).
+
+**Alternativas**:
+1. Lógica embebida directamente dentro de manejadores de eventos anónimos en clases `JFrame`.
+2. Empleo de frameworks de UI adicionales como JavaFX.
+
+**Motivo**: Permite la ejecución de suites de pruebas unitarias 100% deterministas, rápidas y fiables con JUnit 5 mediante vistas simuladas (*fakes*), aislando la lógica de negocio de la infraestructura gráfica de la JVM.
+
+**Consecuencias**: `RoleManagementControllerTest` valida de forma exhaustiva todos los flujos de éxito, validación y errores de API en milisegundos sin bloquear ni requerir un monitor gráfico.
+
+
+## D-031 · Homogeneidad visual y principio DRY entre cliente web y desktop
+**Fecha:** 18/11/26 · **It.** 4 · **Issue:** #24 · **Fuera de Acta**
+
+**Contexto**: El cliente de escritorio Java Swing debe mantener coherencia estética y ergonomía clínica con el cliente web (ISO/IEC 25010, D-008, D-009), evitando discrepancias cromáticas o duplicidad de estilos en componentes comunes.
+
+**Decisión**: Reutilizar de forma centralizada la paleta corporativa hospitalaria en `UiTheme.java` (colores primarios, secundarios, estados de éxito, advertencia y error, y tipografías normalizadas), y emplear el componente reutilizable `RoundedButton.java` incorporando las variantes semánticas `primary` (azul), `secondary` (azul suave) y `danger` (rojo carmesí `#DC2626`).
+
+**Alternativas**:
+1. Dejar la apariencia nativa no estilizada de cada sistema operativo (Look & Feel estándar heterogéneo).
+2. Redefinir estilos y colores dispersos en cada diálogo o panel.
+
+**Motivo**: Aplicar el principio DRY en la capa de interfaz de escritorio, ofreciendo una experiencia de usuario idéntica entre puestos de trabajo web y estaciones clínicas fijas.
+
+**Consecuencias**: Todas las ventanas modales (`RoleDialog`, `DeleteConfirmDialog`, `AssignRoleDialog`) y la pantalla principal de roles (`SwingRoleManagementView`) comparten una identidad visual unificada.
+
+
+## D-032 · Cliente HTTP desacoplado con inyección Bearer JWT para RBAC
+**Fecha:** 18/11/26 · **It.** 4 · **Issue:** #24 · **Fuera de Acta**
+
+**Contexto**: La comunicación con el backend para la administración de roles exige invocar los endpoints protegidos `/api/v1/roles`, `/api/v1/permissions` y `/api/v1/users/{id}/role` adjuntando credenciales de autorización administrativa.
+
+**Decisión**: Implementar la interfaz `RoleApiClient` y su clase concreta `HttpRoleApiClient` utilizando `HttpClient` de Java 21 y Jackson para serialización JSON, inyectando de forma sistemática la cabecera `Authorization: Bearer <token_admin>` obtenida del `TokenStore` seguro y mapeando códigos de respuesta HTTP a la jerarquía tipada `RoleApiException`.
+
+**Alternativas**:
+1. Uso de librerías externas de cliente REST como Retrofit u OpenFeign.
+2. Llamadas HTTP directas desde los controladores.
+
+**Motivo**: Evitar dependencias pesadas de terceros aprovechando el cliente HTTP moderno nativo de la JDK 21, y permitir la prueba unitaria aislada de la capa de red frente a un servidor `HttpServer` embebido sin levantar el backend completo.
+
+**Consecuencias**: Desacoplamiento total entre la lógica del controlador de escritorio y el protocolo de red, garantizando un manejo robusto de excepciones de conectividad, autorización (401/403) y conflictos de negocio (409).
+
+
+## D-033 · Exclusión en JaCoCo de clases de interfaz gráfica pasiva Swing
+**Fecha:** 18/11/26 · **It.** 4 · **Issue:** #24 · **Fuera de Acta**
+
+**Contexto**: En entornos de integración continua (CI) y terminales de desarrollo sin servidor gráfico X11 (modo *headless*), la instanciación de clases que heredan de `java.awt.Window` (`JFrame` y `JDialog`) provoca incondicionalmente `java.awt.HeadlessException` lanzada por el núcleo de la JVM. Al mismo tiempo, bajo el patrón *Humble View* (D-030), estas clases son componentes pasivos de maquetación pura sin lógica de negocio, cuya inclusión en el análisis de cobertura penaliza artificialmente la métrica global del proyecto.
+
+**Decisión**: Excluir formalmente del informe de cobertura de JaCoCo en `cliente-desktop/pom.xml` las clases de vistas y diálogos pasivos de Swing (`**/ui/*Dialog.class`, `**/ui/Swing*.class`, `**/ui/MainFrame*.class`, `**/ui/AppNavigator*.class`) así como el punto de entrada ejecutable `DesktopApplication.class`. La verificación de la interfaz se concentra en los renderers de datos (`RoleTableRenderers`), utilidades visuales (`UiTheme`, `RoundedButton`) y en el 100% de la lógica de controladores, modelos y clientes de red.
+
+**Alternativas**:
+1. Intentar instanciar ventanas con emuladores virtuales de pantalla (como Xvfb) o librerías de prueba GUI complejas (AssertJ Swing), introduciendo fragilidad (*flakiness*) y dependencias pesadas del sistema operativo.
+2. Mantener las clases en JaCoCo asumiendo un porcentaje artificialmente bajo (<40%) que no refleja la calidad del código probado.
+
+**Motivo**: Focalizar el esfuerzo de aseguramiento de calidad en la lógica funcional, validaciones MINIMAX y contratos de comunicación, eliminando pruebas vacías o no ejecutables en entornos headless y reflejando la cobertura real del software probado (>90%).
+
+**Consecuencias**: Las pruebas de Maven (`mvn test`) se ejecutan con rapidez y fiabilidad en cualquier entorno de integración continua, alcanzando los umbrales de cobertura exigidos (>80% de líneas e instrucciones en código con lógica) sin requerir pantalla física.
+
+
+## D-034 · Configuración del cliente desktop en fichero de usuario
+**Fecha:** 22/11/26 · **Issue:** #37 · **Fuera de Acta**
+
+**Contexto**: `AppConfig` resolvía la URL base únicamente desde propiedades de sistema y variables de entorno, con el valor por defecto escrito en código. La issue #37 exige que la configuración dependa de un fichero del usuario, con valores por defecto y generación automática en la primera ejecución; las variables de entorno se admiten solo como alternativa, por ser una aproximación más habitual en el servidor.
+
+**Decisión**: Extraer la resolución a `AppConfigLoader` y dejar `AppConfig` como `record` inmutable sin acceso a ficheros ni al entorno. `UserConfigFile` crea `config.properties` en el directorio de datos del usuario (`UserDataDirectory`) con los defaults y lo carga; la precedencia es propiedades de sistema → variables de entorno → fichero → defaults. Se configuran URL base y ambos timeouts; los endpoints siguen siendo constants del contrato API.
+
+**Alternativas**:
+1. Mantener solo propiedades y variables de entorno: incumple el requisito de fichero de usuario y su generación automática.
+2. Empaquetar un `application.properties` en el JAR: no es editable por el usuario sin recompilar ni reinstalar.
+
+**Motivo**: Separar la responsabilidad de resolución del valor inmutable de configuración, permitir el ajuste sin recompilación y conservar un punto único de directorio de datos compartido con el almacén cifrado de sesión.
+
+**Consecuencias**: El cliente crea el fichero en el primer arranque y muestra un diálogo de error si los valores son inválidos. Las pruebas usan `@TempDir` y no escriben en el perfil real del usuario; `AppNavigator` recibe la configuración resuelta por inyección en lugar de leer el entorno.
+
+
+## D-035 · Baja del tipo de prueba mediante actualización de su estado (200)
+**Fecha:** 19/11/26 · **It.** 4 · **Issue:** #33 · **Fuera de Acta**
+
+**Contexto**: Un tipo de prueba puede estar referenciado por prescripciones y citas ya registradas, de modo que un borrado físico rompería esas referencias y perdería trazabilidad clínica. El servidor expone `DELETE /api/v1/procedures/{id}` como borrado físico y aplica el campo `active` tal cual llega en cada actualización.
+
+**Decisión**: La acción «Dar de baja» no invoca `DELETE`: envía `PUT /api/v1/procedures/{id}` con el resto de campos sin cambios y `active = false`. El listado conserva la fila marcada como «Inactivo» y deshabilita su acción de baja.
+
+**Alternativas**:
+1. `DELETE /api/v1/procedures/{id}` con borrado físico (descartado porque destruye el histórico asistencial).
+2. Endpoint específico de cambio de estado (no existe en este servidor).
+
+**Motivo**: Preserva la trazabilidad clínica usando exclusivamente los endpoints disponibles, sin introducir un contrato nuevo en el servidor.
+
+**Consecuencias**: El cliente envía el DTO completo en cada actualización, porque el servidor no admite actualizaciones parciales; reactivar un registro es el mismo `PUT` con `active = true`. La reactivación queda fuera del alcance de este caso de uso.
+
+
+## D-036 · Unicidad de la combinación denominación + modalidad (409)
+**Fecha:** 19/11/26 · **It.** 4 · **Issue:** #33 · **Fuera de Acta**
+
+**Contexto**: Dos registros con la misma denominación y la misma modalidad resultan ambiguos en el catálogo y en las prescripciones, y el servidor declara la restricción de unicidad sobre el par `(name, type)`.
+
+**Decisión**: La unicidad la valida el servidor, que responde `409 Conflict` ante un duplicado. El cliente muestra el mensaje recibido en la banda `role="status"` y mantiene el diálogo abierto con los datos ya introducidos.
+
+**Alternativas**:
+1. Validar la unicidad solo en el cliente.
+2. Devolver `400 Bad Request` con un código de error propio.
+
+**Motivo**: La unicidad es una regla de negocio y no una validación de formulario; `409` la expresa sin ambigüedad y evita condiciones de carrera entre pestañas.
+
+**Consecuencias**: El controlador cubre el 409 con una prueba explícita y el formulario no descarta lo escrito cuando el alta falla. El cliente no puede anticipar el conflicto: la misma denominación con otra modalidad es válida.
+
+
+## D-037 · Filtrado del catálogo: búsqueda en servidor y refinado en cliente
+**Fecha:** 19/11/26 · **It.** 4 · **Issue:** #33 · **Fuera de Acta**
+
+**Contexto**: El servidor ofrece `GET /api/v1/procedures/search?name=` y `GET /api/v1/procedures/status/{active}`, pero no permite combinar ambos criterios ni filtrar por modalidad en una misma petición, y el catálogo crecerá con el uso del sistema.
+
+**Decisión**: El texto de búsqueda viaja al endpoint `/search`; el estado viaja a `/status/{active}`; cuando ambos criterios están activos se envía uno de ellos y el otro se refina en memoria. La modalidad se refina siempre en el cliente.
+
+**Alternativas**:
+1. Descargar siempre la colección completa y filtrar en el cliente (descartado como comportamiento por defecto porque desaprovecha los endpoints del servidor).
+
+**Motivo**: Aprovechar el filtrado del servidor sin multiplicar peticiones ni duplicar la lógica de búsqueda.
+
+**Consecuencias**: `loadProcedures(filters)` elige el endpoint según los criterios activos y aplica el refinado en memoria sobre la respuesta; el 200 recibido no es necesariamente la vista final del catálogo.
+
+
+## D-038 · Modalidad como texto libre con sugerencias del catálogo
+**Fecha:** 19/11/26 · **It.** 4 · **Issue:** #33 · **Fuera de Acta**
+
+**Contexto**: El servidor modela la modalidad como el campo de texto `type` y no expone ningún endpoint de modalidades, por lo que no existe un catálogo de referencia que poblar.
+
+**Decisión**: El formulario usa un `<input>` con `list` asociada a un `<datalist>` construido con las modalidades distintas ya presentes en el catálogo cargado. No se ofrece alta, edición ni baja de modalidades.
+
+**Alternativas**:
+1. Selector cerrado con los valores fijos en el HTML (se desincroniza en cuanto el servidor añade una modalidad).
+2. Consumir `GET /api/v1/test-modalities` (no existe en este servidor).
+
+**Motivo**: Mantener un vocabulario homogéneo sin duplicar datos y sin romper la pantalla cuando el servidor incorpore una modalidad nueva.
+
+**Consecuencias**: Si el catálogo está vacío no hay sugerencias y el campo admite cualquier valor no vacío; la validación de que la modalidad sea conocida queda del lado del servidor.
+
+## D-039 · Cada miembro trabaja en los 3 componentes de un CU
+**Fecha:** 23/11/26 · **It.** 4 · **Acta** [05 - 23/11/26](../../wiki/Acta-05)
+
+**Contexto**: El equipo se encuentra retrasado respecto a la planificación acordada y el reparto anterior, basado en que una pareja asumía un caso de uso y cada miembro se encargaba de uno o varios componentes, está dificultando que el trabajo avance y cierre funcionalidades completas.
+
+**Decisión**: Cada miembro del equipo asumirá la implementación completa de uno o varios casos de uso, incluyendo los tres componentes asociados: servidor, cliente web y cliente desktop. Cada integrante será responsable de que el caso de uso quede implementado de extremo a extremo, en vez de repartir los componentes entre los miembros de una pareja.
+
+**Alternativas**:
+1. Mantener el reparto por parejas y asignar a cada miembro una parte de los componentes (descartado porque produce un avance fragmentado y dificulta entregar casos de uso completos).
+2. Mantener el reparto actual y confiar únicamente en una integración posterior (descartado por el retraso acumulado y el riesgo de detectar tarde inconsistencias entre componentes).
+
+**Motivo**: El reparto por caso de uso y componente completo reduce dependencias internas entre miembros, favorece la responsabilidad individual y permite integrar y validar cada funcionalidad de forma íntegra con una carga de trabajo más clara.
+
+**Consecuencias**: Cada miembro deberá conocer y modificar las partes necesarias del servidor y de ambos clientes para completar su caso de uso. Las revisiones deberán comprobar el comportamiento del caso de uso completo y no solo la implementación de un componente aislado. Esta decisión puede aumentar temporalmente la carga individual, pero evita que una funcionalidad quede incompleta por la ausencia o el retraso de otro miembro.
 

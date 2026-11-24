@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Servicio de Radiodiagnóstico - Catálogo de tipos de prueba">
+  <title>Tipos de Prueba - Servicio de Radiodiagnóstico</title>
+  <link rel="stylesheet" href="assets/fonts/material-symbols.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/procedures.css">
+</head>
+<body>
+
+  <div class="dashboard-layout" id="procedures-app" role="region" aria-label="Catálogo de tipos de prueba">
+    <header class="dashboard-header">
+      <div class="header-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="material-symbols-outlined badge-icon">local_hospital</span>
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">Hospital General</span>
+          <span class="brand-subtitle">Servicio de Radiodiagnóstico</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="user-profile">
+          <span class="user-name" id="catalog-user-name"></span>
+          <span class="user-role-label" id="catalog-role-label"></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-main catalog-main">
+      <nav class="breadcrumbs-nav" aria-label="Ruta de navegación">
+        <ol class="breadcrumbs-list">
+          <li class="breadcrumbs-item">
+            <a href="dashboard.html" class="breadcrumbs-link" id="catalog-back-btn">
+              <span class="material-symbols-outlined breadcrumbs-icon" aria-hidden="true">home</span>
+              <span>Panel Principal</span>
+            </a>
+          </li>
+          <li class="breadcrumbs-separator" aria-hidden="true">
+            <span class="material-symbols-outlined">chevron_right</span>
+          </li>
+          <li class="breadcrumbs-item current" aria-current="page">
+            <span>Tipos de prueba</span>
+          </li>
+        </ol>
+      </nav>
+
+      <section class="page-heading" aria-labelledby="catalog-title">
+        <h1 class="page-title" id="catalog-title">Catálogo de tipos de prueba</h1>
+        <p class="page-subtitle">
+          Consulte, cree y modifique los tipos de prueba disponibles en el servicio.
+          La desactivación conserva el registro como inactivo.
+        </p>
+      </section>
+
+      <div class="feedback-banner" id="feedback-banner" role="status" aria-live="polite">
+        <span class="material-symbols-outlined banner-icon" id="banner-icon" aria-hidden="true">info</span>
+        <span class="banner-text" id="feedback-message"></span>
+      </div>
+
+      <section class="toolbar" aria-labelledby="filters-title">
+        <h2 class="visually-hidden" id="filters-title">Filtros del catálogo</h2>
+
+        <form class="search-form" id="search-form" novalidate>
+          <div class="form-group search-group">
+            <label class="form-label" for="search-input">Buscar por denominación</label>
+            <div class="input-wrapper">
+              <span class="material-symbols-outlined input-icon" aria-hidden="true">search</span>
+              <input
+                type="search"
+                id="search-input"
+                name="q"
+                class="form-input"
+                placeholder="Ej. TAC de tórax"
+                autocomplete="off"
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modality-filter">Modalidad</label>
+            <select id="modality-filter" name="type" class="form-select">
+              <option value="">Todas</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="state-filter">Estado</label>
+            <select id="state-filter" name="active" class="form-select">
+              <option value="">Todos</option>
+              <option value="true">Activos</option>
+              <option value="false">Inactivos</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary search-btn" id="search-btn">
+            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            <span>Buscar</span>
+          </button>
+        </form>
+
+        <button type="button" class="btn-primary create-btn" id="create-procedure-btn">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          <span>Nuevo tipo de prueba</span>
+        </button>
+      </section>
+
+      <section class="results-section" aria-labelledby="results-title">
+        <div class="results-header">
+          <h2 class="results-title" id="results-title">Tipos de prueba registrados</h2>
+          <span class="results-count" id="results-count"></span>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="procedures-table" id="procedures-table">
+            <caption class="visually-hidden">
+              Listado de tipos de prueba del servicio de radiodiagnóstico
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Modalidad</th>
+                <th scope="col">Duración</th>
+                <th scope="col">Contraste</th>
+                <th scope="col">Consentimiento</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="col-actions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="procedures-tbody"></tbody>
+          </table>
+        </div>
+
+        <p class="empty-state" id="procedures-empty" hidden>
+          No se han encontrado tipos de prueba con los filtros seleccionados.
+        </p>
+      </section>
+    </main>
+
+    <footer class="dashboard-footer">
+      Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica · SESCAM
+    </footer>
+  </div>
+
+  <dialog class="form-dialog" id="procedure-dialog" aria-labelledby="form-title">
+    <form class="procedure-form" id="procedure-form" novalidate>
+      <header class="dialog-header">
+        <h2 class="dialog-title" id="form-title">Nuevo tipo de prueba</h2>
+        <button type="button" class="icon-btn" id="form-close-btn" aria-label="Cerrar formulario">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <input type="hidden" id="procedure-id" name="id">
+
+      <div class="dialog-body">
+        <div class="form-group">
+          <label class="form-label" for="procedure-name">Denominación *</label>
+          <input
+            type="text"
+            id="procedure-name"
+            name="name"
+            class="form-input"
+            placeholder="Ej. TAC de tórax"
+            maxlength="100"
+            required
+            aria-required="true"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="procedure-modality">Modalidad *</label>
+          <input
+            type="text"
+            id="procedure-modality"
+            name="type"
+            class="form-input"
+            list="modality-suggestions"
+            placeholder="Ej. Tomografía computarizada"
+            maxlength="100"
+            autocomplete="off"
+            required
+            aria-required="true"
+            aria-describedby="modality-help"
+          >
+          <datalist id="modality-suggestions"></datalist>
+          <p class="visually-hidden" id="modality-help">
+            Escriba o seleccione una de las modalidades ya registradas en el catálogo.
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="procedure-duration">Duración estimada (minutos) *</label>
+          <input
+            type="number"
+            id="procedure-duration"
+            name="estimatedDuration"
+            class="form-input"
+            min="1"
+            max="240"
+            step="1"
+            required
+            aria-required="true"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="procedure-preparation">
+            Requisitos de preparación
+          </label>
+          <textarea
+            id="procedure-preparation"
+            name="priorPreparation"
+            class="form-input form-textarea"
+            rows="3"
+            maxlength="500"
+            placeholder="Indique ayuno, retirada de objetos metálicos, etc."
+          ></textarea>
+        </div>
+
+        <div class="checkbox-group">
+          <input
+            type="checkbox"
+            id="procedure-contrast"
+            name="requiresContrast"
+            class="form-checkbox"
+          >
+          <label class="form-label" for="procedure-contrast">Requiere contraste</label>
+        </div>
+
+        <div class="checkbox-group">
+          <input
+            type="checkbox"
+            id="procedure-consent"
+            name="requiresConsent"
+            class="form-checkbox"
+          >
+          <label class="form-label" for="procedure-consent">
+            Requiere consentimiento informado
+          </label>
+        </div>
+
+        <p class="form-error" id="form-error" aria-live="polite"></p>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="form-cancel-btn">Cancelar</button>
+        <button type="submit" class="btn-primary" id="form-submit-btn">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span id="form-submit-text">Guardar</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/procedures.js"></script>
+</body>
+</html>

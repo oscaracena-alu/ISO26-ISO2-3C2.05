@@ -1,10 +1,21 @@
 package es.uclm.esi.iso2.c5.cliente.ui;
 
+import es.uclm.esi.iso2.c5.cliente.config.AppConfig;
 import es.uclm.esi.iso2.c5.cliente.controller.LoginController;
+import es.uclm.esi.iso2.c5.cliente.controller.PatientRegistrationDesktopController;
 import es.uclm.esi.iso2.c5.cliente.model.SessionToken;
+import es.uclm.esi.iso2.c5.cliente.model.UserRole;
 import es.uclm.esi.iso2.c5.cliente.net.AuthApiClient;
+import es.uclm.esi.iso2.c5.cliente.net.HttpRoleApiClient;
+import es.uclm.esi.iso2.c5.cliente.net.PatientApiClient;
+import es.uclm.esi.iso2.c5.cliente.net.RoleApiClient;
 import es.uclm.esi.iso2.c5.cliente.security.TokenStore;
 
+import java.awt.Window;
+import java.util.HashMap;
+import java.util.Map;
+import javax.swing.JFrame;
+import java.awt.Rectangle;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -15,16 +26,30 @@ import java.util.Optional;
  * vista principal. Al arrancar, si existe una sesión válida almacenada, se
  * restaura directamente la vista principal; en caso contrario se muestra el
  * login.
+ *
+ * También registra las acciones de los módulos ya implementados en la vista
+ * principal (CU-ADM-01: alta de pacientes desde "Maestro de pacientes").
  */
 public class AppNavigator implements Navigator {
 
-    private final AuthApiClient authApiClient;
-    private final TokenStore tokenStore;
-    private SwingLoginView loginView;
+    /** Título del módulo de {@code UserRole.ADMISSION} que aloja el alta de pacientes. */
+    static final String PATIENT_MASTER_MODULE = "Maestro de pacientes";
 
-    public AppNavigator(AuthApiClient authApiClient, TokenStore tokenStore) {
+    private final AuthApiClient authApiClient;
+    private final PatientApiClient patientApiClient;
+    private final TokenStore tokenStore;
+    private final AppConfig config;
+    private SwingLoginView loginView;
+    private JFrame currentFrame;
+
+    public AppNavigator(AuthApiClient authApiClient,
+                        PatientApiClient patientApiClient,
+                        TokenStore tokenStore,
+                        AppConfig config) {
         this.authApiClient = Objects.requireNonNull(authApiClient, "authApiClient");
+        this.patientApiClient = Objects.requireNonNull(patientApiClient, "patientApiClient");
         this.tokenStore = Objects.requireNonNull(tokenStore, "tokenStore");
+        this.config = Objects.requireNonNull(config, "config");
     }
 
     /**
@@ -36,17 +61,98 @@ public class AppNavigator implements Navigator {
 
     @Override
     public void navigateTo(SessionToken session) {
+        Rectangle bounds = null;
+        int extendedState = JFrame.NORMAL;
+        JFrame oldFrame = currentFrame;
+
+        if (oldFrame != null && oldFrame.isDisplayable()) {
+            bounds = oldFrame.getBounds();
+            extendedState = oldFrame.getExtendedState();
+        }
+
         if (loginView != null) {
             loginView.dispose();
             loginView = null;
         }
 
-        MainFrame mainFrame = new MainFrame(session, this::logout);
+         MainFrame mainFrame = new MainFrame(
+            session, this::logout, this::openRoleManagement, buildModuleActions(session));
+        if (bounds != null) {
+            mainFrame.setBounds(bounds);
+            mainFrame.setExtendedState(extendedState);
+        }
         mainFrame.setVisible(true);
+        currentFrame = mainFrame;
+
+        if (oldFrame != null && oldFrame != mainFrame) {
+            oldFrame.dispose();
+        }
+    }
+
+    public void openRoleManagement(SessionToken session) {
+        Rectangle bounds = null;
+        int extendedState = JFrame.NORMAL;
+        JFrame oldFrame = currentFrame;
+
+        if (oldFrame != null && oldFrame.isDisplayable()) {
+            bounds = oldFrame.getBounds();
+            extendedState = oldFrame.getExtendedState();
+        }
+
+        RoleApiClient roleApiClient = new HttpRoleApiClient(config);
+
+        SwingRoleManagementView roleView = new SwingRoleManagementView(
+                session, () -> navigateTo(session), this::logout);
+        if (bounds != null) {
+            roleView.setBounds(bounds);
+            roleView.setExtendedState(extendedState);
+        }
+        currentFrame = roleView;
+
+        es.uclm.esi.iso2.c5.cliente.controller.RoleManagementController controller =
+                new es.uclm.esi.iso2.c5.cliente.controller.RoleManagementController(roleView, roleApiClient, tokenStore);
+        controller.init();
+
+        if (oldFrame != null && oldFrame != roleView) {
+            oldFrame.dispose();
+        }
+    }
+
+    /**
+     * Acciones de los módulos implementados para el rol de la sesión.
+     * Cada nuevo caso de uso del cliente de escritorio añade aquí su entrada.
+     */
+    private Map<String, MainFrame.ModuleAction> buildModuleActions(SessionToken session) {
+        Map<String, MainFrame.ModuleAction> actions = new HashMap<>();
+
+        if (session.userRole() == UserRole.ADMISSION) {
+            actions.put(PATIENT_MASTER_MODULE, new MainFrame.ModuleAction(
+                    "Dar de alta paciente",
+                    owner -> openPatientRegistration(owner, session)));
+        }
+
+        return actions;
+    }
+
+    /**
+     * CU-ADM-01: abre el diálogo modal de alta de pacientes. La llamada bloquea
+     * (de forma modal) hasta que el usuario cierra el diálogo.
+     */
+    private void openPatientRegistration(Window owner, SessionToken session) {
+        PatientRegistrationDialog dialog = new PatientRegistrationDialog(owner);
+
+        PatientRegistrationDesktopController controller =
+                new PatientRegistrationDesktopController(dialog, patientApiClient, session);
+        controller.init();
+        dialog.setVisible(true);
     }
 
     private void logout() {
         tokenStore.clear();
+        if (currentFrame != null) {
+            currentFrame.dispose();
+            currentFrame = null;
+        }
         showLoginOrMain();
     }
 
