@@ -7,6 +7,7 @@ import jakarta.persistence.*;
  */
 @Entity
 @Table(name = "users")
+@Inheritance(strategy = InheritanceType.JOINED)
 public class User {
 
     public static final int MAX_FAILED_ATTEMPTS = 5;

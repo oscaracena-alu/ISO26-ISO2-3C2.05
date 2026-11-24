@@ -5,9 +5,11 @@ import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.mockito.ArgumentMatchers.any;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import static org.mockito.Mockito.never;
@@ -19,6 +21,7 @@ import org.mockito.MockitoAnnotations;
 import es.uclm.esi.iso2.c5.dto.CreatePatientRequest;
 import es.uclm.esi.iso2.c5.dto.PatientResponse;
 import es.uclm.esi.iso2.c5.model.Patient;
+import es.uclm.esi.iso2.c5.model.User;
 import es.uclm.esi.iso2.c5.repository.PatientRepository;
 
 class PatientServiceTest {
@@ -66,7 +69,15 @@ class PatientServiceTest {
         assertNotNull(response);
         assertEquals("12345678Z", response.getDni());
         assertEquals("Juan", response.getFirstName());
-        verify(patientRepository, times(1)).save(any(Patient.class));
+
+        ArgumentCaptor<Patient> patientCaptor = ArgumentCaptor.forClass(Patient.class);
+        verify(patientRepository, times(1)).save(patientCaptor.capture());
+        Patient captured = patientCaptor.getValue();
+        assertTrue(captured instanceof User);
+        assertEquals("12345678Z", captured.getUsername());
+        assertEquals("Juan Pérez", captured.getFullName());
+        assertEquals("PATIENT", captured.getRole());
+        assertEquals(User.STATUS_ACTIVE, captured.getAccountStatus());
     }
 
     @Test

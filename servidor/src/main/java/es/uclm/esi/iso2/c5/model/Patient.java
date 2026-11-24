@@ -1,22 +1,17 @@
-package es.uclm.esi.iso2.c5.model; // Ajusta según tu paquete base
+package es.uclm.esi.iso2.c5.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "patients")
-public class Patient {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+@PrimaryKeyJoinColumn(name = "id")
+public class Patient extends User {
 
     @Column(nullable = false, unique = true, length = 9)
     private String dni;
@@ -53,12 +48,12 @@ public class Patient {
 
     // Constructor vacío necesario para JPA
     public Patient() {
-        
+        super();
+        setRole("PATIENT");
+        setAccountStatus(STATUS_ACTIVE);
     }
 
     // Getters y Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
     public String getDni() { return dni; }
     public void setDni(String dni) { this.dni = dni; }
     public String getSip() { return sip; }
