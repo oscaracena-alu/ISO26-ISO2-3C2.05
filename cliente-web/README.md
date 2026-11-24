@@ -36,7 +36,7 @@ Para probar el cliente web conectado con el backend y con los datos de prueba ac
 
 ```bash
 # Desde la raíz del repositorio de código (ISO26-ISO2-3C2.05):
-mvn spring-boot:run -pl servidor -am -Pweb -Dspring-boot.run.profiles=dev
+mvn spring-boot:run -pl servidor -am -Pweb "-Dspring-boot.run.profiles=dev"
 ```
 
 Una vez que el servidor indique que ha arrancado en el puerto `8080`, abre tu navegador en:

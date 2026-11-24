@@ -170,13 +170,13 @@ El backend Spring Boot gestiona la lógica de negocio, la base de datos H2 embeb
 
 - **Modo desarrollo estándar:**
   ```bash
-  mvn -pl servidor spring-boot:run -Dspring-boot.run.profiles=dev
+  mvn -pl servidor spring-boot:run "-Dspring-boot.run.profiles=dev"
   ```
 
 - **Modo integrado con el cliente web (Perfil `web` - D-022):**
   Sirve conjuntamente la API REST y la aplicación web responsive bajo `http://localhost:8080/`:
   ```bash
-  mvn -pl servidor -am spring-boot:run -Pweb -Dspring-boot.run.profiles=dev
+  mvn -pl servidor -am spring-boot:run -Pweb "-Dspring-boot.run.profiles=dev"
   ```
 
 ---
