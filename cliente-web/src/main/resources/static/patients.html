@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Registro de pacientes del sistema hospitalario">
+    <title>Registro de pacientes - Sistema Hospitalario</title>
+
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/patients.css">
+
+    <script type="module" src="js/patients.js"></script>
+</head>
+<body>
+    <div class="dashboard-layout" id="patients-app">
+
+        <!-- Cabecera compartida -->
+        <header class="dashboard-header">
+            <div class="header-brand">
+                <div class="brand-badge" aria-hidden="true">
+                    <span class="material-symbols-outlined badge-icon">
+                        local_hospital
+                    </span>
+                </div>
+                <div class="brand-info">
+                    <span class="brand-title">Sistema Hospitalario</span>
+                    <span class="brand-subtitle">Gestión de pacientes</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <a href="dashboard.html" class="btn-nav-back">
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                        arrow_back
+                    </span>
+                    Volver
+                </a>
+            </div>
+        </header>
+
+        <!-- Contenido principal -->
+        <main class="dashboard-main patients-main">
+
+            <nav class="breadcrumbs-nav" aria-label="Ruta de navegación">
+                <ol class="breadcrumbs-list">
+                    <li class="breadcrumbs-item">
+                        <a href="dashboard.html" class="breadcrumbs-link">
+                            Inicio
+                        </a>
+                    </li>
+                    <li class="breadcrumbs-separator" aria-hidden="true">
+                        <span class="material-symbols-outlined">
+                            chevron_right
+                        </span>
+                    </li>
+                    <li class="breadcrumbs-item current" aria-current="page">
+                        Registro de pacientes
+                    </li>
+                </ol>
+            </nav>
+
+            <section class="page-heading">
+                <h1 class="page-title">Registro de pacientes</h1>
+                <p class="page-subtitle">
+                    Registre los datos personales y de contacto de un nuevo paciente.
+                </p>
+            </section>
+
+            <section class="registration-card" aria-labelledby="registration-title">
+                <h2 class="registration-title" id="registration-title">
+                    Alta de paciente
+                </h2>
+                <p class="registration-description">
+                    Puede registrar un nuevo paciente mediante el formulario de alta.
+                </p>
+
+                <button
+                    type="button"
+                    id="new-patient-btn"
+                    class="btn-primary create-btn">
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                        person_add
+                    </span>
+                    Nuevo paciente
+                </button>
+            </section>
+
+        </main>
+
+        <!-- Modal de registro -->
+        <dialog
+            id="patient-dialog"
+            class="patient-dialog"
+            aria-labelledby="patient-dialog-title">
+
+            <form id="patient-form" class="patient-form" novalidate>
+
+                <div class="dialog-header">
+                    <h2 class="dialog-title" id="patient-dialog-title">
+                        Registrar paciente
+                    </h2>
+
+                    <button
+                        type="button"
+                        id="close-patient-dialog-btn"
+                        class="icon-btn"
+                        aria-label="Cerrar formulario">
+                        <span class="material-symbols-outlined" aria-hidden="true">
+                            close
+                        </span>
+                    </button>
+                </div>
+
+                <div class="dialog-body">
+
+                    <div
+                        id="feedback-banner"
+                        class="feedback-banner"
+                        role="status"
+                        aria-live="polite"
+                        hidden>
+                        <span class="material-symbols-outlined banner-icon"
+                              aria-hidden="true"></span>
+                        <span id="feedback-message" class="banner-text"></span>
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="dni" class="form-label">DNI *</label>
+                            <input
+                                type="text"
+                                id="dni"
+                                name="dni"
+                                class="form-input"
+                                placeholder="12345678A"
+                                maxlength="9"
+                                autocomplete="off"
+                                required
+                                aria-describedby="dni-error">
+                            <span id="dni-error" class="form-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sip" class="form-label">Tarjeta SIP *</label>
+                            <input
+                                type="text"
+                                id="sip"
+                                name="sip"
+                                class="form-input"
+                                maxlength="20"
+                                autocomplete="off"
+                                required
+                                aria-describedby="sip-error">
+                            <span id="sip-error" class="form-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="first-name" class="form-label">Nombre *</label>
+                            <input
+                                type="text"
+                                id="first-name"
+                                name="firstName"
+                                class="form-input"
+                                autocomplete="given-name"
+                                required
+                                aria-describedby="first-name-error">
+                            <span id="first-name-error" class="form-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="last-name" class="form-label">Apellidos *</label>
+                            <input
+                                type="text"
+                                id="last-name"
+                                name="lastName"
+                                class="form-input"
+                                autocomplete="family-name"
+                                required
+                                aria-describedby="last-name-error">
+                            <span id="last-name-error" class="form-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="birth-date" class="form-label">
+                                Fecha de nacimiento *
+                            </label>
+                            <input
+                                type="date"
+                                id="birth-date"
+                                name="birthDate"
+                                class="form-input"
+                                required
+                                aria-describedby="birth-date-error">
+                            <span id="birth-date-error" class="form-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="gender" class="form-label">Sexo *</label>
+                            <select
+                                id="gender"
+                                name="gender"
+                                class="form-select"
+                                required
+                                aria-describedby="gender-error">
+                                <option value="">Seleccione una opción</option>
+                                <option value="FEMALE">Femenino</option>
+                                <option value="MALE">Masculino</option>
+                                <option value="OTHER">Otro</option>
+                            </select>
+                            <span id="gender-error" class="form-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone" class="form-label">Teléfono</label>
+                            <input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                class="form-input"
+                                autocomplete="tel">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email" class="form-label">Correo electrónico</label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                class="form-input"
+                                autocomplete="email"
+                                aria-describedby="email-error">
+                            <span id="email-error" class="form-error"></span>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="address" class="form-label">Dirección</label>
+                            <textarea
+                                id="address"
+                                name="address"
+                                class="form-textarea"
+                                rows="2"
+                                autocomplete="street-address"></textarea>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="dialog-actions">
+                    <button
+                        type="button"
+                        id="clear-form-btn"
+                        class="btn-secondary">
+                        Limpiar
+                    </button>
+
+                    <button
+                        type="submit"
+                        id="register-patient-btn"
+                        class="btn-primary">
+                        <span class="btn-spinner" aria-hidden="true"></span>
+                        <span id="submit-btn-text">Registrar paciente</span>
+                    </button>
+                </div>
+
+            </form>
+        </dialog>
+
+        <!-- Pie compartido -->
+        <footer class="dashboard-footer">
+            <p>Sistema Hospitalario</p>
+        </footer>
+
+    </div>
+</body>
+</html>
