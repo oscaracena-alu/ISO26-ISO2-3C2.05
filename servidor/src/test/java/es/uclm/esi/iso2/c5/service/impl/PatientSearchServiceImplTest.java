@@ -118,8 +118,14 @@ class PatientSearchServiceImplTest {
     }
 
     @Test
-    @DisplayName("TC-SRV-07: Rechaza fecha de nacimiento futura y anterior a 125 años")
+    @DisplayName("TC-SRV-07: Límites de birthDate (hoy, -125 años válidos; mañana, -126 años inválidos)")
     void rejectInvalidBirthDates() {
+        when(patientRepository.findByCriteria(isNull(), isNull(), isNull(), any(LocalDate.class), isNull()))
+                .thenReturn(List.of());
+
+        assertDoesNotThrow(() -> service.searchPatients(null, null, null, LocalDate.now(), null));
+        assertDoesNotThrow(() -> service.searchPatients(null, null, null, LocalDate.now().minusYears(125), null));
+
         LocalDate tomorrow = LocalDate.now().plusDays(1);
         assertThrows(InvalidSearchCriteriaException.class,
                 () -> service.searchPatients(null, null, null, tomorrow, null));
@@ -130,14 +136,16 @@ class PatientSearchServiceImplTest {
     }
 
     @Test
-    @DisplayName("TC-SRV-18: Valores límite de longitud de name (1, 100 válido; 101 inválido)")
+    @DisplayName("TC-SRV-18: Valores límite pesados de longitud de name (0, 1, 2, 99, 100 válido; 101 inválido)")
     void boundaryValuesForNameLength() {
-        when(patientRepository.findByCriteria(isNull(), isNull(), anyString(), isNull(), isNull()))
+        when(patientRepository.findByCriteria(isNull(), isNull(), any(), isNull(), isNull()))
                 .thenReturn(List.of());
 
+        assertDoesNotThrow(() -> service.searchPatients(null, null, "", null, null));
         assertDoesNotThrow(() -> service.searchPatients(null, null, "A", null, null));
-        String exact100 = "A".repeat(100);
-        assertDoesNotThrow(() -> service.searchPatients(null, null, exact100, null, null));
+        assertDoesNotThrow(() -> service.searchPatients(null, null, "AB", null, null));
+        assertDoesNotThrow(() -> service.searchPatients(null, null, "A".repeat(99), null, null));
+        assertDoesNotThrow(() -> service.searchPatients(null, null, "A".repeat(100), null, null));
 
         String over100 = "A".repeat(101);
         assertThrows(InvalidSearchCriteriaException.class,
@@ -145,14 +153,28 @@ class PatientSearchServiceImplTest {
     }
 
     @Test
-    @DisplayName("Validación de DNI inválido (formato y letra de control módulo 23) y SIP inválido")
+    @DisplayName("CE5, CE6, CE7, CE11, CE12: Validación de DNI y SIP (longitudes límite, módulo 23 e inyección)")
     void rejectInvalidDniAndSipInSearch() {
         assertThrows(InvalidSearchCriteriaException.class,
                 () -> service.searchPatients("12345Z", null, null, null, null));
         assertThrows(InvalidSearchCriteriaException.class,
+                () -> service.searchPatients("1234567890Z", null, null, null, null));
+        assertThrows(InvalidSearchCriteriaException.class,
                 () -> service.searchPatients("12345678A", null, null, null, null));
         assertThrows(InvalidSearchCriteriaException.class,
+                () -> service.searchPatients("' OR '1'='1", null, null, null, null));
+
+        assertThrows(InvalidSearchCriteriaException.class,
                 () -> service.searchPatients(null, "SIP123", null, null, null));
+        assertThrows(InvalidSearchCriteriaException.class,
+                () -> service.searchPatients(null, "12345", null, null, null));
+        assertThrows(InvalidSearchCriteriaException.class,
+                () -> service.searchPatients(null, "1234567890123456", null, null, null));
+
+        when(patientRepository.findByCriteria(isNull(), anyString(), isNull(), isNull(), isNull()))
+                .thenReturn(List.of());
+        assertDoesNotThrow(() -> service.searchPatients(null, "123456", null, null, null));
+        assertDoesNotThrow(() -> service.searchPatients(null, "123456789012345", null, null, null));
     }
 
     @Test

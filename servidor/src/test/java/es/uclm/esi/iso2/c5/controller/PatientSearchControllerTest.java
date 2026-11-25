@@ -189,7 +189,7 @@ class PatientSearchControllerTest {
     }
 
     @Test
-    @DisplayName("TC-SRV-15 y TC-SRV-16: Seguridad RBAC (403 Forbidden) y JWT (401 Unauthorized)")
+    @DisplayName("TC-SRV-15 y TC-SRV-16: Seguridad RBAC (403 Forbidden) y JWT (401 Unauthorized, incluye expirado)")
     void securityRbacAndJwtChecks() throws Exception {
         mockMvc.perform(get("/api/v1/patients")
                         .header("Authorization", "Bearer " + patientToken))
@@ -201,5 +201,19 @@ class PatientSearchControllerTest {
         mockMvc.perform(get("/api/v1/patients")
                         .header("Authorization", "Bearer token-invalido"))
                 .andExpect(status().isUnauthorized());
+
+        JwtTokenProvider expiredProvider = new JwtTokenProvider(TEST_SECRET, -1000L);
+        String expiredToken = expiredProvider.generateToken(new User("adm1", "h", "Admisión", "ADMISSION", "ACTIVE"));
+        mockMvc.perform(get("/api/v1/patients")
+                        .header("Authorization", "Bearer " + expiredToken))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("ID no numérico en GET /api/v1/patients/{id} devuelve 400 Bad Request")
+    void nonNumericIdReturns400() throws Exception {
+        mockMvc.perform(get("/api/v1/patients/abc")
+                        .header("Authorization", "Bearer " + admissionToken))
+                .andExpect(status().isBadRequest());
     }
 }
