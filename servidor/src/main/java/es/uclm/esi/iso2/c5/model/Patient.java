@@ -5,11 +5,19 @@ import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Index;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "patients")
+@Table(name = "patients", indexes = {
+    @Index(name = "idx_patients_dni", columnList = "dni"),
+    @Index(name = "idx_patients_sip", columnList = "sip"),
+    @Index(name = "idx_patients_names", columnList = "lastName, firstName"),
+    @Index(name = "idx_patients_birth_date", columnList = "birthDate"),
+    @Index(name = "idx_patients_active", columnList = "active")
+})
 @PrimaryKeyJoinColumn(name = "id")
 public class Patient extends User {
 
@@ -46,11 +54,19 @@ public class Patient extends User {
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
     // Constructor vacío necesario para JPA
     public Patient() {
         super();
         setRole("PATIENT");
         setAccountStatus(STATUS_ACTIVE);
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
     }
 
     // Getters y Setters
@@ -76,4 +92,6 @@ public class Patient extends User {
     public void setActive(boolean active) { this.active = active; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }

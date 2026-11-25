@@ -58,6 +58,18 @@ public class JwtTokenProvider {
     }
 
     /**
+     * Extrae el rol del usuario del token.
+     */
+    public String getRoleFromToken(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        return claims.get("role", String.class);
+    }
+
+    /**
      * Valida la firma y la fecha de expiración del token.
      */
     public boolean validateToken(String token) {
