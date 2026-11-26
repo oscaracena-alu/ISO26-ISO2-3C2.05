@@ -3,11 +3,14 @@ package es.uclm.esi.iso2.c5.cliente.ui;
 import es.uclm.esi.iso2.c5.cliente.config.AppConfig;
 import es.uclm.esi.iso2.c5.cliente.controller.LoginController;
 import es.uclm.esi.iso2.c5.cliente.controller.PatientRegistrationDesktopController;
+import es.uclm.esi.iso2.c5.cliente.controller.ProcedureCatalogDesktopController;
 import es.uclm.esi.iso2.c5.cliente.model.SessionToken;
 import es.uclm.esi.iso2.c5.cliente.model.UserRole;
 import es.uclm.esi.iso2.c5.cliente.net.AuthApiClient;
+import es.uclm.esi.iso2.c5.cliente.net.HttpProcedureApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.HttpRoleApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.PatientApiClient;
+import es.uclm.esi.iso2.c5.cliente.net.ProcedureApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.RoleApiClient;
 import es.uclm.esi.iso2.c5.cliente.security.TokenStore;
 
@@ -34,6 +37,9 @@ public class AppNavigator implements Navigator {
 
     /** Título del módulo de {@code UserRole.ADMISSION} que aloja el alta de pacientes. */
     static final String PATIENT_MASTER_MODULE = "Maestro de pacientes";
+
+    /** Título del módulo que aloja el catálogo de tipos de prueba (CU-SYS-02). */
+    static final String PROCEDURE_CATALOG_MODULE = "Tipos de prueba";
 
     private final AuthApiClient authApiClient;
     private final PatientApiClient patientApiClient;
@@ -131,6 +137,17 @@ public class AppNavigator implements Navigator {
                     owner -> openPatientRegistration(owner, session)));
         }
 
+        if (session.userRole() == UserRole.ADMIN) {
+            actions.put(PROCEDURE_CATALOG_MODULE, new MainFrame.ModuleAction(
+                    "Gestionar catálogo",
+                    owner -> openProcedureCatalog(owner, session)));
+        } else if (session.userRole() == UserRole.ADMISSION
+                || session.userRole() == UserRole.DOCTOR) {
+            actions.put(PROCEDURE_CATALOG_MODULE, new MainFrame.ModuleAction(
+                    "Consultar catálogo",
+                    owner -> openProcedureCatalog(owner, session)));
+        }
+
         return actions;
     }
 
@@ -143,6 +160,20 @@ public class AppNavigator implements Navigator {
 
         PatientRegistrationDesktopController controller =
                 new PatientRegistrationDesktopController(dialog, patientApiClient, session);
+        controller.init();
+        dialog.setVisible(true);
+    }
+
+    /**
+     * CU-SYS-02: abre el catálogo de tipos de prueba. El controlador decide si
+     * la sesión puede editar o si el diálogo debe mostrarse en solo lectura.
+     */
+    private void openProcedureCatalog(Window owner, SessionToken session) {
+        ProcedureApiClient procedureApiClient = new HttpProcedureApiClient(config);
+        ProcedureCatalogDialog dialog = new ProcedureCatalogDialog(owner, session);
+
+        ProcedureCatalogDesktopController controller =
+                new ProcedureCatalogDesktopController(dialog, procedureApiClient, tokenStore);
         controller.init();
         dialog.setVisible(true);
     }

@@ -20,6 +20,14 @@ import java.util.stream.Collectors;
 @Service
 public class ProcedureService implements IProcedureService {
 
+    /**
+     * Usuario que se anota en la auditoría mientras el servidor no propaga la
+     * identidad del JWT al contexto de seguridad. Parche provisional: se
+     * sustituirá por el usuario real cuando se implante la autenticación
+     * stateless en el servidor (D-020).
+     */
+    private static final String SYSTEM_USERNAME = "sistema";
+
     private final ProcedureRepository procedureRepository;
     private final AuditLogRepository auditLogRepository;
 
@@ -158,8 +166,10 @@ public class ProcedureService implements IProcedureService {
                 SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null || !authentication.isAuthenticated()) {
-            throw new IllegalStateException(
-                    "No authenticated user found for audit logging.");
+            // TODO(D-020): extraer el usuario del JWT cuando el servidor aplique
+            // la autenticación stateless; hasta entonces no se puede auditar al
+            // usuario real y se registra el actor de sistema.
+            return SYSTEM_USERNAME;
         }
 
         return authentication.getName();

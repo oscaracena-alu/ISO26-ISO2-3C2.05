@@ -1,6 +1,8 @@
 package es.uclm.esi.iso2.c5.cliente.config;
 
 import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Objects;
 
@@ -74,5 +76,37 @@ public record AppConfig(URI baseUri, Duration connectTimeout, Duration requestTi
      */
     public URI permissionsEndpoint() {
         return baseUri.resolve("/api/v1/permissions");
+    }
+
+    /**
+     * Endpoint base del catálogo de tipos de prueba (CU-SYS-02).
+     */
+    public URI proceduresEndpoint() {
+        return baseUri.resolve("/api/v1/procedures");
+    }
+
+    /**
+     * Endpoint para consultar o actualizar un tipo de prueba por ID (CU-SYS-02).
+     */
+    public URI procedureByIdEndpoint(Long id) {
+        Objects.requireNonNull(id, "id");
+        return baseUri.resolve("/api/v1/procedures/" + id);
+    }
+
+    /**
+     * Endpoint de búsqueda por denominación (CU-SYS-02).
+     */
+    public URI proceduresSearchEndpoint(String name) {
+        Objects.requireNonNull(name, "name");
+        String encoded = URLEncoder.encode(name.trim(), StandardCharsets.UTF_8)
+                .replace("+", "%20");
+        return baseUri.resolve("/api/v1/procedures/search?name=" + encoded);
+    }
+
+    /**
+     * Endpoint de filtrado por estado (CU-SYS-02).
+     */
+    public URI proceduresByStatusEndpoint(boolean active) {
+        return baseUri.resolve("/api/v1/procedures/status/" + active);
     }
 }
