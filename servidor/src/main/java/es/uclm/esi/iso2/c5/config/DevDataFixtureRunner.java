@@ -1,15 +1,20 @@
 package es.uclm.esi.iso2.c5.config;
 
+import es.uclm.esi.iso2.c5.model.Patient;
 import es.uclm.esi.iso2.c5.model.User;
+import es.uclm.esi.iso2.c5.repository.PatientRepository;
 import es.uclm.esi.iso2.c5.repository.UserRepository;
 import es.uclm.esi.iso2.c5.model.Procedure;
 import es.uclm.esi.iso2.c5.repository.ProcedureRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+
+import java.time.LocalDate;
 
 
 /**
@@ -24,12 +29,20 @@ public class DevDataFixtureRunner implements CommandLineRunner {
 
     private final UserRepository userRepository;
     private final ProcedureRepository procedureRepository;
+    private final PatientRepository patientRepository;
     private final PasswordEncoder passwordEncoder;
 
     public DevDataFixtureRunner(UserRepository userRepository, ProcedureRepository procedureRepository,
                                 PasswordEncoder passwordEncoder) {
+        this(userRepository, procedureRepository, null, passwordEncoder);
+    }
+
+    @Autowired
+    public DevDataFixtureRunner(UserRepository userRepository, ProcedureRepository procedureRepository,
+                                PatientRepository patientRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.procedureRepository = procedureRepository;
+        this.patientRepository = patientRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -182,6 +195,53 @@ public class DevDataFixtureRunner implements CommandLineRunner {
                     true, true));
         }
 
+        // Pacientes de prueba (CU-ADM-10)
+        seedPatient("12345678Z", "12345678", "Juan", "Pérez García", LocalDate.of(1985, 5, 15),
+                "MALE", "+34600112233", "juan.perez@example.com", "Calle Mayor 12, 1º B, Ciudad Real", true);
+        seedPatient("11111111H", "23456789", "María", "García López", LocalDate.of(1990, 11, 20),
+                "FEMALE", "+34611223344", "maria.garcia@example.com", "Avda. del Rey Santo 8, Ciudad Real", true);
+        seedPatient("22222222J", "34567890", "Carlos", "Martínez Ruiz", LocalDate.of(1978, 3, 4),
+                "MALE", "+34622334455", "carlos.martinez@example.com", "Calle Toledo 45, Ciudad Real", true);
+        seedPatient("33333333P", "45678901", "Laura", "Sánchez Gómez", LocalDate.of(1995, 7, 29),
+                "FEMALE", "+34633445566", "laura.sanchez@example.com", "Plaza del Pilar 3, Ciudad Real", true);
+        seedPatient("44444444A", "56789012", "Antonio", "Fernández Díaz", LocalDate.of(1962, 1, 12),
+                "MALE", "+34644556677", "antonio.fernandez@example.com", "Calle Calatrava 21, Ciudad Real", true);
+        seedPatient("55555555K", "67890123", "Elena", "Jiménez Navarro", LocalDate.of(1988, 9, 17),
+                "FEMALE", "+34655667788", "elena.jimenez@example.com", "Ronda de Granada 14, Ciudad Real", true);
+        seedPatient("66666666Q", "78901234", "David", "Moreno Torres", LocalDate.of(2001, 12, 2),
+                "MALE", "+34666778899", "david.moreno@example.com", "Calle Alarcos 19, Ciudad Real", true);
+        seedPatient("77777777B", "89012345", "Sofía", "Romero Vázquez", LocalDate.of(1973, 6, 25),
+                "FEMALE", "+34677889900", "sofia.romero@example.com", "Paseo Carlos Eraña 5, Ciudad Real", true);
+        seedPatient("88888888Y", "90123456", "Javier", "Álvarez Castro", LocalDate.of(1955, 8, 9),
+                "MALE", "+34688990011", "javier.alvarez@example.com", "Calle Ciruela 7, Ciudad Real", false);
+        seedPatient("99999999R", "01234567", "Lucía", "Ortega Morales", LocalDate.of(1999, 4, 30),
+                "OTHER", "+34699001122", "lucia.ortega@example.com", "Calle Paloma 10, Ciudad Real", false);
+
         log.info("====================================================================");
+    }
+
+    private void seedPatient(String dni, String sip, String firstName, String lastName,
+                             LocalDate birthDate, String gender, String phone,
+                             String email, String address, boolean active) {
+        if (patientRepository == null || patientRepository.existsByDni(dni) || patientRepository.existsBySip(sip)) {
+            return;
+        }
+        Patient patient = new Patient();
+        patient.setUsername("pat." + dni.toLowerCase());
+        patient.setPasswordHash(passwordEncoder.encode("secret123"));
+        patient.setFullName(firstName + " " + lastName);
+        patient.setRole("PATIENT");
+        patient.setAccountStatus(active ? User.STATUS_ACTIVE : User.STATUS_INACTIVE);
+        patient.setDni(dni);
+        patient.setSip(sip);
+        patient.setFirstName(firstName);
+        patient.setLastName(lastName);
+        patient.setBirthDate(birthDate);
+        patient.setGender(gender);
+        patient.setPhone(phone);
+        patient.setEmail(email);
+        patient.setAddress(address);
+        patient.setActive(active);
+        patientRepository.save(patient);
     }
 }
