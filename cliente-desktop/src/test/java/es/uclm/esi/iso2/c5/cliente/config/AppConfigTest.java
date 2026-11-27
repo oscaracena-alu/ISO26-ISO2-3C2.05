@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.c5.cliente.config;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -8,6 +9,7 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.time.Duration;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -141,5 +143,77 @@ class AppConfigTest {
         assertEquals("RADIODIAGNOSTICO_API_BASE_URL", AppConfigLoader.BASE_URL_ENV);
         assertTrue(AppConfig.DEFAULT_REQUEST_TIMEOUT.compareTo(
                 AppConfig.DEFAULT_CONNECT_TIMEOUT) > 0);
+    }
+
+    @Test
+    @DisplayName("Construye el endpoint base del catálogo de tipos de prueba")
+    void buildsProceduresEndpointFromBaseUrl() {
+        AppConfig config = config("http://localhost:8080");
+
+        assertEquals(URI.create("http://localhost:8080/api/v1/procedures"),
+                config.proceduresEndpoint());
+    }
+
+    @Test
+    @DisplayName("Construye el endpoint de un tipo de prueba por identificador")
+    void buildsProcedureByIdEndpoint() {
+        AppConfig config = config("http://localhost:8080");
+
+        assertAll(
+                () -> assertEquals(URI.create("http://localhost:8080/api/v1/procedures/7"),
+                        config.procedureByIdEndpoint(7L)),
+                () -> assertThrows(NullPointerException.class,
+                        () -> config.procedureByIdEndpoint(null))
+        );
+    }
+
+    @Test
+    @DisplayName("Codifica el nombre de búsqueda y elimina espacios sobrantes")
+    void buildsSearchEndpointWithEncodedName() {
+        AppConfig config = config("http://localhost:8080");
+
+        assertAll(
+                () -> assertEquals(
+                        URI.create("http://localhost:8080/api/v1/procedures/search?name=TAC%20craneal"),
+                        config.proceduresSearchEndpoint("  TAC craneal  ")),
+                () -> assertEquals(
+                        URI.create("http://localhost:8080/api/v1/procedures/search?name=Radiograf%C3%ADa"),
+                        config.proceduresSearchEndpoint("Radiografía")),
+                () -> assertThrows(NullPointerException.class,
+                        () -> config.proceduresSearchEndpoint(null))
+        );
+    }
+
+    @Test
+    @DisplayName("Construye el endpoint de filtrado por estado activo o inactivo")
+    void buildsStatusEndpoint() {
+        AppConfig config = config("http://localhost:8080");
+
+        assertAll(
+                () -> assertEquals(URI.create("http://localhost:8080/api/v1/procedures/status/true"),
+                        config.proceduresByStatusEndpoint(true)),
+                () -> assertEquals(URI.create("http://localhost:8080/api/v1/procedures/status/false"),
+                        config.proceduresByStatusEndpoint(false))
+        );
+    }
+
+    @Test
+    @DisplayName("Los endpoints de procedimientos ignoran la ruta base configurada")
+    void procedureEndpointsIgnoreBasePath() {
+        AppConfig config = config("https://hospital.example.org/radiodiagnostico");
+
+        assertAll(
+                () -> assertEquals(URI.create("https://hospital.example.org/api/v1/procedures"),
+                        config.proceduresEndpoint()),
+                () -> assertEquals(URI.create("https://hospital.example.org/api/v1/procedures/3"),
+                        config.procedureByIdEndpoint(3L))
+        );
+    }
+
+    private static AppConfig config(String baseUrl) {
+        return new AppConfig(
+                URI.create(baseUrl),
+                Duration.ofSeconds(5),
+                Duration.ofSeconds(15));
     }
 }

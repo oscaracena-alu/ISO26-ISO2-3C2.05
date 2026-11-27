@@ -115,6 +115,26 @@ class ProcedureServiceTest {
     }
 
     @Test
+    @DisplayName("Should audit with the system user when there is no authentication")
+    void testCreateProcedureWithoutAuthenticationUsesSystemUser() {
+        when(procedureRepository.existsByNameIgnoreCaseAndTypeIgnoreCase(
+                "Tórax", "Radiografía convencional"
+        )).thenReturn(false);
+
+        when(procedureRepository.save(any(Procedure.class))).thenAnswer(invocation -> {
+            Procedure saved = invocation.getArgument(0);
+            saved.setId(1L);
+            return saved;
+        });
+
+        procedureService.createProcedure(request);
+
+        ArgumentCaptor<AuditLog> captor = ArgumentCaptor.forClass(AuditLog.class);
+        verify(auditLogRepository).save(captor.capture());
+        assertEquals("sistema", captor.getValue().getUsername());
+    }
+
+    @Test
     @DisplayName("Should not create a duplicate procedure")
     void testCreateDuplicateProcedure() {
         when(procedureRepository.existsByNameIgnoreCaseAndTypeIgnoreCase(

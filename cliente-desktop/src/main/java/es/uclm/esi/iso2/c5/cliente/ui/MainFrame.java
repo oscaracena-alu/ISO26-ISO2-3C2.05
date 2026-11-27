@@ -450,6 +450,7 @@ public class MainFrame extends JFrame {
         if (title == null) return "dashboard";
         return switch (title.toLowerCase()) {
             case "configuración" -> "tune";
+            case "tipos de prueba" -> "science";
             case "roles y permisos" -> "admin_panel_settings";
             case "auditoría" -> "shield";
             case "integraciones y métricas" -> "hub";
