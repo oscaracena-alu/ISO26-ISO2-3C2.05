@@ -1,7 +1,7 @@
 
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { PatientView } from '../../../main/resources/static/js/views/PatientView.js';
+import { PatientView } from '../../main/resources/static/js/views/PatientView.js';
 
 // Elemento DOM simulado para ejecutar los tests sin navegador.
 function createElement() {
@@ -114,7 +114,7 @@ function formatDate(date) {
 }
 
 function fillValidForm() {
-    elements.get('dni').value = '12345678A';
+    elements.get('dni').value = '12345678Z';
     elements.get('sip').value = '123456789';
     elements.get('first-name').value = 'Ana';
     elements.get('last-name').value = 'García';
@@ -191,7 +191,7 @@ describe('PatientView', () => {
 
             const data = view._collectFormData();
 
-            assert.equal(data.dni, '12345678A');
+            assert.equal(data.dni, '12345678Z');
             assert.equal(data.sip, '123456789');
             assert.equal(data.firstName, 'Ana');
             assert.equal(data.lastName, 'García');
@@ -200,15 +200,15 @@ describe('PatientView', () => {
             assert.equal(data.email, 'ana@example.com');
         });
 
-        it('debe eliminar espacios sobrantes de los campos de texto', () => {
+        it('debe eliminar espacios sobrantes y normalizar el DNI a mayúsculas', () => {
             fillValidForm();
             elements.get('first-name').value = '  Ana  ';
-            elements.get('dni').value = ' 12345678A ';
+            elements.get('dni').value = ' 12345678z ';
 
             const data = view._collectFormData();
 
             assert.equal(data.firstName, 'Ana');
-            assert.equal(data.dni, '12345678A');
+            assert.equal(data.dni, '12345678Z');
         });
     });
 
@@ -302,6 +302,16 @@ describe('PatientView', () => {
 
             assert.equal(view._validateForm(data), false);
         });
+
+        it('debe rechazar un DNI cuya letra de control no corresponda (módulo 23)', () => {
+            fillValidForm();
+            elements.get('dni').value = '12345678A';
+
+            const data = view._collectFormData();
+
+            assert.equal(view._validateForm(data), false);
+            assert.equal(elements.get('dni-error').textContent, 'La letra de control del DNI no es válida.');
+        });
     });
 
     describe('Mensajes y errores', () => {
@@ -384,7 +394,7 @@ describe('PatientView', () => {
             view._submitForm();
 
             assert.notEqual(receivedData, null);
-            assert.equal(receivedData.dni, '12345678A');
+            assert.equal(receivedData.dni, '12345678Z');
             assert.equal(receivedData.firstName, 'Ana');
         });
 

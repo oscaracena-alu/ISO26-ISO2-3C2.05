@@ -222,7 +222,7 @@ export class PatientView {
    */
   _collectFormData() {
     return {
-      dni: this.dniInput ? this.dniInput.value.trim() : '',
+      dni: this.dniInput ? this.dniInput.value.trim().toUpperCase() : '',
       sip: this.sipInput ? this.sipInput.value.trim() : '',
       firstName: this.firstNameInput
         ? this.firstNameInput.value.trim()
@@ -253,6 +253,9 @@ export class PatientView {
       isValid = false;
     } else if (!/^[0-9]{8}[A-Za-z]$/.test(data.dni)) {
       this.showFieldError('dni', 'El formato del DNI no es válido.');
+      isValid = false;
+    } else if ('TRWAGMYFPDXBNJZSQVHLCKE'.charAt(parseInt(data.dni.slice(0, 8), 10) % 23) !== data.dni.charAt(8).toUpperCase()) {
+      this.showFieldError('dni', 'La letra de control del DNI no es válida.');
       isValid = false;
     }
 
