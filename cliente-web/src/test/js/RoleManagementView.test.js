@@ -213,5 +213,188 @@ describe('RoleManagementView y Verificación de Integridad DOM/CSS (DRY & Theme 
       assert.strictEqual(mockEmpty.hidden, false, 'El estado vacío debe seguir visible');
       assert.strictEqual(mockTable.hidden, true, 'La tarjeta de tabla debe permanecer oculta');
     });
+
+    it('setUserProfile, updateFilterStats y renderRolesTable cubren renderizado de filas y botones', () => {
+      const makeNode = (tag) => {
+        const listeners = {};
+        const attrs = {};
+        const node = {
+          tagName: tag.toUpperCase(),
+          children: [],
+          innerHTML: '',
+          textContent: '',
+          className: '',
+          disabled: false,
+          setAttribute: (k, v) => { attrs[k] = v; },
+          appendChild: (c) => { node.children.push(c); return c; },
+          addEventListener: (ev, fn) => { listeners[ev] = fn; },
+          click: () => { if (listeners.click) listeners.click(); }
+        };
+        return node;
+      };
+      globalThis.document = { createElement: makeNode };
+
+      view.userNameElem = makeNode('span');
+      view.userRoleBadge = makeNode('span');
+      view.filterStats = makeNode('div');
+      view.tableBody = makeNode('tbody');
+
+      view.setUserProfile('  Admin  ', 'ROLE_ADMIN');
+      assert.strictEqual(view.userNameElem.textContent, 'Admin');
+      assert.strictEqual(view.userRoleBadge.textContent, 'Administrador · ADMIN');
+
+      view.updateFilterStats(1, 1);
+      assert.strictEqual(view.filterStats.textContent, 'Mostrando 1 de 1 rol');
+      view.updateFilterStats(2, 3);
+      assert.strictEqual(view.filterStats.textContent, 'Mostrando 2 de 3 roles');
+
+      view.renderRolesTable([], { onEdit: () => {}, onDelete: () => {} });
+      assert.strictEqual(mockEmpty.hidden, false);
+
+      let edited = null;
+      let deleted = null;
+      view.renderRolesTable(
+        [
+          { id: 1, name: 'ROLE_ADMIN', description: 'Total', active: true, isProtected: true, permissions: [{ id: 1 }] },
+          { id: 2, name: 'ROLE_CUSTOM', description: '', active: false, isProtected: false, permissions: [] }
+        ],
+        { onEdit: (r) => { edited = r.id; }, onDelete: (r) => { deleted = r.id; } }
+      );
+
+      assert.strictEqual(view.tableBody.children.length, 2);
+      const row1Actions = view.tableBody.children[0].children[5].children[0];
+      const row2Actions = view.tableBody.children[1].children[5].children[0];
+      assert.strictEqual(row1Actions.children[1].disabled, true);
+      row1Actions.children[0].click();
+      row2Actions.children[1].click();
+      assert.strictEqual(edited, 1);
+      assert.strictEqual(deleted, 2);
+    });
+
+    it('render(), renderPermissionsCatalog(), showError(), setSubmitting(), showToast() y eventos', () => {
+      const checkboxes = [];
+      const makeNode = (tag) => {
+        const listeners = {};
+        const classes = new Set();
+        const node = {
+          tagName: tag.toUpperCase(),
+          children: [],
+          innerHTML: '',
+          textContent: '',
+          value: '',
+          type: '',
+          checked: false,
+          hidden: true,
+          disabled: false,
+          isConnected: true,
+          dataset: {},
+          classList: {
+            add: (c) => classes.add(c),
+            remove: (c) => classes.delete(c),
+            contains: (c) => classes.has(c)
+          },
+          setAttribute: () => {},
+          appendChild: (c) => {
+            node.children.push(c);
+            if (c.type === 'checkbox') checkboxes.push(c);
+            return c;
+          },
+          addEventListener: (ev, fn) => { listeners[ev] = fn; },
+          trigger: (ev, payload = {}) => { if (listeners[ev]) listeners[ev](payload); },
+          focus: () => {},
+          remove: () => { node.isConnected = false; },
+          querySelectorAll: (sel) => {
+            if (sel.includes(':checked')) return checkboxes.filter((c) => c.checked);
+            return checkboxes;
+          }
+        };
+        return node;
+      };
+
+      const byId = {};
+      const ids = [
+        'roles-app', 'user-display-name', 'user-role-badge', 'btn-logout', 'btn-back-dashboard',
+        'btn-open-create-modal', 'filter-status', 'filter-stats', 'roles-loading', 'roles-empty',
+        'roles-table-section', 'roles-tbody', 'role-modal', 'role-form', 'modal-title',
+        'btn-close-role-modal', 'btn-cancel-role-modal', 'btn-submit-role', 'btn-submit-role-label',
+        'form-role-id', 'form-role-name', 'form-role-description', 'form-role-active', 'char-counter',
+        'permissions-catalog', 'btn-select-all-perms', 'btn-deselect-all-perms',
+        'error-role-name', 'error-role-description', 'error-role-permissions',
+        'delete-modal', 'delete-role-name', 'btn-close-delete-modal', 'btn-cancel-delete',
+        'btn-confirm-delete', 'toast-container'
+      ];
+      ids.forEach((id) => { byId[id] = makeNode('div'); });
+
+      const winListeners = {};
+      globalThis.window = {
+        addEventListener: (ev, fn) => { winListeners[ev] = fn; },
+        location: { assign: (r) => { byId._nav = r; } }
+      };
+      globalThis.document = {
+        getElementById: (id) => byId[id] || null,
+        createElement: makeNode
+      };
+
+      const fullView = new RoleManagementView();
+      fullView.render();
+
+      fullView.renderPermissionsCatalog([
+        { id: 1, key: 'K1', name: 'Perm 1', module: 'SISTEMA' },
+        { id: 2, key: 'K2', name: 'Perm 2' }
+      ]);
+      assert.strictEqual(checkboxes.length, 2);
+
+      let events = { create: 0, logout: 0, filter: null, submitted: null, deleted: 0 };
+      fullView.bindEvents({
+        onOpenCreate: () => { events.create++; },
+        onLogout: () => { events.logout++; },
+        onFilterChange: (v) => { events.filter = v; },
+        onFormSubmit: (d) => { events.submitted = d; }
+      });
+
+      byId['btn-open-create-modal'].trigger('click');
+      byId['btn-logout'].trigger('click');
+      byId['filter-status'].trigger('change', { target: { value: 'active' } });
+      byId['btn-select-all-perms'].trigger('click');
+      assert.strictEqual(checkboxes.every((c) => c.checked), true);
+      byId['form-role-name'].value = ' ROLE_X ';
+      byId['form-role-description'].value = 'Desc';
+      byId['form-role-description'].trigger('input');
+      byId['form-role-active'].checked = true;
+      byId['role-form'].trigger('submit', { preventDefault: () => {} });
+      assert.deepStrictEqual(events.submitted.permissionIds, [2, 1]);
+
+      byId['btn-deselect-all-perms'].trigger('click');
+      assert.strictEqual(checkboxes.every((c) => !c.checked), true);
+
+      fullView.showError('name', 'Err1');
+      fullView.showError('description', 'Err2');
+      fullView.showError('permissions', 'Err3');
+      fullView.clearErrors();
+      assert.strictEqual(byId['error-role-name'].hidden, true);
+
+      fullView.setSubmitting(true);
+      assert.strictEqual(byId['btn-submit-role'].disabled, true);
+      fullView.setSubmitting(false);
+
+      fullView.showToast('OK', 'Guardado', 'success');
+      fullView.showToast('Err', 'Fallo', 'error');
+      fullView.showToast('Info', 'Nota');
+      assert.strictEqual(byId['toast-container'].children.length, 3);
+      byId['toast-container'].children[0].children[2].trigger('click');
+
+      fullView.openRoleModal({ isEdit: false });
+      winListeners.keydown({ key: 'Escape' });
+      assert.strictEqual(byId['role-modal'].hidden, true);
+
+      fullView.openDeleteModal({ id: 9, name: 'ROLE_X' }, () => { events.deleted++; });
+      byId['btn-confirm-delete'].trigger('click');
+      assert.strictEqual(events.deleted, 1);
+      winListeners.keydown({ key: 'Escape' });
+      assert.strictEqual(byId['delete-modal'].hidden, true);
+
+      fullView.navigateTo('dashboard.html');
+      assert.strictEqual(byId._nav, 'dashboard.html');
+    });
   });
 });
