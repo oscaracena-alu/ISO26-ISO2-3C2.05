@@ -61,6 +61,7 @@ class PatientSearchRepositoryIntegrationTest {
     @DisplayName("findByCriteria filtra correctamente por DNI, SIP, nombre parcial, fecha, estado y sanea inyección")
     void findByCriteriaFiltersCorrectly() {
         assertEquals(1, patientRepository.findByCriteria("12345678Z", null, null, null, null).size());
+        assertEquals(1, patientRepository.findByCriteria("12345678z", null, null, null, null).size());
         assertEquals(1, patientRepository.findByCriteria(null, "87654321", null, null, null).size());
         assertEquals(2, patientRepository.findByCriteria(null, null, "garcía", null, null).size());
         assertEquals(1, patientRepository.findByCriteria(null, null, "garcía", null, true).size());

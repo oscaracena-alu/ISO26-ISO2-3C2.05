@@ -18,7 +18,7 @@ public interface PatientRepository extends JpaRepository<Patient, Long> {
     Optional<Patient> findBySip(String sip);
 
     @Query("SELECT p FROM Patient p WHERE "
-            + "(:dni IS NULL OR p.dni = :dni) AND "
+            + "(:dni IS NULL OR UPPER(p.dni) = UPPER(:dni)) AND "
             + "(:sip IS NULL OR p.sip = :sip) AND "
             + "(:name IS NULL OR "
             + "LOWER(CONCAT(p.firstName, ' ', p.lastName)) LIKE LOWER(CONCAT('%', :name, '%')) ESCAPE '\\' OR "
