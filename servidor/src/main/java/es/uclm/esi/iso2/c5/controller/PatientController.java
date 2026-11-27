@@ -1,6 +1,5 @@
 package es.uclm.esi.iso2.c5.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,18 +16,15 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/v1/patients")
 public class PatientController {
 
-    @Autowired
-    private IPatientService patientService;
+    private final IPatientService patientService;
+
+    public PatientController(IPatientService patientService) {
+        this.patientService = patientService;
+    }
 
     @PostMapping
-    public ResponseEntity<?> createPatient(@Valid @RequestBody CreatePatientRequest request) {
-        try {
-            PatientResponse response = patientService.createPatient(request);
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error interno del servidor");
-        }
+    public ResponseEntity<PatientResponse> registerPatient(@Valid @RequestBody CreatePatientRequest request) {
+        PatientResponse created = patientService.registerPatient(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 }

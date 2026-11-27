@@ -1,59 +1,26 @@
 package es.uclm.esi.iso2.c5.dto;
 
-import java.time.LocalDate;
-
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Past;
-import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
-public class CreatePatientRequest {
+public record CreatePatientRequest(
+        @NotBlank(message = "El nombre de usuario es obligatorio")
+        @Size(max = 50, message = "El nombre de usuario no puede superar 50 caracteres")
+        String username,
 
-    @NotBlank(message = "El DNI es obligatorio")
-    @Pattern(regexp = "^[0-9]{8}[A-Za-z]$", message = "Formato de DNI inválido")
-    private String dni;
+        @NotBlank(message = "La contraseña es obligatoria")
+        @Size(min = 6, max = 100, message = "La contraseña debe tener entre 6 y 100 caracteres")
+        String password,
 
-    @NotBlank(message = "El SIP es obligatorio")
-    private String sip;
+        @NotBlank(message = "El nombre completo es obligatorio")
+        @Size(max = 100, message = "El nombre completo no puede superar 100 caracteres")
+        String fullName,
 
-    @NotBlank(message = "El nombre es obligatorio")
-    private String firstName;
+        @NotBlank(message = "El DNI o SIP es obligatorio")
+        @Size(max = 20, message = "El DNI o SIP no puede superar 20 caracteres")
+        String dniOrSip,
 
-    @NotBlank(message = "Los apellidos son obligatorios")
-    private String lastName;
-
-    @NotNull(message = "La fecha de nacimiento es obligatoria")
-    @Past(message = "La fecha de nacimiento debe ser en el pasado")
-    private LocalDate birthDate;
-
-    @NotBlank(message = "El género es obligatorio")
-    private String gender;
-
-    private String phone;
-
-    @Email(message = "El email debe ser válido")
-    private String email;
-
-    private String address;
-
-    // Getters y Setters
-    public String getDni() { return dni; }
-    public void setDni(String dni) { this.dni = dni; }
-    public String getSip() { return sip; }
-    public void setSip(String sip) { this.sip = sip; }
-    public String getFirstName() { return firstName; }
-    public void setFirstName(String firstName) { this.firstName = firstName; }
-    public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
-    public LocalDate getBirthDate() { return birthDate; }
-    public void setBirthDate(LocalDate birthDate) { this.birthDate = birthDate; }
-    public String getGender() { return gender; }
-    public void setGender(String gender) { this.gender = gender; }
-    public String getPhone() { return phone; }
-    public void setPhone(String phone) { this.phone = phone; }
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-    public String getAddress() { return address; }
-    public void setAddress(String address) { this.address = address; }
+        @Size(max = 20, message = "El teléfono no puede superar 20 caracteres")
+        String phone
+) {
 }
