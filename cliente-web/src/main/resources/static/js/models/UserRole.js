@@ -74,7 +74,8 @@ export const UserRole = {
         id: 'maestro-pacientes',
         icon: 'people',
         title: 'Maestro de pacientes',
-        description: 'Realice altas, modificaciones y bajas de pacientes.'
+        description: 'Realice altas, modificaciones y bajas de pacientes.',
+        route: 'patients.html'
       },
       {
         id: 'gestion-citas',

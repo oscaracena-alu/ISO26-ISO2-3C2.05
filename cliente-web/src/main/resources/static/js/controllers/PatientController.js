@@ -16,6 +16,7 @@ export class PatientController {
     this.apiEndpoint = options.apiEndpoint || '/api/v1/patients';
     this.sessionStore = options.sessionStore || globalThis.sessionStorage;
     this.loginRoute = options.loginRoute || 'index.html';
+    this.onSuccess = typeof options.onSuccess === 'function' ? options.onSuccess : null;
   }
 
   /**
@@ -67,6 +68,9 @@ export class PatientController {
       if (response.status === 201) {
         this.view.clearForm();
         this.view.showSuccessMessage('Paciente registrado correctamente.');
+        if (this.onSuccess) {
+          this.onSuccess(patient);
+        }
         return;
       }
 

@@ -8,7 +8,7 @@
       <version>0.1.0-SNAPSHOT</version>
    </parent>
    <artifactId>cliente-web</artifactId>
-   <version>0.4.0-SNAPSHOT</version>
+   <version>0.5.0-SNAPSHOT</version>
    <packaging>jar</packaging>
    <name>cliente-web</name>
    <description>Cliente web responsive para el servicio de radiodiagnostico</description>
@@ -42,6 +42,9 @@
                         <argument>src/test/js/RoleManagementController.test.js</argument>
                         <argument>src/test/js/RoleManagementView.test.js</argument>
                         <argument>src/test/js/ProcedureCatalogController.test.js</argument>
+                        <argument>src/test/js/PatientView.test.js</argument>
+                        <argument>src/test/js/PatientSearchController.test.js</argument>
+                        <argument>src/test/js/PatientSearchView.test.js</argument>
                      </arguments>
                      <workingDirectory>${project.basedir}</workingDirectory>
                   </configuration>
