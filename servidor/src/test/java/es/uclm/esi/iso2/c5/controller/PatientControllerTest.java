@@ -1,5 +1,7 @@
 package es.uclm.esi.iso2.c5.controller;
 
+import java.time.LocalDate;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +18,6 @@ import org.springframework.http.ResponseEntity;
 import es.uclm.esi.iso2.c5.dto.CreatePatientRequest;
 import es.uclm.esi.iso2.c5.dto.PatientResponse;
 import es.uclm.esi.iso2.c5.model.Patient;
-import es.uclm.esi.iso2.c5.model.User;
 import es.uclm.esi.iso2.c5.service.IPatientService;
 
 @ExtendWith(MockitoExtension.class)
@@ -34,34 +35,56 @@ class PatientControllerTest {
 
     @ParameterizedTest
     @CsvSource({
-            "ana.ruiz, claveSegura1, Ana Ruiz, 12345678A, 600112233",
-            "carlos.diaz, claveSegura2, Carlos Diaz, 87654321B, 611223344"
+            "12345678A, SIP1001, Ana, Ruiz, 1990-05-10, FEMALE, 600112233",
+            "87654321B, SIP1002, Carlos, Diaz, 1985-11-20, MALE, 611223344"
     })
-    void registerPatient_validRequest_returnsCreated(String username,
-                                                  String password,
-                                                  String fullName,
-                                                  String dniOrSip,
-                                                  String phone) {
-        CreatePatientRequest request = new CreatePatientRequest(username, password, fullName, dniOrSip, phone);
-        PatientResponse expected = new PatientResponse(
-                1L, username, fullName, Patient.ROLE_PATIENT, User.STATUS_ACTIVE, dniOrSip, phone);
+    void createPatient_validRequest_returnsCreated(String dni,
+                                                   String sip,
+                                                   String firstName,
+                                                   String lastName,
+                                                   String birthDate,
+                                                   String gender,
+                                                   String phone) {
+        CreatePatientRequest request = new CreatePatientRequest();
+        request.setDni(dni);
+        request.setSip(sip);
+        request.setFirstName(firstName);
+        request.setLastName(lastName);
+        request.setBirthDate(LocalDate.parse(birthDate));
+        request.setGender(gender);
+        request.setPhone(phone);
 
-        when(patientService.registerPatient(request)).thenReturn(expected);
+        Patient patient = new Patient();
+        patient.setId(1L);
+        patient.setDni(dni);
+        patient.setSip(sip);
+        patient.setFirstName(firstName);
+        patient.setLastName(lastName);
+        patient.setBirthDate(LocalDate.parse(birthDate));
+        patient.setGender(gender);
+        patient.setPhone(phone);
+        PatientResponse expected = new PatientResponse(patient);
 
-        ResponseEntity<PatientResponse> response = patientController.registerPatient(request);
+        when(patientService.createPatient(request)).thenReturn(expected);
+
+        ResponseEntity<PatientResponse> response = patientController.createPatient(request);
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertEquals(expected, response.getBody());
-        verify(patientService).registerPatient(request);
+        verify(patientService).createPatient(request);
     }
 
     @Test
-    void registerPatient_nullBody_returnsCreatedWithServiceResult() {
-        PatientResponse expected = new PatientResponse(
-                2L, "user", "User Name", Patient.ROLE_PATIENT, User.STATUS_ACTIVE, "11111111A", null);
-        when(patientService.registerPatient(null)).thenReturn(expected);
+    void createPatient_nullBody_returnsCreatedWithServiceResult() {
+        Patient patient = new Patient();
+        patient.setId(2L);
+        patient.setDni("11111111A");
+        patient.setSip("SIP2000");
+        PatientResponse expected = new PatientResponse(patient);
 
-        ResponseEntity<PatientResponse> response = patientController.registerPatient(null);
+        when(patientService.createPatient(null)).thenReturn(expected);
+
+        ResponseEntity<PatientResponse> response = patientController.createPatient(null);
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertEquals(expected, response.getBody());

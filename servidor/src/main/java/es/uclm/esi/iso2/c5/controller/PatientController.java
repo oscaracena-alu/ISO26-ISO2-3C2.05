@@ -23,8 +23,8 @@ public class PatientController {
     }
 
     @PostMapping
-    public ResponseEntity<PatientResponse> registerPatient(@Valid @RequestBody CreatePatientRequest request) {
-        PatientResponse created = patientService.registerPatient(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    public ResponseEntity<PatientResponse> createPatient(@Valid @RequestBody CreatePatientRequest request) {
+        PatientResponse response = patientService.createPatient(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

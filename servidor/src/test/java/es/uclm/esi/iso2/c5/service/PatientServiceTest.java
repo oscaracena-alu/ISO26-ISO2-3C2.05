@@ -1,168 +1,128 @@
 package es.uclm.esi.iso2.c5.service;
 
+import java.time.LocalDate;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.mockito.ArgumentMatchers.any;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import org.mockito.MockitoAnnotations;
+
 import es.uclm.esi.iso2.c5.dto.CreatePatientRequest;
 import es.uclm.esi.iso2.c5.dto.PatientResponse;
 import es.uclm.esi.iso2.c5.exception.DuplicatePatientException;
 import es.uclm.esi.iso2.c5.model.Patient;
 import es.uclm.esi.iso2.c5.model.User;
 import es.uclm.esi.iso2.c5.repository.PatientRepository;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.util.stream.Stream;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-
-@ExtendWith(MockitoExtension.class)
 class PatientServiceTest {
 
     @Mock
     private PatientRepository patientRepository;
 
-    @Mock
-    private PasswordEncoder passwordEncoder;
-
+    @InjectMocks
     private PatientService patientService;
 
     @BeforeEach
     void setUp() {
-        patientService = new PatientService(patientRepository, passwordEncoder);
+        MockitoAnnotations.openMocks(this);
     }
 
-    static Stream<Arguments> validRegistrationCases() {
-        return Stream.of(
-                Arguments.of("ana.ruiz", "claveSegura1", "Ana Ruiz", "12345678a", " 600112233 ", "12345678A", "600112233"),
-                Arguments.of("luis.gil", "claveSegura2", "Luis Gil", "sip98765", null, "SIP98765", null),
-                Arguments.of("marta.sol", "claveSegura3", "Marta Sol", "x1234567l", "   ", "X1234567L", null)
-        );
+    @Test
+    void testCreatePatientSuccess() throws Exception {
+        // Given (Datos de entrada)
+        CreatePatientRequest request = new CreatePatientRequest();
+        request.setDni("12345678Z");
+        request.setSip("12345678");
+        request.setFirstName("Juan");
+        request.setLastName("Pérez");
+        request.setBirthDate(LocalDate.of(1990, 1, 1));
+        request.setGender("MALE");
+
+        when(patientRepository.existsByDni(any())).thenReturn(false);
+        when(patientRepository.existsBySip(any())).thenReturn(false);
+        
+        Patient savedPatient = new Patient();
+        savedPatient.setId(1L);
+        savedPatient.setDni(request.getDni());
+        savedPatient.setSip(request.getSip());
+        savedPatient.setFirstName(request.getFirstName());
+        savedPatient.setLastName(request.getLastName());
+        savedPatient.setBirthDate(request.getBirthDate());
+        savedPatient.setGender(request.getGender());
+
+        when(patientRepository.save(any(Patient.class))).thenReturn(savedPatient);
+
+        // When (Ejecutar el método)
+        PatientResponse response = patientService.createPatient(request);
+
+        // Then (Verificar oráculo / resultados esperados)
+        assertNotNull(response);
+        assertEquals("12345678Z", response.getDni());
+        assertEquals("Juan", response.getFirstName());
+
+        ArgumentCaptor<Patient> patientCaptor = ArgumentCaptor.forClass(Patient.class);
+        verify(patientRepository, times(1)).save(patientCaptor.capture());
+        Patient captured = patientCaptor.getValue();
+        assertTrue(captured instanceof User);
+        assertEquals("12345678Z", captured.getUsername());
+        assertEquals("Juan Pérez", captured.getFullName());
+        assertEquals("PATIENT", captured.getRole());
+        assertEquals(User.STATUS_ACTIVE, captured.getAccountStatus());
     }
 
-    @ParameterizedTest
-    @MethodSource("validRegistrationCases")
-    void registerPatient_validData_normalizesAndSaves(String username,
-                                                      String password,
-                                                      String fullName,
-                                                      String dniOrSip,
-                                                      String phone,
-                                                      String expectedDni,
-                                                      String expectedPhone) {
-        when(patientRepository.existsByUsername(username)).thenReturn(false);
-        when(patientRepository.existsByDniOrSip(expectedDni)).thenReturn(false);
-        when(passwordEncoder.encode(password)).thenReturn("ENC_" + password);
-        when(patientRepository.save(any(Patient.class))).thenAnswer(invocation -> {
-            Patient entity = invocation.getArgument(0);
-            entity.setId(100L);
-            return entity;
+    @Test
+    void testCreatePatientAlreadyExists() {
+        // Given
+        CreatePatientRequest request = new CreatePatientRequest();
+        request.setDni("12345678Z");
+        request.setSip("12345678");
+
+        when(patientRepository.existsByDni("12345678Z")).thenReturn(true);
+
+        // When & Then (Verificar que lanza la excepción esperada por duplicidad)
+        DuplicatePatientException exception = assertThrows(DuplicatePatientException.class, () -> {
+            patientService.createPatient(request);
         });
 
-        CreatePatientRequest request = new CreatePatientRequest(
-                "  " + username + "  ",
-                password,
-                "  " + fullName + "  ",
-                dniOrSip,
-                phone
-        );
-
-        PatientResponse response = patientService.registerPatient(request);
-
-        assertNotNull(response);
-        assertEquals(100L, response.id());
-        assertEquals(username, response.username());
-        assertEquals(fullName, response.fullName());
-        assertEquals(Patient.ROLE_PATIENT, response.role());
-        assertEquals(User.STATUS_ACTIVE, response.accountStatus());
-        assertEquals(expectedDni, response.dniOrSip());
-        assertEquals(expectedPhone, response.phone());
-
-        ArgumentCaptor<Patient> captor = ArgumentCaptor.forClass(Patient.class);
-        verify(patientRepository).save(captor.capture());
-        assertEquals("ENC_" + password, captor.getValue().getPasswordHash());
-        verify(passwordEncoder).encode(password);
+        assertEquals("El paciente con ese DNI o SIP ya existe", exception.getMessage());
+        verify(patientRepository, never()).save(any(Patient.class));
     }
 
     @Test
-    void registerPatient_nullRequest_throwsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () -> patientService.registerPatient(null));
-        verifyNoInteractions(patientRepository, passwordEncoder);
-    }
+    void testCreatePatientAlreadyExistsBySip() {
+        CreatePatientRequest request = new CreatePatientRequest();
+        request.setDni("12345678Z");
+        request.setSip("12345678");
 
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {"   ", "\t"})
-    void registerPatient_invalidUsername_throwsIllegalArgumentException(String invalidUsername) {
-        CreatePatientRequest request = new CreatePatientRequest(
-                invalidUsername, "claveSegura1", "Ana Ruiz", "12345678A", "600112233");
+        when(patientRepository.existsByDni("12345678Z")).thenReturn(false);
+        when(patientRepository.existsBySip("12345678")).thenReturn(true);
 
-        assertThrows(IllegalArgumentException.class, () -> patientService.registerPatient(request));
-        verifyNoInteractions(patientRepository, passwordEncoder);
-    }
+        DuplicatePatientException exception = assertThrows(DuplicatePatientException.class, () -> {
+            patientService.createPatient(request);
+        });
 
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {"   "})
-    void registerPatient_invalidPassword_throwsIllegalArgumentException(String invalidPassword) {
-        CreatePatientRequest request = new CreatePatientRequest(
-                "ana.ruiz", invalidPassword, "Ana Ruiz", "12345678A", "600112233");
-
-        assertThrows(IllegalArgumentException.class, () -> patientService.registerPatient(request));
-        verifyNoInteractions(patientRepository, passwordEncoder);
-    }
-
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {"   "})
-    void registerPatient_invalidFullName_throwsIllegalArgumentException(String invalidFullName) {
-        CreatePatientRequest request = new CreatePatientRequest(
-                "ana.ruiz", "claveSegura1", invalidFullName, "12345678A", "600112233");
-
-        assertThrows(IllegalArgumentException.class, () -> patientService.registerPatient(request));
-        verifyNoInteractions(patientRepository, passwordEncoder);
-    }
-
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {"   "})
-    void registerPatient_invalidDniOrSip_throwsIllegalArgumentException(String invalidDni) {
-        CreatePatientRequest request = new CreatePatientRequest(
-                "ana.ruiz", "claveSegura1", "Ana Ruiz", invalidDni, "600112233");
-
-        assertThrows(IllegalArgumentException.class, () -> patientService.registerPatient(request));
-        verifyNoInteractions(patientRepository, passwordEncoder);
+        assertEquals("El paciente con ese DNI o SIP ya existe", exception.getMessage());
+        verify(patientRepository, never()).save(any(Patient.class));
     }
 
     @Test
-    void registerPatient_duplicateUsername_throwsDuplicatePatientException() {
-        when(patientRepository.existsByUsername("ana.ruiz")).thenReturn(true);
+    void testCreatePatientNullRequest() {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+            patientService.createPatient(null);
+        });
 
-        CreatePatientRequest request = new CreatePatientRequest(
-                "ana.ruiz", "claveSegura1", "Ana Ruiz", "12345678A", "600112233");
-
-        assertThrows(DuplicatePatientException.class, () -> patientService.registerPatient(request));
-        verify(patientRepository, never()).existsByDniOrSip(any());
-        verify(patientRepository, never()).save(any());
-    }
-
-    @Test
-    void registerPatient_duplicateDniOrSip_throwsDuplicatePatientException() {
-        when(patientRepository.existsByUsername("ana.ruiz")).thenReturn(false);
-        when(patientRepository.existsByDniOrSip("12345678A")).thenReturn(true);
-
-        CreatePatientRequest request = new CreatePatientRequest(
-                "ana.ruiz", "claveSegura1", "Ana Ruiz", "12345678a", "600112233");
-
-        assertThrows(DuplicatePatientException.class, () -> patientService.registerPatient(request));
-        verify(patientRepository, never()).save(any());
+        assertEquals("La solicitud de alta de paciente no puede ser nula", exception.getMessage());
+        verify(patientRepository, never()).save(any(Patient.class));
     }
 }
