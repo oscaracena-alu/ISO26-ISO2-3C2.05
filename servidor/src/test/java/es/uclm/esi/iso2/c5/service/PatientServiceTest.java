@@ -20,6 +20,7 @@ import org.mockito.MockitoAnnotations;
 
 import es.uclm.esi.iso2.c5.dto.CreatePatientRequest;
 import es.uclm.esi.iso2.c5.dto.PatientResponse;
+import es.uclm.esi.iso2.c5.exception.DuplicatePatientException;
 import es.uclm.esi.iso2.c5.model.Patient;
 import es.uclm.esi.iso2.c5.model.User;
 import es.uclm.esi.iso2.c5.repository.PatientRepository;
@@ -90,11 +91,38 @@ class PatientServiceTest {
         when(patientRepository.existsByDni("12345678Z")).thenReturn(true);
 
         // When & Then (Verificar que lanza la excepción esperada por duplicidad)
-        Exception exception = assertThrows(RuntimeException.class, () -> {
+        DuplicatePatientException exception = assertThrows(DuplicatePatientException.class, () -> {
             patientService.createPatient(request);
         });
 
         assertEquals("El paciente con ese DNI o SIP ya existe", exception.getMessage());
+        verify(patientRepository, never()).save(any(Patient.class));
+    }
+
+    @Test
+    void testCreatePatientAlreadyExistsBySip() {
+        CreatePatientRequest request = new CreatePatientRequest();
+        request.setDni("12345678Z");
+        request.setSip("12345678");
+
+        when(patientRepository.existsByDni("12345678Z")).thenReturn(false);
+        when(patientRepository.existsBySip("12345678")).thenReturn(true);
+
+        DuplicatePatientException exception = assertThrows(DuplicatePatientException.class, () -> {
+            patientService.createPatient(request);
+        });
+
+        assertEquals("El paciente con ese DNI o SIP ya existe", exception.getMessage());
+        verify(patientRepository, never()).save(any(Patient.class));
+    }
+
+    @Test
+    void testCreatePatientNullRequest() {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+            patientService.createPatient(null);
+        });
+
+        assertEquals("La solicitud de alta de paciente no puede ser nula", exception.getMessage());
         verify(patientRepository, never()).save(any(Patient.class));
     }
 }
