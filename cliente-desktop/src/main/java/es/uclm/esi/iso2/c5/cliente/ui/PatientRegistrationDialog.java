@@ -316,6 +316,10 @@ public class PatientRegistrationDialog extends JDialog implements PatientRegistr
         error.setFont(UiTheme.FONT_SMALL);
         error.setForeground(UiTheme.ERROR_TEXT);
         error.setAlignmentX(Component.LEFT_ALIGNMENT);
+        int errorHeight = error.getPreferredSize().height;
+        error.setPreferredSize(new Dimension(CONTROL_WIDTH, errorHeight));
+        error.setMinimumSize(new Dimension(0, errorHeight));
+        error.setMaximumSize(new Dimension(Integer.MAX_VALUE, errorHeight));
 
         inputs.put(key, input);
         errorLabels.put(key, error);
@@ -327,6 +331,9 @@ public class PatientRegistrationDialog extends JDialog implements PatientRegistr
         block.add(Box.createVerticalStrut(4));
         block.add(input);
         block.add(error);
+        int blockHeight = block.getPreferredSize().height;
+        block.setPreferredSize(new Dimension(CONTROL_WIDTH, blockHeight));
+        block.setMinimumSize(new Dimension(0, blockHeight));
         return block;
     }
 

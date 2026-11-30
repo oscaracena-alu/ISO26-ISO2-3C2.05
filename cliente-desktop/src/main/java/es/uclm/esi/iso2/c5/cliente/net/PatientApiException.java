@@ -20,8 +20,10 @@ public class PatientApiException extends Exception {
         DUPLICATE_PATIENT,
         /** HTTP 401: token ausente, inválido o caducado. */
         UNAUTHORIZED,
-        /** HTTP 403: el rol del usuario no puede dar de alta pacientes. */
+        /** HTTP 403: el rol del usuario no puede realizar la operación. */
         FORBIDDEN,
+        /** HTTP 404: paciente no encontrado. */
+        NOT_FOUND,
         /** HTTP 5xx: error interno del servidor. */
         SERVER_ERROR,
         /** Fallo de red, DNS, timeout o conexión rechazada. */

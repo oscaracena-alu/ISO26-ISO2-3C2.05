@@ -1,20 +1,27 @@
 package es.uclm.esi.iso2.c5.cliente.net;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import es.uclm.esi.iso2.c5.cliente.config.AppConfig;
 import es.uclm.esi.iso2.c5.cliente.model.CreatePatientRequest;
+import es.uclm.esi.iso2.c5.cliente.model.PatientDetailModel;
 import es.uclm.esi.iso2.c5.cliente.model.PatientResponse;
+import es.uclm.esi.iso2.c5.cliente.model.PatientSearchCriteria;
+import es.uclm.esi.iso2.c5.cliente.model.PatientSummaryModel;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -113,6 +120,118 @@ public class HttpPatientApiClient implements PatientApiClient {
         return created;
     }
 
+    @Override
+    public List<PatientSummaryModel> searchPatients(PatientSearchCriteria criteria, String bearerToken)
+            throws PatientApiException {
+        URI target = buildSearchUri(criteria);
+        return executeGet(target, new TypeReference<>() {}, bearerToken);
+    }
+
+    @Override
+    public PatientDetailModel getPatientById(Long id, String bearerToken) throws PatientApiException {
+        Objects.requireNonNull(id, "id");
+        URI target = URI.create(patientsEndpoint + "/" + id);
+        return executeGet(target, new TypeReference<>() {}, bearerToken);
+    }
+
+    @Override
+    public PatientDetailModel getPatientByDni(String dni, String bearerToken) throws PatientApiException {
+        Objects.requireNonNull(dni, "dni");
+        URI target = URI.create(patientsEndpoint + "/by-dni/" + encode(dni.trim()));
+        return executeGet(target, new TypeReference<>() {}, bearerToken);
+    }
+
+    @Override
+    public PatientDetailModel getPatientBySip(String sip, String bearerToken) throws PatientApiException {
+        Objects.requireNonNull(sip, "sip");
+        URI target = URI.create(patientsEndpoint + "/by-sip/" + encode(sip.trim()));
+        return executeGet(target, new TypeReference<>() {}, bearerToken);
+    }
+
+    private <T> T executeGet(URI target, TypeReference<T> typeRef, String bearerToken)
+            throws PatientApiException {
+        if (bearerToken == null || bearerToken.isBlank()) {
+            throw new PatientApiException(
+                    PatientApiException.Kind.UNAUTHORIZED,
+                    "No hay una sesión activa para realizar la petición");
+        }
+
+        try {
+            HttpRequest httpRequest = HttpRequest.newBuilder(target)
+                    .timeout(requestTimeout)
+                    .header("Accept", JSON)
+                    .header("User-Agent", USER_AGENT)
+                    .header("Authorization", BEARER_PREFIX + bearerToken)
+                    .GET()
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(
+                    httpRequest,
+                    HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+
+            int status = response.statusCode();
+            if (status < 200 || status >= 300) {
+                throw buildError(status, response.body());
+            }
+            if (response.body() == null || response.body().isBlank()) {
+                throw new PatientApiException(
+                        PatientApiException.Kind.UNEXPECTED_RESPONSE,
+                        status,
+                        "El servidor devolvió una respuesta vacía");
+            }
+            return objectMapper.readValue(response.body(), typeRef);
+        } catch (PatientApiException ex) {
+            throw ex;
+        } catch (JsonProcessingException ex) {
+            throw new PatientApiException(
+                    PatientApiException.Kind.UNEXPECTED_RESPONSE,
+                    200,
+                    "La respuesta del servidor no tiene el formato esperado",
+                    Map.of(),
+                    ex);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new PatientApiException(
+                    PatientApiException.Kind.CONNECTIVITY_ERROR,
+                    "La consulta de pacientes fue interrumpida",
+                    ex);
+        } catch (IOException ex) {
+            throw new PatientApiException(
+                    PatientApiException.Kind.CONNECTIVITY_ERROR,
+                    "No se pudo conectar con el servidor hospitalario",
+                    ex);
+        }
+    }
+
+    private URI buildSearchUri(PatientSearchCriteria criteria) {
+        if (criteria == null) {
+            return patientsEndpoint;
+        }
+        List<String> params = new ArrayList<>();
+        addQueryParam(params, "dni", criteria.dni());
+        addQueryParam(params, "sip", criteria.sip());
+        addQueryParam(params, "name", criteria.name());
+        addQueryParam(params, "birthDate", criteria.birthDate());
+        if (criteria.active() != null) {
+            params.add("active=" + criteria.active());
+        }
+        if (params.isEmpty()) {
+            return patientsEndpoint;
+        }
+        String separator = patientsEndpoint.toString().contains("?") ? "&" : "?";
+        return URI.create(patientsEndpoint + separator + String.join("&", params));
+    }
+
+    private void addQueryParam(List<String> params, String key, String value) {
+        if (value != null && !value.isBlank()) {
+            params.add(key + "=" + encode(value.trim()));
+        }
+    }
+
+    private String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
     private PatientResponse handleResponse(HttpResponse<String> response) throws PatientApiException {
         int status = response.statusCode();
         String body = response.body();
@@ -177,6 +296,11 @@ public class HttpPatientApiClient implements PatientApiClient {
                     PatientApiException.Kind.FORBIDDEN,
                     status,
                     serverMessage != null ? serverMessage : "No tiene permisos para esta operación");
+        } else if (status == 404) {
+            error = new PatientApiException(
+                    PatientApiException.Kind.NOT_FOUND,
+                    status,
+                    serverMessage != null ? serverMessage : "El paciente solicitado no existe en el sistema");
         } else if (status == 409) {
             error = new PatientApiException(
                     PatientApiException.Kind.DUPLICATE_PATIENT,
