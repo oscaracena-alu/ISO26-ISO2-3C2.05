@@ -3,6 +3,7 @@ package es.uclm.esi.iso2.c5.cliente.ui;
 import es.uclm.esi.iso2.c5.cliente.config.AppConfig;
 import es.uclm.esi.iso2.c5.cliente.controller.LoginController;
 import es.uclm.esi.iso2.c5.cliente.controller.PatientRegistrationDesktopController;
+import es.uclm.esi.iso2.c5.cliente.controller.PatientSearchController;
 import es.uclm.esi.iso2.c5.cliente.controller.ProcedureCatalogDesktopController;
 import es.uclm.esi.iso2.c5.cliente.model.SessionToken;
 import es.uclm.esi.iso2.c5.cliente.model.UserRole;
@@ -133,8 +134,8 @@ public class AppNavigator implements Navigator {
 
         if (session.userRole() == UserRole.ADMISSION) {
             actions.put(PATIENT_MASTER_MODULE, new MainFrame.ModuleAction(
-                    "Dar de alta paciente",
-                    owner -> openPatientRegistration(owner, session)));
+                    "Buscar / gestionar pacientes",
+                    owner -> openPatientSearch(session)));
         }
 
         if (session.userRole() == UserRole.ADMIN) {
@@ -162,6 +163,41 @@ public class AppNavigator implements Navigator {
                 new PatientRegistrationDesktopController(dialog, patientApiClient, session);
         controller.init();
         dialog.setVisible(true);
+    }
+
+    /**
+     * CU-ADM-10: abre la ventana de búsqueda y consulta de pacientes.
+     */
+    public void openPatientSearch(SessionToken session) {
+        Rectangle bounds = null;
+        int extendedState = JFrame.NORMAL;
+        JFrame oldFrame = currentFrame;
+
+        if (oldFrame != null && oldFrame.isDisplayable()) {
+            bounds = oldFrame.getBounds();
+            extendedState = oldFrame.getExtendedState();
+        }
+
+        Runnable newPatientAction = session.userRole() == UserRole.ADMISSION
+                ? () -> openPatientRegistration(currentFrame, session)
+                : null;
+
+        SwingPatientSearchView searchView = new SwingPatientSearchView(
+                session, () -> navigateTo(session), this::logout, newPatientAction);
+        if (bounds != null) {
+            searchView.setBounds(bounds);
+            searchView.setExtendedState(extendedState);
+        }
+        currentFrame = searchView;
+
+        PatientSearchController controller =
+                new PatientSearchController(searchView, patientApiClient, tokenStore);
+        controller.init();
+        searchView.setVisible(true);
+
+        if (oldFrame != null && oldFrame != searchView) {
+            oldFrame.dispose();
+        }
     }
 
     /**

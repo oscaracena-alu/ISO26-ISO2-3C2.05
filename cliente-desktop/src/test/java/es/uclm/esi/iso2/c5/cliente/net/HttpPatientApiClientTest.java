@@ -3,7 +3,10 @@ package es.uclm.esi.iso2.c5.cliente.net;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import es.uclm.esi.iso2.c5.cliente.model.CreatePatientRequest;
+import es.uclm.esi.iso2.c5.cliente.model.PatientDetailModel;
 import es.uclm.esi.iso2.c5.cliente.model.PatientResponse;
+import es.uclm.esi.iso2.c5.cliente.model.PatientSearchCriteria;
+import es.uclm.esi.iso2.c5.cliente.model.PatientSummaryModel;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,8 +16,10 @@ import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -257,6 +262,75 @@ class HttpPatientApiClientTest {
     void rejectsRelativeEndpoint() {
         assertThrows(IllegalArgumentException.class, () -> new HttpPatientApiClient(
                 URI.create("/api/v1/patients"), Duration.ofSeconds(2), Duration.ofSeconds(5)));
+    }
+
+    @Test
+    void searchesPatientsWithQueryParamsAndParsesList() throws Exception {
+        AtomicReference<String> method = new AtomicReference<>();
+        AtomicReference<String> path = new AtomicReference<>();
+        AtomicReference<String> query = new AtomicReference<>();
+
+        respond(exchange -> {
+            method.set(exchange.getRequestMethod());
+            path.set(exchange.getRequestURI().getPath());
+            query.set(exchange.getRequestURI().getQuery());
+            send(exchange, 200, "[{\"id\":1,\"dni\":\"12345678Z\",\"sip\":\"1234567890\","
+                    + "\"firstName\":\"Ana\",\"lastName\":\"López\",\"birthDate\":\"1990-05-17\","
+                    + "\"gender\":\"FEMALE\",\"phone\":\"600123456\",\"active\":true}]");
+        });
+
+        List<PatientSummaryModel> results = client.searchPatients(
+                new PatientSearchCriteria("12345678Z", null, "Ana", "1990-05-17", true), TOKEN);
+
+        assertEquals("GET", method.get());
+        assertEquals("/api/v1/patients", path.get());
+        assertTrue(query.get().contains("dni=12345678Z"));
+        assertTrue(query.get().contains("name=Ana"));
+        assertTrue(query.get().contains("birthDate=1990-05-17"));
+        assertTrue(query.get().contains("active=true"));
+        assertFalse(query.get().contains("sip="));
+        assertEquals(1, results.size());
+        assertEquals("Ana", results.get(0).firstName());
+    }
+
+    @Test
+    void getsPatientByIdDniAndSip() throws Exception {
+        AtomicReference<String> lastPath = new AtomicReference<>();
+        respond(exchange -> {
+            lastPath.set(exchange.getRequestURI().getPath());
+            send(exchange, 200, "{\"id\":42,\"dni\":\"12345678Z\",\"sip\":\"1234567890\","
+                    + "\"firstName\":\"Ana\",\"lastName\":\"López\",\"birthDate\":\"1990-05-17\","
+                    + "\"gender\":\"FEMALE\",\"phone\":\"600123456\",\"email\":\"ana@example.org\","
+                    + "\"address\":\"Calle Mayor 1\",\"active\":true}");
+        });
+
+        PatientDetailModel byId = client.getPatientById(42L, TOKEN);
+        assertEquals("/api/v1/patients/42", lastPath.get());
+        assertEquals(42L, byId.id());
+
+        PatientDetailModel byDni = client.getPatientByDni("12345678Z", TOKEN);
+        assertEquals("/api/v1/patients/by-dni/12345678Z", lastPath.get());
+        assertEquals("12345678Z", byDni.dni());
+
+        PatientDetailModel bySip = client.getPatientBySip("1234567890", TOKEN);
+        assertEquals("/api/v1/patients/by-sip/1234567890", lastPath.get());
+        assertEquals("1234567890", bySip.sip());
+    }
+
+    @Test
+    void mapsNotFoundAndForbiddenOnPatientQuery() {
+        AtomicInteger status = new AtomicInteger(404);
+        respond(exchange -> send(exchange, status.get(),
+                status.get() == 404 ? "{\"message\":\"Paciente no encontrado\"}" : "{\"message\":\"Acceso denegado\"}"));
+
+        PatientApiException notFound = assertThrows(PatientApiException.class,
+                () -> client.getPatientById(999L, TOKEN));
+        assertEquals(PatientApiException.Kind.NOT_FOUND, notFound.getKind());
+
+        status.set(403);
+        PatientApiException forbidden = assertThrows(PatientApiException.class,
+                () -> client.searchPatients(PatientSearchCriteria.empty(), TOKEN));
+        assertEquals(PatientApiException.Kind.FORBIDDEN, forbidden.getKind());
     }
 
     private static CreatePatientRequest fullRequest() {

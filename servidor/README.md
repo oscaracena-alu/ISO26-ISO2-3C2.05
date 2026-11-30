@@ -31,10 +31,10 @@ El modo desarrollo activa las **fixtures de prueba** y habilita la **consola web
 
 ```bash
 # Opción A: Ejecutar SOLO el servidor (backend puro API REST):
-mvn spring-boot:run -pl servidor -Dspring-boot.run.profiles=dev
+mvn spring-boot:run -pl servidor "-Dspring-boot.run.profiles=dev"
 
 # Opción B: Ejecutar el servidor sirviendo TAMBIÉN el cliente-web (perfil -Pweb):
-mvn spring-boot:run -pl servidor -am -Pweb -Dspring-boot.run.profiles=dev
+mvn spring-boot:run -pl servidor -am -Pweb "-Dspring-boot.run.profiles=dev"
 ```
 
 * **Puerto del servidor:** [http://localhost:8080](http://localhost:8080)
