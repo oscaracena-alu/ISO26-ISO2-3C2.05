@@ -671,4 +671,71 @@ Seguimos esta plantilla para cada decisión:
 
 **Consecuencias**: La tabla `patients` en H2 incorpora la columna `updated_at` (nullable para registros recién creados en `CU-ADM-01` o inicializada al actualizar). `PatientDetailResponseDTO` refleja fielmente tanto `createdAt` como `updatedAt`.
 
+---
 
+## D-041 · Emisión de una release intermedia inmediata
+
+**Fecha:** 30/11/2026 · **It.** 6 · **Acta** [06 - 30/11/2026](../../wiki/Acta-06)
+
+**Contexto**:
+La profesora de prácticas ha solicitado que el equipo publique una versión funcional (*release*) de forma inmediata con el estado actual del desarrollo para evaluar el progreso realizado hasta la fecha.
+
+**Decisión**:
+Priorizar el empaquetado, etiquetado y publicación de una *release* inmediata en el repositorio con los casos de uso y funcionalidades completadas hasta el momento.
+
+**Alternativas**:
+
+* Esperar a finalizar la iteración completa o la fase de elaboración antes de generar ninguna versión pública.
+
+**Motivo**:
+Cumplir con los requisitos de seguimiento y evaluación exigidos por el profesorado de prácticas, proporcionando un punto de control tangible del estado del sistema.
+
+**Consecuencias**:
+
+* Se detiene temporalmente el avance en nuevas funcionalidades para estabilizar y empaquetar el código actual.
+* Se establece una línea base verificable en el repositorio antes de iniciar el nuevo cronograma.
+
+---
+
+## D-042 · Replanificación global del proyecto
+
+**Fecha:** 30/11/2026 · **It.** 6 · **Acta** [06 - 30/11/2026](../../wiki/Acta-06)
+
+**Contexto**: 
+Durante el desarrollo del proyecto se ha detectado una desviación importante respecto al cronograma inicial, lo que hace inviable seguir cumpliendo los plazos previstos sin modificar la estrategia temporal.
+
+**Decisión**: 
+Realizar una replanificación completa del proyecto, manteniendo el histórico de la planificación anterior para documentar la evolución.
+
+**Alternativas**: 
+* Mantener la planificación original asumiendo retrasos inevitables en las entregas finales.
+* Reducir el alcance del proyecto de forma drástica sin un análisis estructurado previo.
+
+**Motivo**: 
+Garantizar la viabilidad del desarrollo evitando la pérdida de control sobre los plazos y objetivos marcados.
+
+**Consecuencias**: 
+* Se conserva la documentación de la planificación inicial como referencia histórica.
+* Se reajustan las fechas y entregas de las siguientes iteraciones a la capacidad real del equipo.
+
+---
+
+## D-043 · Inclusión de tabla detallada de planificación en la Wiki
+
+**Fecha:** 30/11/2026 · **It.** 6 · **Acta** [06 - 30/11/2026](../../wiki/Acta-06)
+
+**Contexto**: 
+Tras la replanificación global, es necesario reflejar de forma clara y accesible para todo el equipo y los evaluadores la nueva distribución temporal y de tareas.
+
+**Decisión**: 
+Crear una tabla estructurada dentro del apartado de planificación de la Wiki del repositorio que desglose cada iteración, los casos de uso asociados, sus fechas de inicio y fin, y el número de versión correspondiente.
+
+**Alternativas**: 
+* Mantener los cambios únicamente en documentos locales o en el archivo PDF/LaTeX principal sin reflejarlos en la Wiki.
+
+**Motivo**: 
+Facilitar la visibilidad del estado del proyecto en la Wiki de GitHub y asegurar que todos los miembros del equipo consulten una única fuente de verdad actualizada.
+
+**Consecuencias**: 
+* Mayor transparencia y facilidad de seguimiento para el profesorado y el equipo.
+* Necesidad de mantener actualizada dicha tabla conforme se avance en las siguientes iteraciones.
