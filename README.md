@@ -120,6 +120,16 @@ ISO26-ISO2-3C2.05/
 
 - **Proyecto Maven Multimódulo:** El repositorio se estructura como un proyecto Maven multimódulo (`radiodiagnostico`) que agrupa `servidor`, `cliente-web` y `cliente-desktop`, permitiendo compilar, testear y validar la cobertura de forma unificada con `mvn clean verify` (`D-003`).
 
+### Stack Tecnológico Principal
+
+| Módulo | Tecnologías clave | Pruebas y Cobertura |
+| :--- | :--- | :--- |
+| **`servidor/`** | Java 21, Spring Boot `3.3.5` (Web, Security, Data JPA), JJWT `0.12.6`, BCrypt, H2 | JUnit 5, MockMvc, Mockito, JaCoCo (≥ 80 %) |
+| **`cliente-web/`** | HTML5, CSS3 (`theme.css` local, *responsive*), JavaScript ES6 Vanilla (MPA) | Node.js `node --test` + cobertura (≥ 80 %) |
+| **`cliente-desktop/`** | Java 21, Java Swing (*Humble View*), `HttpClient`, Jackson `2.17.2` | JUnit 5, JaCoCo (≥ 80 %) |
+
+> El detalle completo de librerías, versiones y decisiones técnicas (`D-xxx`) está documentado en la Wiki ([Stack Tecnológico](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/wiki/Stack-Tecnol%C3%B3gico)).
+
 ---
 
 ## 📦 7. Gestión de Configuración y Trabajo Colaborativo
