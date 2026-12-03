@@ -45,6 +45,7 @@
                         <argument>src/test/js/PatientView.test.js</argument>
                         <argument>src/test/js/PatientSearchController.test.js</argument>
                         <argument>src/test/js/PatientSearchView.test.js</argument>
+                        <argument>src/test/js/PrescriptionController.test.js</argument>
                      </arguments>
                      <workingDirectory>${project.basedir}</workingDirectory>
                   </configuration>

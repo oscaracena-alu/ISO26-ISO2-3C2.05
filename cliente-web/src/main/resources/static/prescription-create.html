@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Servicio de Radiodiagnóstico - Prescripción de pruebas diagnósticas">
+  <title>Prescripción de pruebas - Servicio de Radiodiagnóstico</title>
+  <link rel="stylesheet" href="assets/fonts/material-symbols.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/prescription.css">
+</head>
+<body>
+
+  <div class="dashboard-layout" id="prescription-app" role="region" aria-label="Prescripción de pruebas diagnósticas">
+    <header class="dashboard-header">
+      <div class="header-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="material-symbols-outlined badge-icon">local_hospital</span>
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">Hospital General</span>
+          <span class="brand-subtitle">Servicio de Radiodiagnóstico</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="user-profile">
+          <span class="user-name" id="prescription-user-name"></span>
+          <span class="user-role-label" id="prescription-role-label"></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-main prescription-main">
+      <nav class="breadcrumbs-nav" aria-label="Ruta de navegación">
+        <ol class="breadcrumbs-list">
+          <li class="breadcrumbs-item">
+            <a href="dashboard.html" class="breadcrumbs-link" id="prescription-back-btn">
+              <span class="material-symbols-outlined breadcrumbs-icon" aria-hidden="true">home</span>
+              <span>Panel Principal</span>
+            </a>
+          </li>
+          <li class="breadcrumbs-separator" aria-hidden="true">
+            <span class="material-symbols-outlined">chevron_right</span>
+          </li>
+          <li class="breadcrumbs-item current" aria-current="page">
+            <span>Prescripción de pruebas</span>
+          </li>
+        </ol>
+      </nav>
+
+      <section class="page-heading" aria-labelledby="prescription-title">
+        <h1 class="page-title" id="prescription-title">Prescripción de pruebas diagnósticas</h1>
+        <p class="page-subtitle">
+          Seleccione al paciente y la modalidad diagnóstica, indique la prioridad y
+          documente la indicación clínica que justifica la solicitud.
+        </p>
+      </section>
+
+      <div class="feedback-banner" id="feedback-banner" role="status" aria-live="polite">
+        <span class="material-symbols-outlined banner-icon" id="banner-icon" aria-hidden="true">info</span>
+        <span class="banner-text" id="feedback-message"></span>
+      </div>
+
+      <section class="prescription-card" aria-labelledby="prescription-form-title">
+        <header class="card-header">
+          <h2 class="card-title" id="prescription-form-title">Datos de la prescripción</h2>
+          <p class="card-subtitle">Los campos marcados con * son obligatorios.</p>
+        </header>
+
+        <form class="prescription-form" id="prescription-form" novalidate>
+          <ul class="validation-errors" id="validation-errors" aria-live="polite" hidden></ul>
+
+          <fieldset class="form-section">
+            <legend class="section-legend">Paciente y prueba diagnóstica</legend>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="patient-id">Paciente *</label>
+                <select
+                  id="patient-id"
+                  name="patientId"
+                  class="form-select"
+                  required
+                  aria-required="true"
+                  aria-describedby="patient-help"
+                >
+                  <option value="">Seleccione un paciente</option>
+                </select>
+                <p class="field-help" id="patient-help">
+                  Solo se muestran los pacientes activos del censo.
+                </p>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="test-type-id">Prueba diagnóstica *</label>
+                <select
+                  id="test-type-id"
+                  name="testTypeId"
+                  class="form-select"
+                  required
+                  aria-required="true"
+                  aria-describedby="test-type-help"
+                >
+                  <option value="">Seleccione una prueba</option>
+                </select>
+                <p class="field-help" id="test-type-help">
+                  Solo se muestran las modalidades activas del catálogo.
+                </p>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="priority">Prioridad *</label>
+                <select
+                  id="priority"
+                  name="priority"
+                  class="form-select"
+                  required
+                  aria-required="true"
+                  aria-describedby="priority-help"
+                >
+                  <option value="NORMAL" selected>Normal</option>
+                  <option value="PREFERENT">Preferente</option>
+                  <option value="URGENT">Urgente</option>
+                </select>
+                <p class="field-help" id="priority-help">
+                  La prioridad condiciona la posición en la lista de espera.
+                </p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend class="section-legend">Información clínica</legend>
+
+            <div class="form-group">
+              <label class="form-label" for="clinical-data">Datos clínicos *</label>
+              <textarea
+                id="clinical-data"
+                name="clinicalData"
+                class="form-input form-textarea"
+                rows="5"
+                minlength="10"
+                maxlength="2000"
+                placeholder="Describa el cuadro clínico, la evolución y los hallazgos relevantes."
+                required
+                aria-required="true"
+                aria-describedby="clinical-data-help clinical-data-counter"
+              ></textarea>
+              <div class="field-meta">
+                <span class="field-help" id="clinical-data-help">Entre 10 y 2000 caracteres.</span>
+                <span class="char-counter" id="clinical-data-counter" aria-hidden="true">0 / 2000</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="medical-justification">Justificación médica *</label>
+              <textarea
+                id="medical-justification"
+                name="medicalJustification"
+                class="form-input form-textarea"
+                rows="5"
+                minlength="10"
+                maxlength="2000"
+                placeholder="Explique la sospecha diagnóstica y el objetivo de la prueba solicitada."
+                required
+                aria-required="true"
+                aria-describedby="medical-justification-help medical-justification-counter"
+              ></textarea>
+              <div class="field-meta">
+                <span class="field-help" id="medical-justification-help">
+                  Entre 10 y 2000 caracteres.
+                </span>
+                <span class="char-counter" id="medical-justification-counter" aria-hidden="true">0 / 2000</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="observations">Observaciones</label>
+              <textarea
+                id="observations"
+                name="observations"
+                class="form-input form-textarea"
+                rows="3"
+                maxlength="1000"
+                placeholder="Alergias, contraindicaciones, preparación especial u otras notas."
+                aria-describedby="observations-help observations-counter"
+              ></textarea>
+              <div class="field-meta">
+                <span class="field-help" id="observations-help">
+                  Opcional. Máximo 1000 caracteres.
+                </span>
+                <span class="char-counter" id="observations-counter" aria-hidden="true">0 / 1000</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <a class="btn-secondary" href="dashboard.html" id="cancel-prescription-btn">
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+              <span>Cancelar</span>
+            </a>
+            <button type="submit" class="btn-primary" id="submit-prescription-btn">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span id="submit-btn-text">Registrar prescripción</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="dashboard-footer">
+      Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica · SESCAM
+    </footer>
+  </div>
+
+  <script type="module" src="js/prescription.js"></script>
+</body>
+</html>
