@@ -1,0 +1,567 @@
+/* ==========================================================================
+   Procedure Catalog Stylesheet (cliente-web) - CU-SYS-02
+   Builds on theme.css (D-029): tokens, reset, header and footer come from it.
+   Only the catalog-specific rules live here.
+   Responsive, Mobile-First, Accessible (WCAG AA), Rem-based.
+   Zero external resources: icons come from local Material Symbols (D-023).
+   ========================================================================== */
+
+.visually-hidden {
+  position: absolute;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  margin: -0.0625rem;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ================================ Layout ================================= */
+
+#procedures-app.is-loading {
+  cursor: progress;
+}
+
+.catalog-main {
+  max-width: 72rem;
+  gap: 1.25rem;
+
+  & .page-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+
+    & .page-title {
+      font-size: 1.375rem;
+      font-weight: 700;
+      color: var(--color-text-main);
+      letter-spacing: -0.01em;
+    }
+
+    & .page-subtitle {
+      /* #475569 keeps the 4.5:1 ratio required by WCAG AA on this background */
+      font-size: 0.875rem;
+      color: #475569;
+      line-height: 1.5;
+    }
+  }
+
+  & .feedback-banner {
+    display: none;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    line-height: 1.4;
+
+    &.visible {
+      display: flex;
+    }
+
+    &.success {
+      background-color: var(--color-success-bg);
+      color: var(--color-success-text);
+      border: 1px solid var(--color-success-border);
+    }
+
+    &.error {
+      background-color: var(--color-danger-bg);
+      color: var(--color-danger-text);
+      border: 1px solid var(--color-danger-border);
+    }
+
+    & .banner-icon {
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    & .banner-text {
+      flex: 1;
+    }
+  }
+
+  & .toolbar {
+    background-color: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    & .search-form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.875rem;
+      align-items: end;
+
+      @media (min-width: 44rem) {
+        grid-template-columns: minmax(12rem, 2fr) repeat(2, minmax(8rem, 1fr)) auto;
+      }
+    }
+
+    & .create-btn {
+      align-self: stretch;
+
+      @media (min-width: 44rem) {
+        align-self: flex-end;
+        width: auto;
+      }
+    }
+  }
+
+  & .results-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    & .results-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+
+      & .results-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--color-text-main);
+      }
+
+      & .results-count {
+        font-size: 0.75rem;
+        color: var(--color-text-muted);
+      }
+    }
+
+    & .table-wrapper {
+      background-color: var(--color-card-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    & .empty-state {
+      background-color: var(--color-card-bg);
+      border: 1px dashed var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem 1rem;
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+    }
+  }
+}
+
+/* --- Contrast corrections over theme.css (WCAG AA, pending on D-029) ------ */
+
+#procedures-app .breadcrumbs-link {
+  color: var(--color-primary-hover);
+}
+
+#procedures-app .dashboard-footer {
+  color: #475569;
+}
+
+/* ============================ Form controls ============================== */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+
+  & .form-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-text-main);
+  }
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  & .input-icon {
+    position: absolute;
+    left: 0.75rem;
+    font-size: 1.125rem;
+    color: var(--color-text-muted);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  & .form-input {
+    padding-left: 2.25rem;
+  }
+}
+
+.form-input,
+.form-select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-card-bg);
+  color: var(--color-text-main);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 0.1875rem var(--color-primary-focus);
+  }
+
+  &::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.8;
+  }
+}
+
+.form-textarea {
+  min-height: 4.5rem;
+  padding: 0.625rem 0.75rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.form-checkbox {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 0.1875rem solid var(--color-primary-focus);
+    outline-offset: 0.125rem;
+  }
+}
+
+.checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+
+  & .form-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+}
+
+.form-error {
+  display: none;
+  font-size: 0.8125rem;
+  color: var(--color-danger-text);
+
+  &.visible {
+    display: block;
+  }
+}
+
+/* ================================ Buttons ================================ */
+
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast);
+
+  & .material-symbols-outlined {
+    font-size: 1.125rem;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 0.1875rem var(--color-primary-focus);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+.btn-primary {
+  /* --color-primary (4.1:1 over white) does not reach WCAG AA; the hover tone does (5.9:1) */
+  background-color: var(--color-primary-hover);
+  color: #ffffff;
+  border: 1px solid var(--color-primary-hover);
+
+  &:hover:not(:disabled) {
+    background-color: #075985;
+    border-color: #075985;
+  }
+
+  & .btn-spinner {
+    display: none;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  &.loading {
+    & .btn-spinner {
+      display: inline-block;
+    }
+  }
+}
+
+.btn-secondary {
+  background-color: var(--color-badge-bg);
+  color: var(--color-primary);
+  border: 1px solid var(--color-badge-hover);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-badge-hover);
+  }
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+
+  & .material-symbols-outlined {
+    font-size: 1.25rem;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-badge-bg);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 0.1875rem var(--color-primary-focus);
+  }
+
+  &.danger {
+    color: var(--color-danger-text);
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-danger-bg);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+/* ================================= Table ================================= */
+
+.procedures-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  & th,
+  & td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  & thead th {
+    background-color: #f8fafc;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--color-text-muted);
+    border-bottom: 1px solid var(--color-border);
+    white-space: nowrap;
+  }
+
+  & tbody tr {
+    border-bottom: 1px solid #f1f5f9;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background-color: #f8fafc;
+    }
+  }
+
+  & .actions-cell {
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  &.read-only {
+    & .col-actions {
+      display: none;
+    }
+  }
+
+  & .status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+
+    &.active {
+      background-color: var(--color-success-bg);
+      color: var(--color-success-text);
+      border: 1px solid var(--color-success-border);
+    }
+
+    &.inactive {
+      background-color: var(--color-bg-page);
+      color: var(--color-text-muted);
+      border: 1px solid var(--color-border);
+    }
+  }
+}
+
+/* ================================ Dialog ================================= */
+
+.form-dialog {
+  width: min(calc(100% - 2rem), 34rem);
+  max-height: 90vh;
+  max-height: 90dvh;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-card-bg);
+  color: var(--color-text-main);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+
+  &::backdrop {
+    background-color: rgba(15, 23, 42, 0.55);
+  }
+
+  & .procedure-form {
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+
+    & .dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem 0.75rem 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+
+      & .dialog-title {
+        font-size: 1.0625rem;
+        font-weight: 700;
+        color: var(--color-text-main);
+      }
+    }
+
+    & .dialog-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      overflow-y: auto;
+    }
+
+    & .dialog-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+      padding: 0.75rem 1.25rem 1.25rem 1.25rem;
+      border-top: 1px solid var(--color-border);
+
+      @media (min-width: 30rem) {
+        flex-direction: row;
+        justify-content: flex-end;
+      }
+    }
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ====================== Responsive: stacked table ======================== */
+
+@media (max-width: 48rem) {
+  .procedures-table {
+    & thead {
+      display: none;
+    }
+
+    & tbody tr {
+      display: block;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    & tbody td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.375rem 1rem;
+      text-align: right;
+
+      &::before {
+        content: attr(data-label);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--color-text-muted);
+        text-align: left;
+      }
+    }
+
+    & tbody td.actions-cell {
+      justify-content: flex-end;
+      gap: 0.5rem;
+
+      &::before {
+        margin-right: auto;
+      }
+    }
+  }
+}
+
+@media (max-width: 36rem) {
+  .catalog-main {
+    padding: 1rem;
+  }
+}

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Servicio de Radiodiagnóstico - Maestro de Pacientes">
+  <title>Maestro de Pacientes - Radiodiagnóstico</title>
+  <link rel="stylesheet" href="assets/fonts/material-symbols.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/patients.css">
+  <script type="module" src="js/patients.js"></script>
+</head>
+<body>
+
+  <div class="dashboard-layout" id="patients-app" role="region" aria-label="Maestro de pacientes">
+    <header class="dashboard-header">
+      <div class="header-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="material-symbols-outlined badge-icon">local_hospital</span>
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">Hospital General</span>
+          <span class="brand-subtitle">Servicio de Radiodiagnóstico</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="user-profile">
+          <span class="user-name" id="user-display-name">Usuario</span>
+          <span class="user-role-label" id="user-role-badge"></span>
+        </div>
+        <button type="button" class="btn-logout" id="btn-logout" aria-label="Cerrar sesión">
+          <span class="material-symbols-outlined logout-icon" aria-hidden="true">logout</span>
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard-main patients-main">
+      <nav class="breadcrumbs-nav" aria-label="Ruta de navegación">
+        <ol class="breadcrumbs-list">
+          <li class="breadcrumbs-item">
+            <a href="dashboard.html" class="breadcrumbs-link" id="btn-back-dashboard">
+              <span class="material-symbols-outlined breadcrumbs-icon" aria-hidden="true">home</span>
+              <span>Panel Principal</span>
+            </a>
+          </li>
+          <li class="breadcrumbs-separator" aria-hidden="true">
+            <span class="material-symbols-outlined">chevron_right</span>
+          </li>
+          <li class="breadcrumbs-item current" aria-current="page">
+            <span>Maestro de pacientes</span>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Búsqueda multicriterio (CU-ADM-10) y acceso al alta (CU-ADM-01) -->
+      <section class="toolbar-section" aria-labelledby="patients-page-title">
+        <div class="toolbar-header">
+          <div class="toolbar-title-group">
+            <div class="brand-badge toolbar-icon-badge" aria-hidden="true">
+              <span class="material-symbols-outlined badge-icon">person_search</span>
+            </div>
+            <div>
+              <h1 class="page-title" id="patients-page-title">Búsqueda y Consulta de Pacientes</h1>
+              <p class="page-subtitle">Localice pacientes en el censo mediante filtros multicriterio, consulte su ficha o dé de alta un nuevo paciente.</p>
+            </div>
+          </div>
+        </div>
+
+        <form id="patient-search-form" class="search-form" novalidate>
+          <div class="filters-grid">
+            <div class="form-field">
+              <label for="filter-dni" class="field-label">DNI / NIE</label>
+              <input
+                type="text"
+                id="filter-dni"
+                name="dni"
+                class="field-input"
+                maxlength="9"
+                placeholder="Ej. 12345678Z"
+                autocomplete="off">
+            </div>
+
+            <div class="form-field">
+              <label for="filter-sip" class="field-label">Código SIP</label>
+              <input
+                type="text"
+                id="filter-sip"
+                name="sip"
+                class="field-input"
+                maxlength="15"
+                placeholder="Ej. 12345678"
+                autocomplete="off">
+            </div>
+
+            <div class="form-field">
+              <label for="filter-name" class="field-label">Nombre o apellidos</label>
+              <input
+                type="text"
+                id="filter-name"
+                name="name"
+                class="field-input"
+                maxlength="100"
+                placeholder="Ej. Pérez García"
+                autocomplete="off">
+            </div>
+
+            <div class="form-field">
+              <label for="filter-birthdate" class="field-label">Fecha de nacimiento</label>
+              <div class="date-input-wrapper">
+                <input
+                  type="text"
+                  id="filter-birthdate"
+                  name="birthDate"
+                  class="field-input"
+                  maxlength="10"
+                  placeholder="AAAA-MM-DD"
+                  autocomplete="off">
+                <button
+                  type="button"
+                  id="btn-birthdate-picker"
+                  class="btn-date-picker"
+                  aria-label="Abrir selector de fecha"
+                  title="Seleccionar fecha en calendario">
+                  <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
+                </button>
+                <input
+                  type="date"
+                  id="filter-birthdate-picker"
+                  class="sr-only-date-picker"
+                  tabindex="-1"
+                  aria-hidden="true">
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="filter-active" class="field-label">Estado</label>
+              <select id="filter-active" name="active" class="field-input">
+                <option value="">Todos</option>
+                <option value="true" selected>Solo activos</option>
+                <option value="false">Solo inactivos</option>
+              </select>
+            </div>
+          </div>
+
+          <p id="form-validation-error" class="inline-error" role="alert" aria-live="polite" hidden></p>
+
+          <div class="form-actions">
+            <div class="form-actions-left">
+              <button type="submit" class="btn-primary" id="btn-search-patients">
+                <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                <span>Buscar</span>
+              </button>
+              <button type="button" class="btn-secondary" id="btn-clear-filters">
+                <span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span>
+                <span>Limpiar filtros</span>
+              </button>
+            </div>
+            <button type="button" id="new-patient-btn" class="btn-success create-btn">
+              <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+              <span>Nuevo paciente</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+      <section class="results-section" aria-labelledby="results-section-title">
+        <div class="results-header">
+          <h2 class="section-title" id="results-section-title">Resultados de búsqueda</h2>
+          <span class="results-count" id="results-count">0 pacientes</span>
+        </div>
+
+        <div id="loading-indicator" class="loading-state" role="status" aria-live="polite" hidden>
+          <span class="material-symbols-outlined spin-icon" aria-hidden="true">progress_activity</span>
+          <span>Consultando censo de pacientes...</span>
+        </div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <span class="material-symbols-outlined empty-icon" aria-hidden="true">search_off</span>
+          <p id="empty-state-message" class="empty-message">No se encontraron pacientes coincidentes.</p>
+        </div>
+
+        <div class="table-responsive" id="results-table-wrapper" hidden>
+          <table class="patients-table" aria-label="Listado de pacientes encontrados">
+            <thead>
+              <tr>
+                <th scope="col">DNI</th>
+                <th scope="col">SIP</th>
+                <th scope="col">Nombre completo</th>
+                <th scope="col">Fecha nac.</th>
+                <th scope="col">Género</th>
+                <th scope="col">Teléfono</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="patients-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal de registro de nuevo paciente (CU-ADM-01) -->
+    <dialog
+      id="patient-dialog"
+      class="patient-dialog"
+      aria-labelledby="patient-dialog-title">
+      <form id="patient-form" class="patient-form" novalidate>
+        <div class="dialog-header">
+          <h2 class="dialog-title" id="patient-dialog-title">Registrar paciente</h2>
+          <button
+            type="button"
+            id="close-patient-dialog-btn"
+            class="icon-btn"
+            aria-label="Cerrar formulario">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="dialog-body">
+          <div
+            id="feedback-banner"
+            class="feedback-banner"
+            role="status"
+            aria-live="polite"
+            hidden>
+            <span class="material-symbols-outlined banner-icon" aria-hidden="true"></span>
+            <span id="feedback-message" class="banner-text"></span>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="dni" class="form-label">DNI *</label>
+              <input
+                type="text"
+                id="dni"
+                name="dni"
+                class="form-input"
+                placeholder="12345678A"
+                maxlength="9"
+                autocomplete="off"
+                required
+                aria-describedby="dni-error">
+              <span id="dni-error" class="form-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="sip" class="form-label">Tarjeta SIP *</label>
+              <input
+                type="text"
+                id="sip"
+                name="sip"
+                class="form-input"
+                maxlength="20"
+                autocomplete="off"
+                required
+                aria-describedby="sip-error">
+              <span id="sip-error" class="form-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="first-name" class="form-label">Nombre *</label>
+              <input
+                type="text"
+                id="first-name"
+                name="firstName"
+                class="form-input"
+                autocomplete="given-name"
+                required
+                aria-describedby="first-name-error">
+              <span id="first-name-error" class="form-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="last-name" class="form-label">Apellidos *</label>
+              <input
+                type="text"
+                id="last-name"
+                name="lastName"
+                class="form-input"
+                autocomplete="family-name"
+                required
+                aria-describedby="last-name-error">
+              <span id="last-name-error" class="form-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="birth-date" class="form-label">Fecha de nacimiento *</label>
+              <input
+                type="date"
+                id="birth-date"
+                name="birthDate"
+                class="form-input"
+                required
+                aria-describedby="birth-date-error">
+              <span id="birth-date-error" class="form-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="gender" class="form-label">Sexo *</label>
+              <select
+                id="gender"
+                name="gender"
+                class="form-select"
+                required
+                aria-describedby="gender-error">
+                <option value="">Seleccione una opción</option>
+                <option value="FEMALE">Femenino</option>
+                <option value="MALE">Masculino</option>
+                <option value="OTHER">Otro</option>
+              </select>
+              <span id="gender-error" class="form-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="phone" class="form-label">Teléfono</label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                class="form-input"
+                autocomplete="tel">
+            </div>
+
+            <div class="form-group">
+              <label for="email" class="form-label">Correo electrónico</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="form-input"
+                autocomplete="email"
+                aria-describedby="email-error">
+              <span id="email-error" class="form-error"></span>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="address" class="form-label">Dirección</label>
+              <textarea
+                id="address"
+                name="address"
+                class="form-textarea"
+                rows="2"
+                autocomplete="street-address"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialog-actions">
+          <button type="button" id="clear-form-btn" class="btn-secondary">Limpiar</button>
+          <button type="submit" id="register-patient-btn" class="btn-primary">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span id="submit-btn-text">Registrar paciente</span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Modal de detalle de ficha de paciente (CU-ADM-10) -->
+    <div
+      id="patient-detail-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-patient-title"
+      hidden>
+      <article class="modal-card">
+        <header class="modal-header">
+          <div class="modal-title-group">
+            <span class="material-symbols-outlined modal-icon" aria-hidden="true">badge</span>
+            <h2 class="modal-title" id="modal-patient-title">Ficha de Paciente</h2>
+          </div>
+          <button type="button" class="btn-icon-close" id="btn-close-modal" aria-label="Cerrar ficha">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <div class="modal-body">
+          <dl class="detail-grid">
+            <div class="detail-item">
+              <dt>ID</dt>
+              <dd id="detail-id">—</dd>
+            </div>
+            <div class="detail-item">
+              <dt>DNI</dt>
+              <dd id="detail-dni">—</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Código SIP</dt>
+              <dd id="detail-sip">—</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Nombre completo</dt>
+              <dd id="detail-fullname">—</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Fecha de nacimiento</dt>
+              <dd id="detail-birthdate">—</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Género</dt>
+              <dd id="detail-gender">—</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Teléfono</dt>
+              <dd id="detail-phone">—</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Correo electrónico</dt>
+              <dd id="detail-email">—</dd>
+            </div>
+            <div class="detail-item detail-item-full">
+              <dt>Dirección</dt>
+              <dd id="detail-address">—</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Estado</dt>
+              <dd id="detail-active">—</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Fecha de alta</dt>
+              <dd id="detail-created-at">—</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Última actualización</dt>
+              <dd id="detail-updated-at">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn-primary" id="btn-modal-close-footer">Cerrar</button>
+        </footer>
+      </article>
+    </div>
+
+    <footer class="dashboard-footer">
+      Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica · SESCAM
+    </footer>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+</body>
+</html>
