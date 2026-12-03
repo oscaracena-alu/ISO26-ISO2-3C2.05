@@ -1,13 +1,14 @@
-# Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica (SESCAM)
+# 🩻 Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica (SESCAM)
 
 **Asignatura:** Ingeniería del Software II<br>
 **Curso Académico:** 2026/2027<br>
 **Titulación:** Grado en Ingeniería Informática (UCLM)<br>
 **Grupo de Prácticas:** 3C2.05<br>
+**Última Release:** [`v0.1.0-alpha`](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/releases/tag/v0.1.0-alpha) · [Wiki del Proyecto](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/wiki) · [Planificación](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/wiki/Planificaci%C3%B3n) · [Gestión de Configuración](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/wiki/Gesti%C3%B3n-de-Configuraci%C3%B3n)
 
 ---
 
-## 1. Descripción del Proyecto
+## 🏥 1. Descripción del Proyecto
 
 El proyecto consiste en el desarrollo de un **Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica** para el Servicio de Salud de Castilla-La Mancha (**SESCAM**). Su propósito principal es gestionar de forma centralizada y eficiente el ciclo de vida completo de las pruebas diagnósticas e imagen médica, optimizando las agendas de trabajo, los recursos técnicos (salas y equipos) y la atención a los pacientes.
 
@@ -22,7 +23,7 @@ El proyecto consiste en el desarrollo de un **Sistema Integral de Gestión de Ra
 
 ---
 
-## 2. Tipos de Usuarios y Funcionalidades
+## 👥 2. Tipos de Usuarios y Funcionalidades
 
 El sistema da servicio a cuatro perfiles de usuario diferenciados:
 
@@ -54,7 +55,7 @@ El sistema da servicio a cuatro perfiles de usuario diferenciados:
 
 ---
 
-## 3. Catálogo de Pruebas Diagnósticas
+## 🔬 3. Catálogo de Pruebas Diagnósticas
 
 El sistema modela una colección parametrizable de modalidades radiológicas con requerimientos específicos de preparación, consentimiento informado, uso de contraste, salas y tiempos estimados:
 - **Radiografía convencional (Rx):** Tórax, extremidades, columna, abdomen.
@@ -65,7 +66,7 @@ El sistema modela una colección parametrizable de modalidades radiológicas con
 
 ---
 
-## 4. Metodología de Desarrollo: Proceso Unificado de Desarrollo (PUD)
+## 🔄 4. Metodología de Desarrollo: Proceso Unificado de Desarrollo (PUD)
 
 El desarrollo del proyecto se rige formalmente bajo el **Proceso Unificado de Desarrollo (PUD)**, fundamentado en tres pilares:
 
@@ -85,7 +86,7 @@ El desarrollo del proyecto se rige formalmente bajo el **Proceso Unificado de De
 
 ---
 
-## 5. Rol de la Inteligencia Artificial: Enfoque *Human-in-the-Loop* (AI4SE)
+## 🤖 5. Rol de la Inteligencia Artificial: Enfoque *Human-in-the-Loop* (AI4SE)
 
 El equipo aplica técnicas de **Inteligencia Artificial para la Ingeniería de Software (AI4SE)** bajo una estricta supervisión humana (*Spec-Driven Development*), descartando prácticas no controladas (*vibe coding*):
 
@@ -102,43 +103,45 @@ El equipo aplica técnicas de **Inteligencia Artificial para la Ingeniería de S
 
 ---
 
-## 6. Estructura del Repositorio y Arquitectura
+## 🏗️ 6. Estructura del Repositorio y Arquitectura
 
 El repositorio está estructurado siguiendo un desacoplamiento claro entre servicios y clientes:
 
 ```text
 ISO26-ISO2-3C2.05/
-├── servidor/           # Backend del sistema (módulos Maven en Java)
-├── cliente-web/        # Interfaz de usuario para entorno web y visor DICOM
-├── cliente-desktop/    # Cliente de escritorio Java Swing para estaciones clínicas
-├── .github/            # Plantillas de issues, workflows y configuración CI/CD
+├── pom.xml             # POM padre Maven multimódulo (radiodiagnostico)
+├── servidor/           # Backend REST (Spring Boot 3, Spring Security/JWT, JPA/H2)
+├── cliente-web/        # Frontend web responsive (HTML5, CSS3, JS ES6) y tests node:test
+├── cliente-desktop/    # Cliente de escritorio Java Swing (patrón Humble View)
+├── .github/            # Plantillas de issues/PR y workflows de CI
 ├── DECISIONS.md        # Registro formal de decisiones de diseño y arquitectura
 └── README.md           # Descripción general y guía del proyecto
 ```
 
-- **Backend Multimódulo:** El desarrollo del servidor se concibe como un proyecto Maven multimódulo, tratando los componentes de cada iteración de manera modular e independiente, comunicados a través de interfaces bien definidas.
+- **Proyecto Maven Multimódulo:** El repositorio se estructura como un proyecto Maven multimódulo (`radiodiagnostico`) que agrupa `servidor`, `cliente-web` y `cliente-desktop`, permitiendo compilar, testear y validar la cobertura de forma unificada con `mvn clean verify` (`D-003`).
 
 ---
 
-## 7. Gestión de Configuración y Trabajo Colaborativo
+## 📦 7. Gestión de Configuración y Trabajo Colaborativo
 
 - **Estrategia de Ramificación:** Implementación estricta de **Git Flow**. Quedan prohibidos los commits directos sobre la rama `main`. Toda incorporación de código se realiza mediante ramas `feature/*` y se integra mediante **Pull Requests** revisadas.
 - **Control de Versiones:** Aplicación de **Semantic Versioning** ([SemVer](https://semver.org/)) (`MAJOR.MINOR.PATCH`) para el etiquetado y evolución de cada componente y entrega.
+- **Matriz de Versiones por Release:** El historial de versiones de cada módulo por entrega publicada se mantiene actualizado en la Wiki ([Gestión de Configuración](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/wiki/Gesti%C3%B3n-de-Configuraci%C3%B3n)).
 - **Trazabilidad y Gestión de Tareas:**
   - Uso de **GitHub Projects** con un tablero Kanban simplificado.
   - Creación rigurosa de **GitHub Issues** vinculados a decisiones de equipo, documentando: objetivos y disciplinas RADIT, interfaces/contratos implicados, criterios de aceptación (*Definition of Done*) y estimación horaria.
 - **Registro de Decisiones ([DECISIONS.md](DECISIONS.md)):** Documento vivo donde se registra el contexto, alternativas evaluadas, justificación y consecuencias de cada decisión técnica o de gestión tomada por el equipo.
-- **Wiki del Repositorio:** Constituye la guía central de lectura y auditoría del proyecto. Centraliza las actas de reuniones semanales, especificaciones detalladas de casos de uso, diagramas UML (Visual Paradigm / PlantUML), imputación de horas y la sección de autoevaluación del equipo.
+- **Wiki del Repositorio:** Constituye la guía central de lectura y auditoría del proyecto ([Wiki](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/wiki)). Centraliza la planificación y seguimiento de iteraciones, las actas de reuniones semanales, especificaciones detalladas de casos de uso, diagramas UML/PlantUML, imputación de horas, informes de cobertura y la fe de erratas.
 
 ---
 
-## 8. Calidad del Software (ISO 25010)
+## 🛡️ 8. Calidad del Software (ISO 25010)
 
-El proyecto adopta un enfoque de **calidad por diseño** (*Quality by Design*), evaluando tanto requisitos funcionales como no funcionales basados en la norma **ISO 25010** (seguridad y privacidad de datos de salud, fiabilidad, mantenibilidad, rendimiento y compatibilidad con estándares clínicos).
+El proyecto adopta un enfoque de **calidad por diseño** (*Quality by Design*) basado en la norma **ISO/IEC 25010**, priorizando las cuatro subcaracterísticas seleccionadas en `D-008`: **estética de interfaces**, **utilización de recursos**, **autenticidad** y **confidencialidad**. Asimismo, el ciclo CI/Maven exige una **cobertura mínima de pruebas del 80 %** mediante JaCoCo (`servidor` y `cliente-desktop`) y `node --test --experimental-test-coverage` (`cliente-web`).
 
 ---
 
-## 9. Guía de Ejecución y Pruebas
+## 🚀 9. Guía de Ejecución y Pruebas
 
 ### 9.1. Requisitos Previos
 
@@ -216,18 +219,18 @@ El backend Spring Boot gestiona la lógica de negocio, la base de datos H2 embeb
   mvn -pl cliente-desktop package
 
   # 2. Ejecutar el archivo JAR generado
-  java -jar cliente-desktop/target/cliente-desktop-0.1.0-SNAPSHOT.jar
+  java -jar cliente-desktop/target/cliente-desktop-*.jar
   ```
 
 ---
 
 ### 9.6. Ejecución de Pruebas Automatizadas
 
-- **Ejecutar todas las pruebas de todos los módulos (Servidor, Desktop y Web):**
+- **Validación completa (compilación, tests y umbral de cobertura ≥ 80 %):**
   ```bash
-  mvn clean test
+  mvn clean verify
   ```
-  *(o `mvn verify` para ejecutar el ciclo de pruebas y validaciones completo)*
+  *(o `mvn clean test` si solo se desean ejecutar los tests sin la comprobación de cobertura)*
 
 - **Ejecución modular de pruebas:**
   - **Solo Servidor (Spring Boot Test, JUnit 5, MockMvc):**
