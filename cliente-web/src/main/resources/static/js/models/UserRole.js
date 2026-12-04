@@ -43,7 +43,8 @@ export const UserRole = {
         id: 'prescripcion-pruebas',
         icon: 'edit_document',
         title: 'Prescripción de pruebas',
-        description: 'Solicite pruebas con indicación clínica y prioridad.'
+        description: 'Solicite pruebas con indicación clínica y prioridad.',
+        route: 'prescription-create.html'
       },
       {
         id: 'seguimiento-periodico',
