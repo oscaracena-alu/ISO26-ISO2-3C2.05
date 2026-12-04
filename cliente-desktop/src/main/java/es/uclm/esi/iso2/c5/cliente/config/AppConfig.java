@@ -109,4 +109,11 @@ public record AppConfig(URI baseUri, Duration connectTimeout, Duration requestTi
     public URI proceduresByStatusEndpoint(boolean active) {
         return baseUri.resolve("/api/v1/procedures/status/" + active);
     }
+
+    /**
+     * Endpoint absoluto del caso de uso CU-MED-01 (prescripción de pruebas).
+     */
+    public URI prescriptionsEndpoint() {
+        return baseUri.resolve("/api/v1/prescriptions");
+    }
 }
