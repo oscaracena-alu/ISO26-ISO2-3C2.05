@@ -83,6 +83,13 @@ public class Prescription {
         }
     }
 
+    /**
+     * Marca la prescripción como citada tras asignarle una cita (CU-ADM-04).
+     */
+    public void markAsScheduled() {
+        this.status = PrescriptionStatus.SCHEDULED;
+    }
+
     public Long getId() { return id; }
     public Long getPatientId() { return patientId; }
     public Long getDoctorId() { return doctorId; }
