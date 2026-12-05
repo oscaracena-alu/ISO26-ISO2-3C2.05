@@ -34,6 +34,7 @@ public enum UserRole {
     ADMIN("Administrador", "Configure el sistema, los roles, la auditoría y las integraciones.",
             new Module("Configuración", "Defina protocolos, horarios y prioridades del servicio."),
             new Module("Tipos de prueba", "Gestione el catálogo de tipos de prueba y sus modalidades."),
+            new Module("Gestión de citas", "Asigne citas para prescripciones pendientes de programación."),
             new Module("Roles y permisos", "Administre identidades y control de acceso."),
             new Module("Auditoría", "Consulte accesos y actividad sobre datos clínicos protegidos."),
             new Module("Integraciones y métricas", "Supervise SSO, HCE, RIS/PACS y métricas globales.")),

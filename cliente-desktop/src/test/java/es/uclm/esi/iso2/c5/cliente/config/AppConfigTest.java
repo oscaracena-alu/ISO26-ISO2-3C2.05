@@ -210,6 +210,24 @@ class AppConfigTest {
         );
     }
 
+    @Test
+    @DisplayName("Construye el endpoint base de asignación de citas")
+    void buildsAppointmentsEndpointFromBaseUrl() {
+        AppConfig config = config("http://localhost:8080");
+
+        assertEquals(URI.create("http://localhost:8080/api/v1/appointments"),
+                config.appointmentsEndpoint());
+    }
+
+    @Test
+    @DisplayName("El endpoint de citas ignora la ruta base configurada")
+    void appointmentsEndpointIgnoresBasePath() {
+        AppConfig config = config("https://hospital.example.org/radiodiagnostico");
+
+        assertEquals(URI.create("https://hospital.example.org/api/v1/appointments"),
+                config.appointmentsEndpoint());
+    }
+
     private static AppConfig config(String baseUrl) {
         return new AppConfig(
                 URI.create(baseUrl),
