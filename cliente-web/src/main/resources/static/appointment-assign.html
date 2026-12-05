@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Servicio de Radiodiagnóstico - Asignación de citas">
+  <title>Asignación de citas - Servicio de Radiodiagnóstico</title>
+  <link rel="stylesheet" href="assets/fonts/material-symbols.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/appointment.css">
+</head>
+<body>
+
+  <div class="dashboard-layout" id="appointment-app" role="region" aria-label="Asignación de citas diagnósticas">
+    <header class="dashboard-header">
+      <div class="header-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="material-symbols-outlined badge-icon">local_hospital</span>
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">Hospital General</span>
+          <span class="brand-subtitle">Servicio de Radiodiagnóstico</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="user-profile">
+          <span class="user-name" id="appointment-user-name"></span>
+          <span class="user-role-label" id="appointment-role-label"></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-main appointment-main">
+      <nav class="breadcrumbs-nav" aria-label="Ruta de navegación">
+        <ol class="breadcrumbs-list">
+          <li class="breadcrumbs-item">
+            <a href="dashboard.html" class="breadcrumbs-link" id="appointment-back-btn">
+              <span class="material-symbols-outlined breadcrumbs-icon" aria-hidden="true">home</span>
+              <span>Panel Principal</span>
+            </a>
+          </li>
+          <li class="breadcrumbs-separator" aria-hidden="true">
+            <span class="material-symbols-outlined">chevron_right</span>
+          </li>
+          <li class="breadcrumbs-item current" aria-current="page">
+            <span>Asignación de citas</span>
+          </li>
+        </ol>
+      </nav>
+
+      <section class="page-heading" aria-labelledby="appointment-title">
+        <h1 class="page-title" id="appointment-title">Asignar cita para prueba solicitada</h1>
+        <p class="page-subtitle">
+          Programe una prescripción pendiente de cita en una sala compatible con la
+          modalidad de la prueba, dentro de la franja operativa de admisión.
+        </p>
+      </section>
+
+      <div class="feedback-banner" id="feedback-banner" role="status" aria-live="polite">
+        <span class="material-symbols-outlined banner-icon" id="banner-icon" aria-hidden="true">info</span>
+        <span class="banner-text" id="feedback-message"></span>
+      </div>
+
+      <div class="appointment-layout">
+        <aside class="appointment-info" aria-labelledby="appointment-info-title">
+          <h2 class="info-title" id="appointment-info-title">Antes de asignar</h2>
+          <ul class="info-list">
+            <li>La prescripción debe estar en estado <strong>pendiente de cita</strong>.</li>
+            <li>La sala debe estar operativa y ser compatible con la modalidad de la prueba.</li>
+            <li>La franja operativa es de <strong>lunes a viernes, de 08:00 a 20:00</strong>.</li>
+            <li>La fecha y hora de inicio deben ser futuras.</li>
+            <li>La hora de fin la calcula el servidor con la duración del catálogo.</li>
+          </ul>
+          <p class="info-note">
+            Mientras no existan las consultas de apoyo, introduzca los identificadores
+            numéricos de la prescripción y de la sala. El servidor los validará.
+          </p>
+        </aside>
+
+        <section class="appointment-card" aria-labelledby="appointment-form-title">
+          <header class="card-header">
+            <h2 class="card-title" id="appointment-form-title">Datos de la cita</h2>
+            <p class="card-subtitle">Los campos marcados con * son obligatorios.</p>
+          </header>
+
+          <form class="appointment-form" id="appointment-form" novalidate>
+            <ul class="validation-errors" id="validation-errors" aria-live="polite" hidden></ul>
+
+            <fieldset class="form-section">
+              <legend class="section-legend">Prescripción y sala</legend>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="prescription-id">Prescripción (ID) *</label>
+                  <input
+                    type="number"
+                    id="prescription-id"
+                    name="prescriptionId"
+                    class="form-input"
+                    min="1"
+                    step="1"
+                    placeholder="Ej. 1001"
+                    required
+                    aria-required="true"
+                    aria-describedby="prescription-help"
+                  >
+                  <p class="field-help" id="prescription-help">
+                    Identificador de una prescripción pendiente de cita.
+                  </p>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="room-id">Sala (ID) *</label>
+                  <input
+                    type="number"
+                    id="room-id"
+                    name="roomId"
+                    class="form-input"
+                    min="1"
+                    step="1"
+                    placeholder="Ej. 5"
+                    required
+                    aria-required="true"
+                    aria-describedby="room-help"
+                  >
+                  <p class="field-help" id="room-help">
+                    Sala activa y compatible con la modalidad de la prueba.
+                  </p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend class="section-legend">Programación</legend>
+
+              <div class="form-group">
+                <label class="form-label" for="scheduled-start">Fecha y hora de inicio *</label>
+                <input
+                  type="datetime-local"
+                  id="scheduled-start"
+                  name="scheduledStart"
+                  class="form-input"
+                  required
+                  aria-required="true"
+                  aria-describedby="scheduled-start-help"
+                >
+                <p class="field-help" id="scheduled-start-help">
+                  Fecha futura, de lunes a viernes y dentro de la franja de 08:00 a 20:00.
+                </p>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="notes">Notas</label>
+                <textarea
+                  id="notes"
+                  name="notes"
+                  class="form-input form-textarea"
+                  rows="4"
+                  maxlength="500"
+                  placeholder="Accesibilidad, preparación especial u otras indicaciones para la cita."
+                  aria-describedby="notes-help notes-counter"
+                ></textarea>
+                <div class="field-meta">
+                  <span class="field-help" id="notes-help">
+                    Opcional. Máximo 500 caracteres.
+                  </span>
+                  <span class="char-counter" id="notes-counter" aria-hidden="true">0 / 500</span>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="form-actions">
+              <a class="btn-secondary" href="dashboard.html" id="cancel-appointment-btn">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                <span>Cancelar</span>
+              </a>
+              <button type="submit" class="btn-primary" id="submit-appointment-btn">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span id="submit-btn-text">Asignar cita</span>
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <footer class="dashboard-footer">
+      Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica · SESCAM
+    </footer>
+  </div>
+
+  <script type="module" src="js/appointment-assign.js"></script>
+</body>
+</html>
