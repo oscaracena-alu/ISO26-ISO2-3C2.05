@@ -116,4 +116,11 @@ public record AppConfig(URI baseUri, Duration connectTimeout, Duration requestTi
     public URI prescriptionsEndpoint() {
         return baseUri.resolve("/api/v1/prescriptions");
     }
+
+    /**
+     * Endpoint absoluto del caso de uso CU-ADM-04 (asignación de citas).
+     */
+    public URI appointmentsEndpoint() {
+        return baseUri.resolve("/api/v1/appointments");
+    }
 }

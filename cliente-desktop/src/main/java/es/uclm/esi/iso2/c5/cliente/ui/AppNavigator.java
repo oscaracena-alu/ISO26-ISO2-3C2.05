@@ -1,13 +1,16 @@
 package es.uclm.esi.iso2.c5.cliente.ui;
 
 import es.uclm.esi.iso2.c5.cliente.config.AppConfig;
+import es.uclm.esi.iso2.c5.cliente.controller.AppointmentAssignController;
 import es.uclm.esi.iso2.c5.cliente.controller.LoginController;
 import es.uclm.esi.iso2.c5.cliente.controller.PatientRegistrationDesktopController;
 import es.uclm.esi.iso2.c5.cliente.controller.PatientSearchController;
 import es.uclm.esi.iso2.c5.cliente.controller.ProcedureCatalogDesktopController;
 import es.uclm.esi.iso2.c5.cliente.model.SessionToken;
 import es.uclm.esi.iso2.c5.cliente.model.UserRole;
+import es.uclm.esi.iso2.c5.cliente.net.AppointmentApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.AuthApiClient;
+import es.uclm.esi.iso2.c5.cliente.net.HttpAppointmentApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.HttpProcedureApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.HttpRoleApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.PatientApiClient;
@@ -41,6 +44,9 @@ public class AppNavigator implements Navigator {
 
     /** Título del módulo que aloja el catálogo de tipos de prueba (CU-SYS-02). */
     static final String PROCEDURE_CATALOG_MODULE = "Tipos de prueba";
+
+    /** Título del módulo que aloja la asignación de citas (CU-ADM-04). */
+    static final String APPOINTMENT_ASSIGN_MODULE = "Gestión de citas";
 
     private final AuthApiClient authApiClient;
     private final PatientApiClient patientApiClient;
@@ -149,6 +155,12 @@ public class AppNavigator implements Navigator {
                     owner -> openProcedureCatalog(owner, session)));
         }
 
+        if (session.userRole() == UserRole.ADMISSION || session.userRole() == UserRole.ADMIN) {
+            actions.put(APPOINTMENT_ASSIGN_MODULE, new MainFrame.ModuleAction(
+                    "Asignar cita",
+                    owner -> openAppointmentAssign(owner, session)));
+        }
+
         return actions;
     }
 
@@ -198,6 +210,20 @@ public class AppNavigator implements Navigator {
         if (oldFrame != null && oldFrame != searchView) {
             oldFrame.dispose();
         }
+    }
+
+    /**
+     * CU-ADM-04: abre el formulario de asignación de citas para prescripciones
+     * pendientes de programación.
+     */
+    private void openAppointmentAssign(Window owner, SessionToken session) {
+        AppointmentApiClient appointmentApiClient = new HttpAppointmentApiClient(config);
+        SwingAppointmentAssignView view = new SwingAppointmentAssignView();
+
+        AppointmentAssignController controller =
+                new AppointmentAssignController(view, appointmentApiClient, tokenStore);
+        view.setController(controller);
+        view.render(owner);
     }
 
     /**
