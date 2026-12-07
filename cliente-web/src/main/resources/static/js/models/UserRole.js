@@ -63,7 +63,8 @@ export const UserRole = {
         id: 'informes-clinicos',
         icon: 'description',
         title: 'Informes clínicos',
-        description: 'Cree y consulte informes vinculados a estudios DICOM.'
+        description: 'Cree y consulte informes vinculados a estudios DICOM.',
+        route: 'imaging-viewer.html'
       },
       {
         id: 'estadisticas',
