@@ -22,6 +22,7 @@ public class AppointmentWebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         appointmentAuthInterceptorProvider.ifAvailable(interceptor ->
                 registry.addInterceptor(interceptor)
-                        .addPathPatterns("/api/v1/appointments", "/api/v1/appointments/**"));
+                        .addPathPatterns("/api/v1/appointments", "/api/v1/appointments/**")
+                        .excludePathPatterns("/api/v1/appointments/*/execution"));
     }
 }
