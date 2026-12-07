@@ -118,11 +118,12 @@ describe('DashboardController Unit Tests', () => {
     assert.equal(data.rawRole, 'DOCTOR');
     assert.equal(data.role.key, 'DOCTOR');
     assert.equal(data.role.displayName, 'Médico');
-    assert.equal(data.role.modules.length, 4);
+    assert.equal(data.role.modules.length, 5);
 
     const moduleTitles = data.role.modules.map((m) => m.title);
     assert.deepEqual(moduleTitles, [
       'Prescripción de pruebas',
+      'Realización de pruebas',
       'Seguimiento periódico',
       'Informes clínicos',
       'Estadísticas'

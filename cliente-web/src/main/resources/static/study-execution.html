@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Servicio de Radiodiagnóstico - Registro de realización de pruebas e incidencias">
+  <title>Realización de pruebas - Servicio de Radiodiagnóstico</title>
+  <link rel="stylesheet" href="assets/fonts/material-symbols.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/prescription.css">
+</head>
+<body>
+
+  <div class="dashboard-layout" id="study-execution-app" role="region" aria-label="Registro de realización de prueba e incidencias">
+    <header class="dashboard-header">
+      <div class="header-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="material-symbols-outlined badge-icon">local_hospital</span>
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">Hospital General</span>
+          <span class="brand-subtitle">Servicio de Radiodiagnóstico</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="user-profile">
+          <span class="user-name" id="execution-user-name"></span>
+          <span class="user-role-label" id="execution-role-label"></span>
+        </div>
+        <button type="button" class="btn-logout" id="execution-logout-btn" aria-label="Cerrar sesión">
+          <span class="material-symbols-outlined logout-icon" aria-hidden="true">logout</span>
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard-main prescription-main">
+      <nav class="breadcrumbs-nav" aria-label="Ruta de navegación">
+        <ol class="breadcrumbs-list">
+          <li class="breadcrumbs-item">
+            <a href="dashboard.html" class="breadcrumbs-link" id="execution-back-btn">
+              <span class="material-symbols-outlined breadcrumbs-icon" aria-hidden="true">home</span>
+              <span>Panel Principal</span>
+            </a>
+          </li>
+          <li class="breadcrumbs-separator" aria-hidden="true">
+            <span class="material-symbols-outlined">chevron_right</span>
+          </li>
+          <li class="breadcrumbs-item current" aria-current="page">
+            <span>Realización de pruebas</span>
+          </li>
+        </ol>
+      </nav>
+
+      <section class="page-heading" aria-labelledby="execution-title">
+        <h1 class="page-title" id="execution-title">Registrar realización de prueba e incidencias</h1>
+        <p class="page-subtitle">
+          Documente la ejecución técnica de la cita programada, el identificador del estudio DICOM
+          y cualquier incidencia operativa o técnica ocurrida en sala.
+        </p>
+      </section>
+
+      <div class="feedback-banner" id="feedback-banner" role="status" aria-live="polite">
+        <span class="material-symbols-outlined banner-icon" id="banner-icon" aria-hidden="true">info</span>
+        <span class="banner-text" id="feedback-message"></span>
+      </div>
+
+      <section class="prescription-card" aria-labelledby="execution-form-title">
+        <header class="card-header">
+          <h2 class="card-title" id="execution-form-title">Datos de realización técnica</h2>
+          <p class="card-subtitle">Los campos marcados con * son obligatorios.</p>
+        </header>
+
+        <form class="prescription-form" id="study-execution-form" novalidate>
+          <ul class="validation-errors" id="validation-errors" aria-live="polite" hidden></ul>
+
+          <fieldset class="form-section">
+            <legend class="section-legend">Identificación de cita y estudio DICOM</legend>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="appointment-id">ID de Cita *</label>
+                <input
+                  type="number"
+                  id="appointment-id"
+                  name="appointmentId"
+                  class="form-input"
+                  min="1"
+                  step="1"
+                  placeholder="Ej. 5001"
+                  required
+                  aria-required="true"
+                >
+                <p class="field-help">Identificador numérico de la cita en estado SCHEDULED.</p>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="executed-at">Fecha y hora de ejecución *</label>
+                <input
+                  type="datetime-local"
+                  id="executed-at"
+                  name="executedAt"
+                  class="form-input"
+                  required
+                  aria-required="true"
+                >
+                <p class="field-help">Fecha y hora efectiva de realización de la prueba.</p>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="dicom-study-uid">UID de Estudio DICOM *</label>
+              <input
+                type="text"
+                id="dicom-study-uid"
+                name="dicomStudyUid"
+                class="form-input"
+                maxlength="128"
+                placeholder="Ej. 1.2.840.113619.2.55.3.604688119.868.1700000001.1"
+                required
+                aria-required="true"
+              >
+              <div class="field-footer">
+                <span class="field-help">Identificador único del estudio en PACS/RIS.</span>
+                <span class="char-counter" id="dicom-uid-counter">0 / 128</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend class="section-legend">Incidencias y notas técnicas</legend>
+
+            <div class="form-group">
+              <label class="checkbox-label" for="has-incidents">
+                <input type="checkbox" id="has-incidents" name="hasIncidents">
+                <span>Se han producido incidencias durante la realización de la prueba</span>
+              </label>
+            </div>
+
+            <div class="form-group" id="incident-description-group" hidden>
+              <label class="form-label" for="incident-description">Descripción de la incidencia *</label>
+              <textarea
+                id="incident-description"
+                name="incidentDescription"
+                class="form-textarea"
+                rows="3"
+                maxlength="2000"
+                placeholder="Describa la anomalía o incidencia ocurrida durante el procedimiento..."
+              ></textarea>
+              <div class="field-footer">
+                <span class="field-help">Obligatoria si se marca la existencia de incidencias.</span>
+                <span class="char-counter" id="incident-description-counter">0 / 2000</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="technical-notes">Notas técnicas (opcional)</label>
+              <textarea
+                id="technical-notes"
+                name="technicalNotes"
+                class="form-textarea"
+                rows="3"
+                maxlength="2000"
+                placeholder="Parámetros técnicos, repeticiones de serie o aclaraciones..."
+              ></textarea>
+              <div class="field-footer">
+                <span class="field-help">Máximo 2000 caracteres.</span>
+                <span class="char-counter" id="technical-notes-counter">0 / 2000</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button type="reset" class="btn-secondary" id="reset-execution-btn">Limpiar</button>
+            <button type="submit" class="btn-primary" id="submit-execution-btn">
+              <span class="material-symbols-outlined btn-icon" aria-hidden="true">task_alt</span>
+              <span id="submit-btn-text">Registrar ejecución</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/study-execution.js"></script>
+</body>
+</html>

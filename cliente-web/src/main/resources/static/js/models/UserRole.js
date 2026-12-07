@@ -47,6 +47,13 @@ export const UserRole = {
         route: 'prescription-create.html'
       },
       {
+        id: 'realizacion-pruebas',
+        icon: 'task_alt',
+        title: 'Realización de pruebas',
+        description: 'Registre la ejecución técnica de pruebas citadas e incidencias.',
+        route: 'study-execution.html'
+      },
+      {
         id: 'seguimiento-periodico',
         icon: 'update',
         title: 'Seguimiento periódico',
