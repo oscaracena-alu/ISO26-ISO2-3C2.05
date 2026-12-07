@@ -126,6 +126,10 @@ public class Appointment {
         return status;
     }
 
+    public void setStatus(AppointmentStatus status) {
+        this.status = status;
+    }
+
     public String getNotes() {
         return notes;
     }

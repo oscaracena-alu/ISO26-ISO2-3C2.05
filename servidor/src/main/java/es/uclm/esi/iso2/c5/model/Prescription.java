@@ -90,6 +90,13 @@ public class Prescription {
         this.status = PrescriptionStatus.SCHEDULED;
     }
 
+    /**
+     * Marca la prescripción como completada tras registrar la realización de la prueba (CU-MED-05).
+     */
+    public void markAsCompleted() {
+        this.status = PrescriptionStatus.COMPLETED;
+    }
+
     public Long getId() { return id; }
     public Long getPatientId() { return patientId; }
     public Long getDoctorId() { return doctorId; }
