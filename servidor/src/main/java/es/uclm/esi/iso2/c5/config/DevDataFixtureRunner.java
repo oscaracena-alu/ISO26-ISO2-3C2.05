@@ -1,8 +1,16 @@
 package es.uclm.esi.iso2.c5.config;
 
+import es.uclm.esi.iso2.c5.model.Appointment;
+import es.uclm.esi.iso2.c5.model.DiagnosticRoom;
 import es.uclm.esi.iso2.c5.model.Patient;
+import es.uclm.esi.iso2.c5.model.Prescription;
+import es.uclm.esi.iso2.c5.model.PrescriptionPriority;
+import es.uclm.esi.iso2.c5.model.RoomStatus;
 import es.uclm.esi.iso2.c5.model.User;
+import es.uclm.esi.iso2.c5.repository.AppointmentRepository;
+import es.uclm.esi.iso2.c5.repository.DiagnosticRoomRepository;
 import es.uclm.esi.iso2.c5.repository.PatientRepository;
+import es.uclm.esi.iso2.c5.repository.PrescriptionRepository;
 import es.uclm.esi.iso2.c5.repository.UserRepository;
 import es.uclm.esi.iso2.c5.model.Procedure;
 import es.uclm.esi.iso2.c5.repository.ProcedureRepository;
@@ -15,6 +23,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 
 
 /**
@@ -30,19 +40,34 @@ public class DevDataFixtureRunner implements CommandLineRunner {
     private final UserRepository userRepository;
     private final ProcedureRepository procedureRepository;
     private final PatientRepository patientRepository;
+    private final DiagnosticRoomRepository diagnosticRoomRepository;
+    private final PrescriptionRepository prescriptionRepository;
+    private final AppointmentRepository appointmentRepository;
     private final PasswordEncoder passwordEncoder;
 
     public DevDataFixtureRunner(UserRepository userRepository, ProcedureRepository procedureRepository,
                                 PasswordEncoder passwordEncoder) {
-        this(userRepository, procedureRepository, null, passwordEncoder);
+        this(userRepository, procedureRepository, null, null, null, null, passwordEncoder);
+    }
+
+    public DevDataFixtureRunner(UserRepository userRepository, ProcedureRepository procedureRepository,
+                                PatientRepository patientRepository, PasswordEncoder passwordEncoder) {
+        this(userRepository, procedureRepository, patientRepository, null, null, null, passwordEncoder);
     }
 
     @Autowired
     public DevDataFixtureRunner(UserRepository userRepository, ProcedureRepository procedureRepository,
-                                PatientRepository patientRepository, PasswordEncoder passwordEncoder) {
+                                PatientRepository patientRepository,
+                                DiagnosticRoomRepository diagnosticRoomRepository,
+                                PrescriptionRepository prescriptionRepository,
+                                AppointmentRepository appointmentRepository,
+                                PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.procedureRepository = procedureRepository;
         this.patientRepository = patientRepository;
+        this.diagnosticRoomRepository = diagnosticRoomRepository;
+        this.prescriptionRepository = prescriptionRepository;
+        this.appointmentRepository = appointmentRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -217,7 +242,67 @@ public class DevDataFixtureRunner implements CommandLineRunner {
         seedPatient("99999999R", "01234567", "Lucía", "Ortega Morales", LocalDate.of(1999, 4, 30),
                 "OTHER", "+34699001122", "lucia.ortega@example.com", "Calle Paloma 10, Ciudad Real", false);
 
+        seedRoomsAndAppointments();
+
         log.info("====================================================================");
+    }
+
+    private void seedRoomsAndAppointments() {
+        if (diagnosticRoomRepository == null || prescriptionRepository == null
+                || appointmentRepository == null || patientRepository == null) {
+            return;
+        }
+        if (diagnosticRoomRepository.count() == 0) {
+            diagnosticRoomRepository.save(new DiagnosticRoom(
+                    "RX-01", "Sala Radiología Convencional 1", "Radiografía convencional",
+                    RoomStatus.ACTIVE, true));
+            diagnosticRoomRepository.save(new DiagnosticRoom(
+                    "TAC-01", "Sala TAC Multicorte 1", "TAC",
+                    RoomStatus.ACTIVE, true));
+            log.info("  -> Creadas salas diagnósticas de prueba (RX-01, TAC-01)");
+        }
+
+        if (appointmentRepository.count() > 0 || prescriptionRepository.count() > 0) {
+            return;
+        }
+
+        User doctor = userRepository.findByUsername("doctor.garcia").orElse(null);
+        List<Patient> patients = patientRepository.findAll();
+        List<Procedure> procedures = procedureRepository.findAll();
+        List<DiagnosticRoom> rooms = diagnosticRoomRepository.findAll();
+        if (doctor == null || patients.isEmpty() || procedures.isEmpty() || rooms.isEmpty()) {
+            return;
+        }
+
+        for (int i = 0; i < Math.min(2, patients.size()); i++) {
+            Patient patient = patients.get(i);
+            Procedure procedure = procedures.get(i % procedures.size());
+            DiagnosticRoom room = rooms.get(0);
+
+            Prescription prescription = new Prescription(
+                    patient.getId(),
+                    doctor.getId(),
+                    procedure.getId(),
+                    PrescriptionPriority.NORMAL,
+                    "Sintomatología de prueba para valoración diagnóstica.",
+                    "Indicación clínica de desarrollo para estudio radiológico.",
+                    "Fixture de desarrollo");
+            prescription.markAsScheduled();
+            Prescription savedPrescription = prescriptionRepository.save(prescription);
+
+            LocalDateTime start = LocalDateTime.now().plusDays(1).withHour(10 + i).withMinute(0).withSecond(0).withNano(0);
+            Appointment appointment = new Appointment(
+                    savedPrescription.getId(),
+                    patient.getId(),
+                    room.getId(),
+                    start,
+                    start.plusMinutes(30),
+                    "Cita de desarrollo lista para ejecución (CU-MED-05)",
+                    "admision.lopez");
+            Appointment savedAppointment = appointmentRepository.save(appointment);
+            log.info("  -> Creada cita de prueba SCHEDULED: appointmentId={} (paciente={}, sala={})",
+                    savedAppointment.getId(), patient.getDni(), room.getCode());
+        }
     }
 
     private void seedPatient(String dni, String sip, String firstName, String lastName,
