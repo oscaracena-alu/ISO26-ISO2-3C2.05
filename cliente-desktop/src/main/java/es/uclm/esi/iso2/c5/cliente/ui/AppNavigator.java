@@ -6,6 +6,7 @@ import es.uclm.esi.iso2.c5.cliente.controller.LoginController;
 import es.uclm.esi.iso2.c5.cliente.controller.PatientRegistrationDesktopController;
 import es.uclm.esi.iso2.c5.cliente.controller.PatientSearchController;
 import es.uclm.esi.iso2.c5.cliente.controller.ProcedureCatalogDesktopController;
+import es.uclm.esi.iso2.c5.cliente.controller.StudyExecutionController;
 import es.uclm.esi.iso2.c5.cliente.model.SessionToken;
 import es.uclm.esi.iso2.c5.cliente.model.UserRole;
 import es.uclm.esi.iso2.c5.cliente.net.AppointmentApiClient;
@@ -13,9 +14,11 @@ import es.uclm.esi.iso2.c5.cliente.net.AuthApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.HttpAppointmentApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.HttpProcedureApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.HttpRoleApiClient;
+import es.uclm.esi.iso2.c5.cliente.net.HttpStudyExecutionApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.PatientApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.ProcedureApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.RoleApiClient;
+import es.uclm.esi.iso2.c5.cliente.net.StudyExecutionApiClient;
 import es.uclm.esi.iso2.c5.cliente.security.TokenStore;
 
 import java.awt.Window;
@@ -161,6 +164,12 @@ public class AppNavigator implements Navigator {
                     owner -> openAppointmentAssign(owner, session)));
         }
 
+        if (session.userRole() == UserRole.DOCTOR) {
+            actions.put("Realización de pruebas", new MainFrame.ModuleAction(
+                    "Registrar realización",
+                    owner -> openStudyExecution(session)));
+        }
+
         return actions;
     }
 
@@ -224,6 +233,39 @@ public class AppNavigator implements Navigator {
                 new AppointmentAssignController(view, appointmentApiClient, tokenStore);
         view.setController(controller);
         view.render(owner);
+    }
+
+    /**
+     * CU-MED-05: reemplaza el marco actual por el formulario de registro de realización
+     * de prueba e incidencias, con cabecera y breadcrumbs hacia el Panel Principal.
+     */
+    private void openStudyExecution(SessionToken session) {
+        Rectangle bounds = null;
+        int extendedState = JFrame.NORMAL;
+        JFrame oldFrame = currentFrame;
+
+        if (oldFrame != null && oldFrame.isDisplayable()) {
+            bounds = oldFrame.getBounds();
+            extendedState = oldFrame.getExtendedState();
+        }
+
+        StudyExecutionApiClient apiClient = new HttpStudyExecutionApiClient(config);
+        SwingStudyExecutionView view = new SwingStudyExecutionView(
+                session, () -> navigateTo(session), this::logout);
+        if (bounds != null) {
+            view.setBounds(bounds);
+            view.setExtendedState(extendedState);
+        }
+        currentFrame = view;
+
+        StudyExecutionController controller =
+                new StudyExecutionController(view, apiClient, tokenStore);
+        view.setController(controller);
+        view.setVisible(true);
+
+        if (oldFrame != null && oldFrame != view) {
+            oldFrame.dispose();
+        }
     }
 
     /**

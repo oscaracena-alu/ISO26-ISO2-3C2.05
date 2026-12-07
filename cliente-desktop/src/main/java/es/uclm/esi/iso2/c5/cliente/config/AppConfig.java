@@ -123,4 +123,11 @@ public record AppConfig(URI baseUri, Duration connectTimeout, Duration requestTi
     public URI appointmentsEndpoint() {
         return baseUri.resolve("/api/v1/appointments");
     }
+
+    /**
+     * Endpoint absoluto del caso de uso CU-MED-05 (registro de realización e incidencias).
+     */
+    public URI studyExecutionEndpoint(Long appointmentId) {
+        return baseUri.resolve("/api/v1/appointments/" + appointmentId + "/execution");
+    }
 }
