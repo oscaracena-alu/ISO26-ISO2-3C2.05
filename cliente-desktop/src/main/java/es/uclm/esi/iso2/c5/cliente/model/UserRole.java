@@ -21,6 +21,7 @@ public enum UserRole {
             new Module("Incidencias y encuestas", "Comunique incidencias y valore la atención recibida.")),
     DOCTOR("Médico", "Gestione prescripciones, seguimientos periódicos e informes clínicos.",
             new Module("Prescripción de pruebas", "Solicite pruebas con indicación clínica y prioridad."),
+            new Module("Realización de pruebas", "Registre la ejecución técnica de pruebas citadas e incidencias."),
             new Module("Tipos de prueba", "Consulte el catálogo de tipos de prueba y sus modalidades."),
             new Module("Seguimiento periódico", "Programe revisiones y controles de sus pacientes."),
             new Module("Informes clínicos", "Cree y consulte informes vinculados a estudios DICOM."),
