@@ -1,12 +1,5 @@
 package es.uclm.esi.iso2.c5.cliente.net;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import es.uclm.esi.iso2.c5.cliente.config.AppConfig;
-import es.uclm.esi.iso2.c5.cliente.model.AppointmentCreateRequestDTO;
-import es.uclm.esi.iso2.c5.cliente.model.AppointmentResponseDTO;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -17,6 +10,15 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import es.uclm.esi.iso2.c5.cliente.config.AppConfig;
+import es.uclm.esi.iso2.c5.cliente.model.AppointmentCreateRequestDTO;
+import es.uclm.esi.iso2.c5.cliente.model.AppointmentRescheduleRequest;
+import es.uclm.esi.iso2.c5.cliente.model.AppointmentResponseDTO;
 
 /**
  * Implementación HTTP de {@link AppointmentApiClient} usando Java 21 HttpClient y Jackson.
@@ -39,6 +41,11 @@ public class HttpAppointmentApiClient implements AppointmentApiClient {
                         .build(),
                 config.requestTimeout(),
                 new ObjectMapper());
+    }
+    private static ObjectMapper defaultObjectMapper() {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.findAndRegisterModules();
+        return mapper;
     }
 
     HttpAppointmentApiClient(AppConfig config,
@@ -168,5 +175,46 @@ public class HttpAppointmentApiClient implements AppointmentApiClient {
             // No es JSON estándar de error.
         }
         return null;
+    }
+    @Override
+    public AppointmentResponseDTO rescheduleAppointment(Long appointmentId,
+                                                        AppointmentRescheduleRequest request,
+                                                        String token)
+            throws AppointmentApiException {
+        if (appointmentId == null || appointmentId <= 0) {
+            throw new IllegalArgumentException("appointmentId must be positive");
+        }
+        Objects.requireNonNull(request, "request");
+
+        URI endpoint = resolveRescheduleUri(appointmentId);
+        String payload = serializeObject(request);
+        HttpRequest httpRequest = newRequestBuilder(endpoint, token)
+                .PUT(HttpRequest.BodyPublishers.ofString(payload, StandardCharsets.UTF_8))
+                .build();
+
+        HttpResponse<String> response = send(httpRequest);
+        handleErrors(response);
+
+        try {
+            return objectMapper.readValue(response.body(), AppointmentResponseDTO.class);
+        } catch (JsonProcessingException ex) {
+            throw new AppointmentApiException(AppointmentApiException.Kind.UNEXPECTED_RESPONSE,
+                    response.statusCode(),
+                    "Formato de respuesta de cita inválido",
+                    null, ex);
+        }
+    }
+
+    private URI resolveRescheduleUri(Long appointmentId) {
+        String raw = config.appointmentsEndpoint().toString().replaceAll("/+$", "");
+        return URI.create(raw + "/" + appointmentId + "/reschedule");
+    }
+
+    private String serializeObject(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (JsonProcessingException ex) {
+            throw new IllegalArgumentException("Error al serializar petición de cita", ex);
+        }
     }
 }
