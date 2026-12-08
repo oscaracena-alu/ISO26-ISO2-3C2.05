@@ -128,6 +128,8 @@ describe('DashboardController Unit Tests', () => {
       'Informes clínicos',
       'Estadísticas'
     ]);
+    const dicomModule = data.role.modules.find((m) => m.id === 'informes-clinicos');
+    assert.equal(dicomModule.route, 'imaging-viewer.html');
     assert.match(data.formattedExpiration, /\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/);
   });
 
