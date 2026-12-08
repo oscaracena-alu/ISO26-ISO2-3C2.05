@@ -130,4 +130,24 @@ public record AppConfig(URI baseUri, Duration connectTimeout, Duration requestTi
     public URI studyExecutionEndpoint(Long appointmentId) {
         return baseUri.resolve("/api/v1/appointments/" + appointmentId + "/execution");
     }
+
+    /**
+     * Endpoint de listado de estudios de imagen e informes de un paciente (CU-MED-07).
+     */
+    public URI patientImagingStudiesEndpoint(Long patientId) {
+        Objects.requireNonNull(patientId, "patientId");
+        return baseUri.resolve("/api/v1/patients/" + patientId + "/imaging-studies");
+    }
+
+    /**
+     * Endpoint de detalle DICOM de un estudio (CU-MED-07).
+     *
+     * El UID se codifica para que pueda viajar con seguridad en la ruta.
+     */
+    public URI dicomStudyEndpoint(String studyUid) {
+        Objects.requireNonNull(studyUid, "studyUid");
+        String encoded = URLEncoder.encode(studyUid.trim(), StandardCharsets.UTF_8)
+                .replace("+", "%20");
+        return baseUri.resolve("/api/v1/imaging-studies/" + encoded + "/dicom");
+    }
 }

@@ -228,6 +228,37 @@ class AppConfigTest {
                 config.appointmentsEndpoint());
     }
 
+    @Test
+    @DisplayName("Construye el endpoint de estudios de imagen de un paciente")
+    void buildsPatientImagingStudiesEndpoint() {
+        AppConfig config = config("https://hospital.example.org/radiodiagnostico");
+
+        assertAll(
+                () -> assertEquals(
+                        URI.create("https://hospital.example.org/api/v1/patients/101/imaging-studies"),
+                        config.patientImagingStudiesEndpoint(101L)),
+                () -> assertThrows(NullPointerException.class,
+                        () -> config.patientImagingStudiesEndpoint(null))
+        );
+    }
+
+    @Test
+    @DisplayName("Construye y codifica el endpoint de detalle DICOM de un estudio")
+    void buildsDicomStudyEndpoint() {
+        AppConfig config = config("http://localhost:8080");
+
+        assertAll(
+                () -> assertEquals(
+                        URI.create("http://localhost:8080/api/v1/imaging-studies/1.2.840.1/dicom"),
+                        config.dicomStudyEndpoint(" 1.2.840.1 ")),
+                () -> assertEquals(
+                        URI.create("http://localhost:8080/api/v1/imaging-studies/1.2.840.1/dicom"),
+                        config.dicomStudyEndpoint("1.2.840.1")),
+                () -> assertThrows(NullPointerException.class,
+                        () -> config.dicomStudyEndpoint(null))
+        );
+    }
+
     private static AppConfig config(String baseUrl) {
         return new AppConfig(
                 URI.create(baseUrl),
