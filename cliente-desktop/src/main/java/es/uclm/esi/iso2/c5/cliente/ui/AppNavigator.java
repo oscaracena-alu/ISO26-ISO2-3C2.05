@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.c5.cliente.ui;
 
 import es.uclm.esi.iso2.c5.cliente.config.AppConfig;
 import es.uclm.esi.iso2.c5.cliente.controller.AppointmentAssignController;
+import es.uclm.esi.iso2.c5.cliente.controller.ImagingViewerController;
 import es.uclm.esi.iso2.c5.cliente.controller.LoginController;
 import es.uclm.esi.iso2.c5.cliente.controller.PatientRegistrationDesktopController;
 import es.uclm.esi.iso2.c5.cliente.controller.PatientSearchController;
@@ -12,9 +13,11 @@ import es.uclm.esi.iso2.c5.cliente.model.UserRole;
 import es.uclm.esi.iso2.c5.cliente.net.AppointmentApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.AuthApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.HttpAppointmentApiClient;
+import es.uclm.esi.iso2.c5.cliente.net.HttpImagingApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.HttpProcedureApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.HttpRoleApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.HttpStudyExecutionApiClient;
+import es.uclm.esi.iso2.c5.cliente.net.ImagingApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.PatientApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.ProcedureApiClient;
 import es.uclm.esi.iso2.c5.cliente.net.RoleApiClient;
@@ -50,6 +53,9 @@ public class AppNavigator implements Navigator {
 
     /** Título del módulo que aloja la asignación de citas (CU-ADM-04). */
     static final String APPOINTMENT_ASSIGN_MODULE = "Gestión de citas";
+
+    /** Título del módulo que aloja la consulta de informes e imágenes DICOM (CU-MED-07). */
+    static final String IMAGING_REPORTS_MODULE = "Informes clínicos";
 
     private final AuthApiClient authApiClient;
     private final PatientApiClient patientApiClient;
@@ -168,6 +174,9 @@ public class AppNavigator implements Navigator {
             actions.put("Realización de pruebas", new MainFrame.ModuleAction(
                     "Registrar realización",
                     owner -> openStudyExecution(session)));
+            actions.put(IMAGING_REPORTS_MODULE, new MainFrame.ModuleAction(
+                    "Consultar informes",
+                    owner -> openImagingViewer(session)));
         }
 
         return actions;
@@ -260,6 +269,39 @@ public class AppNavigator implements Navigator {
 
         StudyExecutionController controller =
                 new StudyExecutionController(view, apiClient, tokenStore);
+        view.setController(controller);
+        view.setVisible(true);
+
+        if (oldFrame != null && oldFrame != view) {
+            oldFrame.dispose();
+        }
+    }
+
+    /**
+     * CU-MED-07: reemplaza el marco actual por la vista de consulta de informes e
+     * imágenes DICOM, con cabecera y breadcrumbs hacia el Panel Principal.
+     */
+    private void openImagingViewer(SessionToken session) {
+        Rectangle bounds = null;
+        int extendedState = JFrame.NORMAL;
+        JFrame oldFrame = currentFrame;
+
+        if (oldFrame != null && oldFrame.isDisplayable()) {
+            bounds = oldFrame.getBounds();
+            extendedState = oldFrame.getExtendedState();
+        }
+
+        ImagingApiClient apiClient = new HttpImagingApiClient(config, tokenStore);
+        SwingImagingViewerView view = new SwingImagingViewerView(
+                session, () -> navigateTo(session), this::logout);
+        if (bounds != null) {
+            view.setBounds(bounds);
+            view.setExtendedState(extendedState);
+        }
+        currentFrame = view;
+
+        ImagingViewerController controller =
+                new ImagingViewerController(view, apiClient, tokenStore);
         view.setController(controller);
         view.setVisible(true);
 
