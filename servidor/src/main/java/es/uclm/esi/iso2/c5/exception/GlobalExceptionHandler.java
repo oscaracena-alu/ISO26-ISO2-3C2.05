@@ -151,6 +151,11 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage());
     }
 
+    @ExceptionHandler(PacsIntegrationException.class)
+    public ResponseEntity<Map<String, Object>> handlePacsIntegration(PacsIntegrationException ex) {
+        return buildResponse(HttpStatus.BAD_GATEWAY, "Bad Gateway", ex.getMessage());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> handleValidationExceptions(MethodArgumentNotValidException ex) {
         Map<String, String> fieldErrors = new HashMap<>();

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Servicio de Radiodiagnóstico - Consulta de informes e imágenes DICOM">
+  <title>Informes e imágenes DICOM - Servicio de Radiodiagnóstico</title>
+  <link rel="stylesheet" href="assets/fonts/material-symbols.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/imaging-viewer.css">
+</head>
+<body>
+
+  <div class="dashboard-layout" id="imaging-viewer-app" role="region" aria-label="Consulta de informes e imágenes DICOM">
+    <header class="dashboard-header">
+      <div class="header-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="material-symbols-outlined badge-icon">local_hospital</span>
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">Hospital General</span>
+          <span class="brand-subtitle">Servicio de Radiodiagnóstico</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="user-profile">
+          <span class="user-name" id="imaging-user-name"></span>
+          <span class="user-role-label" id="imaging-role-label"></span>
+        </div>
+        <button type="button" class="btn-logout" id="imaging-logout-btn" aria-label="Cerrar sesión">
+          <span class="material-symbols-outlined logout-icon" aria-hidden="true">logout</span>
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard-main imaging-main">
+      <nav class="breadcrumbs-nav" aria-label="Ruta de navegación">
+        <ol class="breadcrumbs-list">
+          <li class="breadcrumbs-item">
+            <a href="dashboard.html" class="breadcrumbs-link">
+              <span class="material-symbols-outlined breadcrumbs-icon" aria-hidden="true">home</span>
+              <span>Panel Principal</span>
+            </a>
+          </li>
+          <li class="breadcrumbs-separator" aria-hidden="true">
+            <span class="material-symbols-outlined">chevron_right</span>
+          </li>
+          <li class="breadcrumbs-item current" aria-current="page">
+            <span>Informes e imágenes DICOM</span>
+          </li>
+        </ol>
+      </nav>
+
+      <section class="page-heading" aria-labelledby="imaging-title">
+        <h1 class="page-title" id="imaging-title">Consulta de informes e imágenes DICOM</h1>
+        <p class="page-subtitle">
+          Consulte el historial radiológico de un paciente, revise el resumen de sus informes
+          y abra los metadatos DICOM, el informe firmado y las referencias WADO del estudio.
+        </p>
+      </section>
+
+      <div class="feedback-banner" id="feedback-banner" role="status" aria-live="polite">
+        <span class="material-symbols-outlined banner-icon" id="banner-icon" aria-hidden="true">info</span>
+        <span class="banner-text" id="feedback-message"></span>
+      </div>
+
+      <section class="imaging-card" aria-labelledby="search-card-title">
+        <header class="card-header">
+          <h2 class="card-title" id="search-card-title">Paciente a consultar</h2>
+          <p class="card-subtitle">Introduzca el identificador del paciente para recuperar sus estudios.</p>
+        </header>
+
+        <form class="search-form" id="imaging-search-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="patient-id">ID de Paciente *</label>
+            <input
+              type="number"
+              id="patient-id"
+              name="patientId"
+              class="form-input"
+              min="1"
+              step="1"
+              placeholder="Ej. 101"
+              required
+              aria-required="true"
+              aria-describedby="patient-id-help patient-id-error"
+            >
+            <p class="field-help" id="patient-id-help">Identificador numérico del paciente en el sistema.</p>
+            <p class="form-error" id="patient-id-error" role="alert" hidden></p>
+          </div>
+
+          <button type="submit" class="btn-primary" id="search-studies-btn">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="material-symbols-outlined btn-icon" aria-hidden="true">search</span>
+            <span id="search-btn-text">Buscar estudios</span>
+          </button>
+        </form>
+      </section>
+
+      <section class="imaging-card" id="studies-section" aria-labelledby="studies-title" hidden>
+        <header class="card-header results-header">
+          <div>
+            <h2 class="card-title" id="studies-title">Estudios e informes del paciente</h2>
+            <p class="card-subtitle">Seleccione un estudio para consultar sus metadatos DICOM.</p>
+          </div>
+          <span class="results-count" id="studies-count">0 estudios</span>
+        </header>
+
+        <div class="table-wrapper" id="studies-table-wrapper">
+          <table class="studies-table">
+            <caption class="visually-hidden">Listado de estudios radiológicos del paciente</caption>
+            <thead>
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Prueba</th>
+                <th scope="col">Informe</th>
+                <th scope="col">Imágenes</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="studies-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="empty-state" id="studies-empty" hidden>
+          <span class="material-symbols-outlined empty-icon" aria-hidden="true">radiology</span>
+          <p class="empty-title" id="studies-empty-message">Sin estudios</p>
+          <p class="empty-desc">El paciente no tiene estudios radiológicos registrados.</p>
+        </div>
+      </section>
+
+      <section class="imaging-card dicom-detail" id="dicom-detail-section" aria-labelledby="dicom-detail-title" hidden>
+        <header class="card-header results-header">
+          <div>
+            <h2 class="card-title" id="dicom-detail-title">Estudio DICOM e informe</h2>
+            <p class="card-subtitle">Metadatos del estudio, informe firmado y referencias WADO.</p>
+          </div>
+          <button type="button" class="btn-secondary" id="detail-close-btn">
+            <span class="material-symbols-outlined btn-icon" aria-hidden="true">close</span>
+            <span>Cerrar</span>
+          </button>
+        </header>
+
+        <div class="detail-body">
+          <dl class="detail-grid">
+            <div class="detail-item">
+              <dt class="detail-label">Study UID</dt>
+              <dd class="detail-value" id="detail-study-uid">—</dd>
+            </div>
+            <div class="detail-item">
+              <dt class="detail-label">Paciente</dt>
+              <dd class="detail-value" id="detail-patient-id">—</dd>
+            </div>
+            <div class="detail-item">
+              <dt class="detail-label">Modalidad</dt>
+              <dd class="detail-value" id="detail-modality">—</dd>
+            </div>
+            <div class="detail-item">
+              <dt class="detail-label">Series</dt>
+              <dd class="detail-value" id="detail-series-count">0 series</dd>
+            </div>
+          </dl>
+
+          <section class="report-block" aria-labelledby="report-block-title">
+            <h3 class="block-title" id="report-block-title">Informe radiológico</h3>
+            <p class="report-text" id="detail-report-text">Sin informe disponible para este estudio.</p>
+            <p class="report-signature">
+              Firmado por <strong id="detail-signed-by">No firmado</strong>
+              · <span id="detail-signed-at">—</span>
+            </p>
+          </section>
+
+          <section class="viewer-block" aria-labelledby="viewer-block-title">
+            <h3 class="block-title" id="viewer-block-title">Visor DICOM</h3>
+            <div class="preview-grid" id="dicom-preview-grid"></div>
+            <p class="viewer-note">
+              <span class="material-symbols-outlined note-icon" aria-hidden="true">info</span>
+              Visor simulado (RES-12): se muestran los metadatos y las referencias WADO del estudio,
+              sin descargar ficheros DICOM binarios en esta iteración.
+            </p>
+          </section>
+
+          <section class="urls-block" aria-labelledby="urls-block-title">
+            <h3 class="block-title" id="urls-block-title">Referencias WADO</h3>
+            <ul class="instance-urls" id="detail-instance-urls"></ul>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="dashboard-footer">
+      Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica · SESCAM
+    </footer>
+  </div>
+
+  <script type="module" src="js/imaging-viewer.js"></script>
+</body>
+</html>
