@@ -4,7 +4,7 @@
 **Curso Académico:** 2026/2027<br>
 **Titulación:** Grado en Ingeniería Informática (UCLM)<br>
 **Grupo de Prácticas:** 3C2.05<br>
-**Última Release:** [`v0.1.0-alpha`](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/releases/tag/v0.1.0-alpha) · [Wiki del Proyecto](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/wiki) · [Planificación](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/wiki/Planificaci%C3%B3n) · [Gestión de Configuración](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/wiki/Gesti%C3%B3n-de-Configuraci%C3%B3n)
+**Última Release:** [`v0.2.0`](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/releases/tag/v0.2.0) · [Wiki del Proyecto](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/wiki) · [Planificación](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/wiki/Planificaci%C3%B3n) · [Gestión de Configuración](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/wiki/Gesti%C3%B3n-de-Configuraci%C3%B3n) · [Manual de Usuario](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/wiki/Manual-de-Usuario)
 
 ---
 
@@ -279,3 +279,21 @@ El proyecto cuenta con **JaCoCo** configurado en el ciclo de construcción Maven
   - **Cliente Desktop:** `cliente-desktop/target/site/jacoco/index.html`
   - **Sitio global / Agregado:** `target/site/index.html`
   - **Reportes XML/TXT de Surefire:** `servidor/target/surefire-reports/` y `cliente-desktop/target/surefire-reports/`
+
+---
+
+## 🧪 10. Trabajos de Testing y Manual de Usuario
+
+### Repositorios de Prácticas de Testing
+
+Los trabajos prácticos específicos de pruebas y verificación desarrollados por el grupo están alojados en los siguientes repositorios:
+
+- **Testing Práctica 1:** [ISO2-2026-GrupoC2.05-Testing-P1](https://github.com/oscaracena-alu/ISO2-2026-GrupoC2.05-Testing-P1) ([Wiki](https://github.com/oscaracena-alu/ISO2-2026-GrupoC2.05-Testing-P1/wiki))
+- **Testing Práctica 2:** [ISO2-2026-GrupoC2.05-Testing-P2](https://github.com/oscaracena-alu/ISO2-2026-GrupoC2.05-Testing-P2) ([Wiki](https://github.com/oscaracena-alu/ISO2-2026-GrupoC2.05-Testing-P2/wiki))
+- **Testing Práctica 3:** [ISO2-2026-GrupoC2.05-Testing-P3](https://github.com/oscaracena-alu/ISO2-2026-GrupoC2.05-Testing-P3) ([Wiki](https://github.com/oscaracena-alu/ISO2-2026-GrupoC2.05-Testing-P3/wiki))
+
+*(El resumen y las memorias de esta parte están centralizados en [Parte Testing](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/wiki/Parte-Testing) dentro de la Wiki.)*
+
+### Manual de Usuario
+
+- La guía de uso de la aplicación (roles, flujos operativos y capturas) está disponible en la Wiki: **[Manual de Usuario](https://github.com/oscaracena-alu/ISO26-ISO2-3C2.05/wiki/Manual-de-Usuario)**.
