@@ -1,15 +1,5 @@
 package es.uclm.esi.iso2.c5.cliente.net;
 
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
-import es.uclm.esi.iso2.c5.cliente.config.AppConfig;
-import es.uclm.esi.iso2.c5.cliente.model.AppointmentCreateRequestDTO;
-import es.uclm.esi.iso2.c5.cliente.model.AppointmentResponseDTO;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
@@ -17,12 +7,23 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicReference;
 
+import org.junit.jupiter.api.AfterEach;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+
+import es.uclm.esi.iso2.c5.cliente.config.AppConfig;
+import es.uclm.esi.iso2.c5.cliente.model.AppointmentCreateRequestDTO;
+import es.uclm.esi.iso2.c5.cliente.model.AppointmentResponseDTO;
 
 class HttpAppointmentApiClientTest {
 
@@ -304,5 +305,100 @@ class HttpAppointmentApiClientTest {
     @FunctionalInterface
     private interface ExchangeHandler {
         void handle(HttpExchange exchange) throws IOException;
+    }
+
+    @Test
+    @DisplayName("TC-DSK-04: 200 OK en reschedule envía PUT y Bearer y deserializa respuesta")
+    void rescheduleAppointmentReturnsResponseOn200() throws Exception {
+        AtomicReference<String> method = new AtomicReference<>();
+        AtomicReference<String> path = new AtomicReference<>();
+        AtomicReference<String> auth = new AtomicReference<>();
+        AtomicReference<String> body = new AtomicReference<>();
+
+        respond("/api/v1/appointments/5001/reschedule", exchange -> {
+            method.set(exchange.getRequestMethod());
+            path.set(exchange.getRequestURI().getPath());
+            auth.set(exchange.getRequestHeaders().getFirst("Authorization"));
+            body.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            send(exchange, 200, """
+                    {
+                      "id": 5001,
+                      "prescriptionId": 1001,
+                      "patientId": 101,
+                      "roomId": 6,
+                      "scheduledStart": "2026-12-09T11:00:00",
+                      "scheduledEnd": "2026-12-09T11:15:00",
+                      "status": "SCHEDULED",
+                      "notes": "Paciente requiere acceso en silla de ruedas.",
+                      "createdAt": "2026-11-24T12:00:00",
+                      "assignedBy": "admission1"
+                    }
+                    """);
+        });
+
+        var request = new es.uclm.esi.iso2.c5.cliente.model.AppointmentRescheduleRequest(
+                6L,
+                "2026-12-09T11:00:00",
+                "Mantenimiento preventivo programado en la sala original."
+        );
+
+        AppointmentResponseDTO response = client.rescheduleAppointment(5001L, request, TEST_TOKEN);
+
+        assertAll(
+                () -> assertEquals("PUT", method.get()),
+                () -> assertEquals("/api/v1/appointments/5001/reschedule", path.get()),
+                () -> assertEquals("Bearer " + TEST_TOKEN, auth.get()),
+                () -> assertTrue(body.get().contains("\"newRoomId\":6")),
+                () -> assertTrue(body.get().contains("Mantenimiento preventivo")),
+                () -> assertNotNull(response),
+                () -> assertEquals(5001L, response.id()),
+                () -> assertEquals(6L, response.roomId()),
+                () -> assertEquals("SCHEDULED", response.status())
+        );
+    }
+
+    @Test
+    @DisplayName("TC-DSK-05: 409 Conflict en reschedule se mapea a AppointmentApiException")
+    void rescheduleAppointmentMaps409Conflict() {
+        respond("/api/v1/appointments/5001/reschedule",
+                exchange -> send(exchange, 409, "{\"message\":\"Solapamiento en sala\"}"));
+
+        var request = new es.uclm.esi.iso2.c5.cliente.model.AppointmentRescheduleRequest(
+                6L,
+                "2026-12-09T11:00:00",
+                "Mantenimiento preventivo programado en la sala original."
+        );
+
+        AppointmentApiException ex = assertThrows(AppointmentApiException.class,
+                () -> client.rescheduleAppointment(5001L, request, TEST_TOKEN));
+
+        assertAll(
+                () -> assertEquals(AppointmentApiException.Kind.CONFLICT, ex.kind()),
+                () -> assertEquals(409, ex.statusCode()),
+                () -> assertTrue(ex.getMessage().contains("Solapamiento en sala"))
+        );
+    }
+
+    @Test
+    @DisplayName("reschedule con appointmentId inválido o JSON inválido en 200 lanza excepción")
+    void rescheduleInvalidIdAndInvalidJson() {
+        var request = new es.uclm.esi.iso2.c5.cliente.model.AppointmentRescheduleRequest(
+                6L,
+                "2026-12-09T11:00:00",
+                "Mantenimiento preventivo programado en la sala original."
+        );
+
+        assertThrows(IllegalArgumentException.class,
+                () -> client.rescheduleAppointment(0L, request, TEST_TOKEN));
+        assertThrows(IllegalArgumentException.class,
+                () -> client.rescheduleAppointment(null, request, TEST_TOKEN));
+
+        respond("/api/v1/appointments/5001/reschedule", exchange -> send(exchange, 200, "no-json"));
+        AppointmentApiException ex = assertThrows(AppointmentApiException.class,
+                () -> client.rescheduleAppointment(5001L, request, TEST_TOKEN));
+        assertAll(
+                () -> assertEquals(AppointmentApiException.Kind.UNEXPECTED_RESPONSE, ex.kind()),
+                () -> assertEquals(200, ex.statusCode())
+        );
     }
 }
