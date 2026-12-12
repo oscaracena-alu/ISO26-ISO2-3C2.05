@@ -109,4 +109,45 @@ public record AppConfig(URI baseUri, Duration connectTimeout, Duration requestTi
     public URI proceduresByStatusEndpoint(boolean active) {
         return baseUri.resolve("/api/v1/procedures/status/" + active);
     }
+
+    /**
+     * Endpoint absoluto del caso de uso CU-MED-01 (prescripción de pruebas).
+     */
+    public URI prescriptionsEndpoint() {
+        return baseUri.resolve("/api/v1/prescriptions");
+    }
+
+    /**
+     * Endpoint absoluto del caso de uso CU-ADM-04 (asignación de citas).
+     */
+    public URI appointmentsEndpoint() {
+        return baseUri.resolve("/api/v1/appointments");
+    }
+
+    /**
+     * Endpoint absoluto del caso de uso CU-MED-05 (registro de realización e incidencias).
+     */
+    public URI studyExecutionEndpoint(Long appointmentId) {
+        return baseUri.resolve("/api/v1/appointments/" + appointmentId + "/execution");
+    }
+
+    /**
+     * Endpoint de listado de estudios de imagen e informes de un paciente (CU-MED-07).
+     */
+    public URI patientImagingStudiesEndpoint(Long patientId) {
+        Objects.requireNonNull(patientId, "patientId");
+        return baseUri.resolve("/api/v1/patients/" + patientId + "/imaging-studies");
+    }
+
+    /**
+     * Endpoint de detalle DICOM de un estudio (CU-MED-07).
+     *
+     * El UID se codifica para que pueda viajar con seguridad en la ruta.
+     */
+    public URI dicomStudyEndpoint(String studyUid) {
+        Objects.requireNonNull(studyUid, "studyUid");
+        String encoded = URLEncoder.encode(studyUid.trim(), StandardCharsets.UTF_8)
+                .replace("+", "%20");
+        return baseUri.resolve("/api/v1/imaging-studies/" + encoded + "/dicom");
+    }
 }

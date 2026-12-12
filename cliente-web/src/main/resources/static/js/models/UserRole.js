@@ -43,7 +43,15 @@ export const UserRole = {
         id: 'prescripcion-pruebas',
         icon: 'edit_document',
         title: 'Prescripción de pruebas',
-        description: 'Solicite pruebas con indicación clínica y prioridad.'
+        description: 'Solicite pruebas con indicación clínica y prioridad.',
+        route: 'prescription-create.html'
+      },
+      {
+        id: 'realizacion-pruebas',
+        icon: 'task_alt',
+        title: 'Realización de pruebas',
+        description: 'Registre la ejecución técnica de pruebas citadas e incidencias.',
+        route: 'study-execution.html'
       },
       {
         id: 'seguimiento-periodico',
@@ -55,7 +63,8 @@ export const UserRole = {
         id: 'informes-clinicos',
         icon: 'description',
         title: 'Informes clínicos',
-        description: 'Cree y consulte informes vinculados a estudios DICOM.'
+        description: 'Cree y consulte informes vinculados a estudios DICOM.',
+        route: 'imaging-viewer.html'
       },
       {
         id: 'estadisticas',
@@ -81,7 +90,8 @@ export const UserRole = {
         id: 'gestion-citas',
         icon: 'calendar_today',
         title: 'Gestión de citas',
-        description: 'Asigne, reprograme y cancele citas solicitadas.'
+        description: 'Asigne, reprograme y cancele citas solicitadas.',
+        route: 'appointment-assign.html'
       },
       {
         id: 'agendas-salas',
@@ -114,6 +124,13 @@ export const UserRole = {
         title: 'Tipos de prueba',
         description: 'Gestione el catálogo de tipos de prueba y sus modalidades.',
         route: 'procedures.html'
+      },
+      {
+        id: 'gestion-citas',
+        icon: 'calendar_today',
+        title: 'Gestión de citas',
+        description: 'Asigne citas para prescripciones pendientes de programación.',
+        route: 'appointment-assign.html'
       },
       {
         id: 'roles-permisos',

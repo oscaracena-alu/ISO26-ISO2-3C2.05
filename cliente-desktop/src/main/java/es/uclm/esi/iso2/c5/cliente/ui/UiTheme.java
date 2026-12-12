@@ -60,6 +60,8 @@ public final class UiTheme {
     public static final String ICON_LOGOUT = "logout";
     public static final String ICON_CLOSE = "close";
     public static final String ICON_WARNING = "warning";
+    public static final String ICON_SEARCH = "search";
+    public static final String ICON_IMAGE = "image";
 
     private UiTheme() {
     }
